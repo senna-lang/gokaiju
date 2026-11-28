@@ -1,0 +1,27 @@
+{
+  "files": [
+    {
+      "file_name": "argv0.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "LIVED",
+          "line": 34,
+          "column": 11
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "LIVED",
+          "line": 34,
+          "column": 47
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 42,
+          "column": 37
+        }
+      ]
+    }
+  ]
+}

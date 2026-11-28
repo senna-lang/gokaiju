@@ -1,0 +1,27 @@
+{
+  "files": [
+    {
+      "file_name": "crash.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 16,
+          "column": 7
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 16,
+          "column": 7
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 25,
+          "column": 35
+        }
+      ]
+    }
+  ]
+}

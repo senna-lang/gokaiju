@@ -1,0 +1,51 @@
+{
+  "files": [
+    {
+      "file_name": "uncovered.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 9,
+          "column": 36
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 14,
+          "column": 37
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 14,
+          "column": 37
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT COVERED",
+          "line": 18,
+          "column": 37
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT COVERED",
+          "line": 18,
+          "column": 40
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT COVERED",
+          "line": 18,
+          "column": 43
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT COVERED",
+          "line": 24,
+          "column": 35
+        }
+      ]
+    }
+  ]
+}

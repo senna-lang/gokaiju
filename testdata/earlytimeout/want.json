@@ -1,0 +1,33 @@
+{
+  "files": [
+    {
+      "file_name": "earlytimeout.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "line": 22,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "TIMED OUT",
+          "line": 22,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 42,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "LIVED",
+          "line": 42,
+          "column": 8
+        }
+      ]
+    }
+  ]
+}

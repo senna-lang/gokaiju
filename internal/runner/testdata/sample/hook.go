@@ -1,0 +1,51 @@
+// Hand-written stand-in for the instrumentation gokaiju generates. It follows
+// the protocol of the mutant package: GOKAIJU_MUTANT selects the one active
+// mutant, GOKAIJU_COVER names a file to which the first reach of every site
+// and probe is appended as "m<id>" / "p<id>" lines.
+package sample
+
+import (
+	"os"
+	"strconv"
+	"sync"
+)
+
+var (
+	hookActive, _ = strconv.Atoi(os.Getenv("GOKAIJU_MUTANT"))
+	hookCover     = os.Getenv("GOKAIJU_COVER")
+	hookMu        sync.Mutex
+	hookSeen      = map[string]bool{}
+)
+
+func hookReach(prefix string, id int) {
+	if hookCover == "" {
+		return
+	}
+	line := prefix + strconv.Itoa(id)
+	hookMu.Lock()
+	defer hookMu.Unlock()
+	if hookSeen[line] {
+		return
+	}
+	hookSeen[line] = true
+	f, err := os.OpenFile(hookCover, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0o644)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	if _, err := f.WriteString(line + "\n"); err != nil {
+		panic(err)
+	}
+}
+
+// hookProbe records that the function containing probe id was entered.
+func hookProbe(id int) { hookReach("p", id) }
+
+// hookAdd is the mutation site id for a + b; the mutant is a - b.
+func hookAdd(a, b, id int) int {
+	hookReach("m", id)
+	if hookActive == id {
+		return a - b
+	}
+	return a + b
+}

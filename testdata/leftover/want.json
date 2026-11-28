@@ -1,0 +1,33 @@
+{
+  "files": [
+    {
+      "file_name": "leftover.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 13,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 17,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 21,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 28,
+          "column": 52
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,524 @@
+package pipeline
+
+// Responsibilities of this file: running the whole mutation test of the
+// packages named on the command line and returning the report.
+//
+// For every package, in two phases:
+//
+//  1. prepare: analyse the package, build the test binary with every
+//     embeddable mutant compiled in (a mutant whose embedded form does not
+//     compile is moved to Fallback and the build is repeated), and measure the
+//     tests without any mutant. A package whose tests already fail stops the
+//     whole run before any mutant is executed. When the instrumented binary
+//     fails, a binary built without any mutant decides whether the tests fail
+//     by themselves (baseline failure) or only in the instrumented binary.
+//  2. execute: run each mutant, Workers at a time. An Embedded mutant is the
+//     shared binary with the mutant switched on; a Fallback mutant gets a
+//     binary of its own, and a compile error there is NOT VIABLE. A mutant no
+//     test reaches is NOT COVERED and is not executed (or built).
+//
+// With Options.Diff only the mutants on lines that differ from a git reference
+// take part: the others are dropped right after the analysis, so they are not
+// compiled in, run or reported, and a package without any is not built at all.
+//
+// Test binaries do not run in the source tree: every run borrows a copy of the
+// whole module from a pool (package sandbox) and runs in the package directory
+// of that copy, so that runs in parallel never share a directory. Binaries,
+// overlays and the copies live in a temporary directory that is removed when
+// Run returns; the source tree is never written to. When ctx is cancelled, every
+// child process is stopped and Run returns ctx.Err() without a result.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/senna-lang/gokaiju/internal/gitdiff"
+	"github.com/senna-lang/gokaiju/internal/gobuild"
+	"github.com/senna-lang/gokaiju/internal/mutant"
+	"github.com/senna-lang/gokaiju/internal/report"
+	"github.com/senna-lang/gokaiju/internal/runner"
+	"github.com/senna-lang/gokaiju/internal/sandbox"
+	"github.com/senna-lang/gokaiju/internal/schemata"
+)
+
+// Options tunes a run. The zero value means the defaults.
+type Options struct {
+	// Workers is the number of mutants executed (or built) at the same time.
+	// Zero or less means runtime.NumCPU().
+	Workers int
+	// TimeoutCoefficient is runner.Options.TimeoutCoefficient.
+	TimeoutCoefficient float64
+	// Diff, when not empty, is a git reference: only the mutants on lines
+	// added or changed since the current branch left it take part (see
+	// gitdiff.Changed), uncommitted changes and untracked files included.
+	Diff string
+}
+
+// Outcome is the result of a run.
+type Outcome struct {
+	Report report.Result
+	// EmbeddedBuilds is the number of packages whose embedded build succeeded.
+	EmbeddedBuilds int
+	// FallbackBuilds is the number of mutants built one by one, whether the
+	// build succeeded or not.
+	FallbackBuilds int
+	// EmbeddedBuildRuns is the number of times the embedded build was run,
+	// the failed ones included: one per package unless the compiler rejected
+	// the embedded form of some mutants.
+	EmbeddedBuildRuns int
+	// Sandbox is what the pool of copies of the module did: how many copies
+	// were made and how long that took, how often a copy was compared with its
+	// snapshot and how many were thrown away.
+	Sandbox sandbox.Stats
+	// Found is the number of mutants in the packages; with Options.Diff the
+	// report has only those of them that lie on changed lines.
+	Found int
+}
+
+// Run mutation-tests the packages matched by patterns (see resolvePatterns).
+// An error wrapping runner.ErrBaselineFails means the tests of a package fail
+// without any mutant.
+func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error) {
+	start := time.Now()
+	if opts.Workers <= 0 {
+		opts.Workers = runtime.NumCPU()
+	}
+
+	tmp, err := os.MkdirTemp("", "gokaiju-*")
+	if err != nil {
+		return nil, fmt.Errorf("create temporary directory: %w", err)
+	}
+	defer os.RemoveAll(tmp)
+	// Every go command and test process below puts its scratch space here, so
+	// that what a stopped one cannot remove goes with tmp.
+	restoreEnv, err := useGoTmpDir(filepath.Join(tmp, "gotmp"))
+	if err != nil {
+		return nil, err
+	}
+	defer restoreEnv()
+
+	pkgs, err := loadPackages(patterns)
+	if err != nil {
+		return nil, err
+	}
+
+	goRoot, err := goRootOf(ctx, pkgs[0].ModuleDir)
+	if err != nil {
+		return nil, err
+	}
+	run := &runState{
+		opts:   opts,
+		runner: runner.Options{Workers: opts.Workers, TimeoutCoefficient: opts.TimeoutCoefficient, GoRoot: goRoot},
+		// All packages belong to one module (see loadPackages).
+		pool: sandbox.NewPool(pkgs[0].ModuleDir, filepath.Join(tmp, "sandbox"), opts.Workers),
+	}
+	defer run.pool.Close()
+	if opts.Diff != "" {
+		run.changed, err = gitdiff.Changed(ctx, pkgs[0].ModuleDir, opts.Diff)
+		if err != nil {
+			return nil, fmt.Errorf("--diff %s: %w", opts.Diff, err)
+		}
+	}
+
+	var prepared []*preparedPackage
+	for i, pkg := range pkgs {
+		pp, err := run.prepare(ctx, pkg, filepath.Join(tmp, fmt.Sprintf("pkg%d", i)))
+		if err != nil {
+			return nil, fmt.Errorf("package %s: %w", pkg.ImportPath, err)
+		}
+		prepared = append(prepared, pp)
+	}
+
+	var mutants []*mutant.Mutant
+	for _, pp := range prepared {
+		if err := run.execute(ctx, pp); err != nil {
+			return nil, fmt.Errorf("package %s: %w", pp.pkg.ImportPath, err)
+		}
+		mutants = append(mutants, pp.plan.Mutants...)
+	}
+
+	return &Outcome{
+		Report:            report.Build(pkgs[0].Module, pkgs[0].ModuleDir, mutants, time.Since(start)),
+		EmbeddedBuilds:    int(run.embeddedBuilds.Load()),
+		FallbackBuilds:    int(run.fallbackBuilds.Load()),
+		EmbeddedBuildRuns: int(run.embeddedRuns.Load()),
+		Sandbox:           run.pool.Stats(),
+		Found:             run.found,
+	}, nil
+}
+
+// useGoTmpDir makes dir and sets GOTMPDIR to it, replacing a value the user
+// set: the directory must be one that gokaiju removes. Every child process
+// (go list, go test -c, the test binaries and the go commands they start)
+// inherits it. A go command that is killed cannot remove the working directory
+// it makes in GOTMPDIR (go-build*), and would leave it in the system's
+// temporary directory for good. TMPDIR is left alone, so that the tests see the
+// environment `go test` would give them. The returned function restores the
+// variable.
+func useGoTmpDir(dir string) (restore func(), err error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, fmt.Errorf("create %s: %w", dir, err)
+	}
+	old, had := os.LookupEnv("GOTMPDIR")
+	if err := os.Setenv("GOTMPDIR", dir); err != nil {
+		return nil, err
+	}
+	return func() {
+		if had {
+			os.Setenv("GOTMPDIR", old)
+		} else {
+			os.Unsetenv("GOTMPDIR")
+		}
+	}, nil
+}
+
+// goRootOf asks the go command, from the module directory, which GOROOT it
+// builds the module with. Tests are run with that toolchain's bin directory
+// first in PATH, as `go test` does.
+func goRootOf(ctx context.Context, moduleDir string) (string, error) {
+	cmd := exec.CommandContext(ctx, "go", "env", "GOROOT")
+	cmd.Dir = moduleDir
+	out, err := cmd.Output()
+	if err != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		return "", fmt.Errorf("go env GOROOT: %w", err)
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// runState is what the phases of one Run share.
+type runState struct {
+	opts   Options
+	runner runner.Options
+	// pool lends the copies of the module that test binaries run in; it lends
+	// at most Workers at once.
+	pool *sandbox.Pool
+	// changed is the set of lines Options.Diff chose; nil without it.
+	changed *gitdiff.Lines
+	// found counts the mutants of the packages prepared so far, before changed
+	// chose among them.
+	found int
+
+	embeddedBuilds atomic.Int64
+	fallbackBuilds atomic.Int64
+	embeddedRuns   atomic.Int64
+}
+
+// preparedPackage is a package ready for its mutants to be executed.
+type preparedPackage struct {
+	pkg  *schemata.Package
+	plan *schemata.Plan
+	// workDir holds the per-mutant build directories.
+	workDir string
+	// bin and prof are set only when the package has tests and mutants to run.
+	bin  runner.Binary
+	prof *runner.Profile
+}
+
+// runnable reports whether the package has a test binary to run mutants with.
+func (pp *preparedPackage) runnable() bool { return pp.prof != nil }
+
+func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir string) (*preparedPackage, error) {
+	plan, err := schemata.Analyze(pkg)
+	if err != nil {
+		return nil, err
+	}
+	r.found += len(plan.Mutants)
+	if r.changed != nil {
+		plan.Keep(func(m *mutant.Mutant) bool {
+			rel, err := filepath.Rel(pkg.ModuleDir, m.File)
+			return err == nil && r.changed.Has(filepath.ToSlash(rel), m.Line)
+		})
+	}
+	pp := &preparedPackage{pkg: pkg, plan: plan, workDir: workDir}
+	if !hasWork(plan) {
+		return pp, nil
+	}
+
+	binPath, err := r.buildEmbedded(ctx, plan, workDir)
+	if err != nil {
+		return nil, err
+	}
+	if binPath == "" {
+		// No test files: nothing can reach any mutant.
+		return pp, nil
+	}
+	r.embeddedBuilds.Add(1)
+
+	bin, err := r.binary(pkg, binPath)
+	if err != nil {
+		return nil, err
+	}
+	bin.MarksTests = plan.MarksTests()
+	prof, err := runner.Measure(ctx, bin, r.runner)
+	if err != nil {
+		var failed *runner.BaselineError
+		if errors.As(err, &failed) {
+			return nil, r.tellBaselineFailures(ctx, pkg, workDir, failed)
+		}
+		return nil, err
+	}
+	pp.bin, pp.prof = bin, prof
+	return pp, nil
+}
+
+// binaryPath returns where to build the test binary of pkg below dir: a
+// directory of its own, so that binaries never collide, with the file name
+// `go test` would give it (see testBinaryName).
+func binaryPath(dir string, pkg *schemata.Package) (string, error) {
+	bin := filepath.Join(dir, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		return "", err
+	}
+	return filepath.Join(bin, testBinaryName(pkg.ImportPath)), nil
+}
+
+// siteOf is where m is in the terms of the reach records: its own site if it
+// is embedded, the probe of its function if it is built on its own and has
+// one. A mutant that is built on its own outside any function has no site:
+// the zero Site, which makes the confirmation of a survivor run the whole
+// suite.
+func siteOf(m *mutant.Mutant) runner.Site {
+	switch {
+	case m.Mode == mutant.Embedded:
+		return runner.MutantSite(m.ID)
+	case m.Probe != 0:
+		return runner.ProbeSite(m.Probe)
+	default:
+		return runner.Site{}
+	}
+}
+
+// binary describes a test binary of pkg and where it runs.
+func (r *runState) binary(pkg *schemata.Package, path string) (runner.Binary, error) {
+	rel, err := filepath.Rel(pkg.ModuleDir, pkg.Dir)
+	if err != nil {
+		return runner.Binary{}, err
+	}
+	return runner.Binary{Path: path, Pool: r.pool, Rel: rel}, nil
+}
+
+// hasWork reports whether the plan has a mutant that is not already decided.
+func hasWork(plan *schemata.Plan) bool {
+	for _, m := range plan.Mutants {
+		if m.Mode != mutant.Rejected {
+			return true
+		}
+	}
+	return false
+}
+
+// buildEmbedded builds the test binary with all Embedded mutants compiled in.
+// Mutants whose embedded form the compiler rejects are moved to Fallback and
+// the build is repeated; each round moves at least one mutant (see
+// moveToFallback), so the loop ends. The compiler is told to report every
+// error (-e, it stops after ten otherwise), so that one failed round is
+// normally enough. It returns "" for a package without tests.
+func (r *runState) buildEmbedded(ctx context.Context, plan *schemata.Plan, workDir string) (string, error) {
+	out, err := binaryPath(workDir, plan.Pkg)
+	if err != nil {
+		return "", err
+	}
+	flags := append(slices.Clone(plan.CompilerFlags()), "-e")
+	for {
+		r.embeddedRuns.Add(1)
+		overlay, err := plan.Schemata()
+		if err != nil {
+			return "", err
+		}
+		res, err := gobuild.TestBinary(ctx, plan.Pkg.Dir, overlay, flags, filepath.Join(workDir, "embedded"), out)
+		if err != nil {
+			return "", err
+		}
+		if len(res.Errors) == 0 {
+			return res.Binary, nil
+		}
+		err = moveToFallback(plan, res.Errors)
+		var unexplained *unexplainedError
+		if errors.As(err, &unexplained) {
+			return "", r.explainBuildFailure(ctx, plan.Pkg, workDir, unexplained)
+		}
+		if err != nil {
+			return "", err
+		}
+	}
+}
+
+// buildWithoutMutants builds the test binary of pkg as `go test` would: no
+// overlay, no compiler flags. It is the reference the embedded build is
+// compared with when that one fails. It lives below workDir in a directory of
+// its own, next to the embedded build's.
+func buildWithoutMutants(ctx context.Context, pkg *schemata.Package, workDir string) (gobuild.Result, error) {
+	plain := filepath.Join(workDir, "plain")
+	out, err := binaryPath(plain, pkg)
+	if err != nil {
+		return gobuild.Result{}, err
+	}
+	return gobuild.TestBinary(ctx, pkg.Dir, nil, nil, plain, out)
+}
+
+// explainBuildFailure is called when the embedded build fails at places that
+// belong to no mutant. Most likely the package's own files (its tests, say) do
+// not compile, which is the user's to fix and is reported as that; only when
+// the package builds fine without any embedding is it an error of gokaiju.
+func (r *runState) explainBuildFailure(ctx context.Context, pkg *schemata.Package, workDir string, unexplained *unexplainedError) error {
+	res, err := buildWithoutMutants(ctx, pkg, workDir)
+	if err != nil {
+		return err
+	}
+	if len(res.Errors) > 0 {
+		return fmt.Errorf("the package or its tests do not build:\n%s", formatCompileErrors(res.Errors))
+	}
+	return fmt.Errorf("internal error: the embedded build failed outside any mutant, although the package builds without the embedding:\n%s", unexplained)
+}
+
+// tellBaselineFailures is called when the tests fail in the instrumented
+// binary. The embedding can change what a test sees (floating-point fusing,
+// inlining, allocations), so the failure is not necessarily the user's: the
+// suite is run once more in a binary built without any mutant. If it fails
+// there too, the baseline fails (returned as is, exit status 2). If it
+// passes, the tests are fine and the instrumented binary is what fails.
+func (r *runState) tellBaselineFailures(ctx context.Context, pkg *schemata.Package, workDir string, failed *runner.BaselineError) error {
+	res, err := buildWithoutMutants(ctx, pkg, workDir)
+	if err != nil {
+		return err
+	}
+	if len(res.Errors) > 0 || res.Binary == "" {
+		return failed // cannot tell; the failure stands
+	}
+	bin, err := r.binary(pkg, res.Binary)
+	if err != nil {
+		return err
+	}
+	switch err := runner.Baseline(ctx, bin, r.runner); {
+	case err == nil:
+		detail := failed.Output
+		if failed.Limit > 0 {
+			detail = fmt.Sprintf("the run exceeded its time limit of %s", failed.Limit)
+		}
+		return fmt.Errorf("the tests pass, but they fail in the test binary gokaiju built with the mutants embedded (a test that depends on how the code is compiled, such as floating-point fusing, inlining or allocation counts); %s failed:\n%s", failed.What, detail)
+	case errors.Is(err, runner.ErrBaselineFails):
+		return failed
+	default:
+		return err
+	}
+}
+
+// execute decides every mutant of pp that is not decided yet.
+func (r *runState) execute(parent context.Context, pp *preparedPackage) error {
+	ctx, cancel := context.WithCancel(parent)
+	defer cancel()
+
+	var (
+		wg       sync.WaitGroup
+		mu       sync.Mutex
+		firstErr error
+		slots    = make(chan struct{}, r.opts.Workers)
+	)
+	fail := func(err error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if firstErr == nil {
+			firstErr = err
+			cancel()
+		}
+	}
+
+	for _, m := range pp.plan.Mutants {
+		if m.Mode == mutant.Rejected {
+			continue
+		}
+		if !pp.runnable() {
+			m.Status = mutant.NotCovered
+			continue
+		}
+		slots <- struct{}{}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer func() { <-slots }()
+			if ctx.Err() != nil {
+				return
+			}
+			status, err := r.decide(ctx, pp, m)
+			if err != nil {
+				fail(err)
+				return
+			}
+			m.Status = status
+		}()
+	}
+	wg.Wait()
+
+	// A cancelled parent wins over the errors it caused in the children.
+	if err := parent.Err(); err != nil {
+		return err
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	return firstErr
+}
+
+// decide returns the verdict of one mutant. The error is for failures of the
+// tool itself, not of the mutant.
+func (r *runState) decide(ctx context.Context, pp *preparedPackage, m *mutant.Mutant) (mutant.Status, error) {
+	tests, reached := route(m, pp.prof)
+	if !reached {
+		return mutant.NotCovered, nil
+	}
+	if m.Mode == mutant.Embedded {
+		return r.test(ctx, pp.bin, m.ID, siteOf(m), tests, pp.prof)
+	}
+
+	dir, err := os.MkdirTemp(pp.workDir, fmt.Sprintf("mutant%d-", m.ID))
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(dir)
+	overlay, err := pp.plan.Single(m)
+	if err != nil {
+		return "", err
+	}
+	r.fallbackBuilds.Add(1)
+	out, err := binaryPath(dir, pp.pkg)
+	if err != nil {
+		return "", err
+	}
+	res, err := gobuild.TestBinary(ctx, pp.pkg.Dir, overlay, nil, dir, out)
+	if err != nil {
+		return "", fmt.Errorf("build mutant %d (%s:%d:%d): %w", m.ID, m.File, m.Line, m.Column, err)
+	}
+	if len(res.Errors) > 0 {
+		return mutant.NotViable, nil
+	}
+	if res.Binary == "" {
+		return "", fmt.Errorf("build mutant %d (%s:%d:%d): no test binary was produced", m.ID, m.File, m.Line, m.Column)
+	}
+	bin, err := r.binary(pp.pkg, res.Binary)
+	if err != nil {
+		return "", err
+	}
+	return r.test(ctx, bin, 0, siteOf(m), tests, pp.prof)
+}
+
+// test runs one binary and discards the verdict of a cancelled run, which the
+// runner reports as TimedOut.
+func (r *runState) test(ctx context.Context, bin runner.Binary, activeID int, site runner.Site, tests []string, prof *runner.Profile) (mutant.Status, error) {
+	status, err := runner.Test(ctx, bin, activeID, site, tests, prof, r.runner)
+	if cerr := ctx.Err(); cerr != nil {
+		return "", cerr
+	}
+	return status, err
+}

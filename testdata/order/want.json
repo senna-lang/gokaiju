@@ -1,0 +1,33 @@
+{
+  "files": [
+    {
+      "file_name": "order.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "line": 24,
+          "column": 16
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 24,
+          "column": 16
+        },
+        {
+          "type": "INCREMENT_DECREMENT",
+          "status": "KILLED",
+          "line": 24,
+          "column": 31
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 25,
+          "column": 9
+        }
+      ]
+    }
+  ]
+}

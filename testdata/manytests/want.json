@@ -1,0 +1,21 @@
+{
+  "files": [
+    {
+      "file_name": "manytests.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "line": 25,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 25,
+          "column": 8
+        }
+      ]
+    }
+  ]
+}

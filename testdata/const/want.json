@@ -1,0 +1,21 @@
+{
+  "files": [
+    {
+      "file_name": "const.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 10,
+          "column": 21
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 15,
+          "column": 20
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "file_name": "notviable.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT VIABLE",
+          "line": 10,
+          "column": 42
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT VIABLE",
+          "line": 15,
+          "column": 33
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 19,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 23,
+          "column": 34
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 28,
+          "column": 38
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 28,
+          "column": 38
+        }
+      ]
+    }
+  ]
+}

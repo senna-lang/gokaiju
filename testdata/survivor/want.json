@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "file_name": "survivor.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 20,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 24,
+          "column": 35
+        },
+        {
+          "type": "INVERT_NEGATIVES",
+          "status": "LIVED",
+          "line": 28,
+          "column": 31
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 33,
+          "column": 35
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 33,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 38,
+          "column": 37
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 49,
+          "column": 34
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 53,
+          "column": 33
+        }
+      ]
+    }
+  ]
+}

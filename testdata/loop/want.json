@@ -1,0 +1,63 @@
+{
+  "files": [
+    {
+      "file_name": "loop.go",
+      "mutations": [
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "KILLED",
+          "line": 15,
+          "column": 16
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 15,
+          "column": 16
+        },
+        {
+          "type": "INCREMENT_DECREMENT",
+          "status": "TIMED OUT",
+          "line": 15,
+          "column": 22
+        },
+        {
+          "type": "INCREMENT_DECREMENT",
+          "status": "KILLED",
+          "line": 16,
+          "column": 4
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "TIMED OUT",
+          "line": 29,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 29,
+          "column": 8
+        },
+        {
+          "type": "INCREMENT_DECREMENT",
+          "status": "KILLED",
+          "line": 31,
+          "column": 8
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 42,
+          "column": 7
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 42,
+          "column": 7
+        }
+      ]
+    }
+  ]
+}

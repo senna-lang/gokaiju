@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "file_name": "parallel.go",
+      "mutations": [
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 9,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "LIVED",
+          "line": 13,
+          "column": 35
+        },
+        {
+          "type": "ARITHMETIC_BASE",
+          "status": "KILLED",
+          "line": 17,
+          "column": 35
+        },
+        {
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "line": 22,
+          "column": 41
+        },
+        {
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "line": 22,
+          "column": 41
+        }
+      ]
+    }
+  ]
+}
