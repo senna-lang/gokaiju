@@ -1,0 +1,14 @@
+ok  	github.com/google/uuid	0.735s	coverage: 87.6% of statements
+warning: per-test coverage map: test groups that fail when run together without any mutant: 1, so mutants on their lines run whole suites instead; first: github.com/google/uuid: TestBadRand, TestNew, TestRandomUUID, TestRandomUUID_Pooled, TestSetRand, TestVersion7Monotonicity, TestVersion7MonotonicityStrict
+
+  Killed:       94  (86.2%)
+  Lived:        15  (13.8%)
+  Not covered:  11
+  Not viable:   0
+  Timed out:    0
+  Re-checked:   15  (0 killed by tests the coverage map missed)
+  Efficacy:     86.24%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

@@ -1,0 +1,13 @@
+ok  	github.com/senna-lang/gokaiju/internal/sandbox	0.562s	coverage: 90.1% of statements
+
+  Killed:       24  (92.3%)
+  Lived:        2  (7.7%)
+  Not covered:  0
+  Not viable:   4
+  Timed out:    0
+  Re-checked:   2  (0 killed by tests the coverage map missed)
+  Efficacy:     92.31%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

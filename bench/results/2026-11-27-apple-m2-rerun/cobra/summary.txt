@@ -1,0 +1,17 @@
+rerun cobra: seconds (median, then each run); last report: mutants and statuses
+scenario nochange
+  gokaiju-full           median 7.172  runs [7.172 6.847 7.823]  441 mutants: KILLED=303 LIVED=59 NOT COVERED=22 NOT VIABLE=56 TIMED OUT=1
+  gokaiju-diff           median 0.187  runs [0.161 0.187 0.228]  0 mutants: 
+  gremlins-full          median 168.466  runs [168.466 166.212 191.039]  556 mutants: KILLED=402 LIVED=88 NOT COVERED=65 TIMED OUT=1
+  gremlins-diff          median 197.940  runs [953.027 177.376 197.940]  556 mutants: KILLED=402 LIVED=88 NOT COVERED=65 TIMED OUT=1
+  gomutants-cache        median 4.231  runs [4.232 3.921 4.231]  461 mutants: KILLED=338 LIVED=44 NOT COVERED=48 NOT VIABLE=30 TIMED OUT=1
+  gomutants-cache-since  median 2.361  runs [2.361 2.298 2.728]  0 mutants: 
+scenario edit
+  gokaiju-full           median 14.687  runs [9.249 14.687 14.926]  441 mutants: KILLED=303 LIVED=59 NOT COVERED=22 NOT VIABLE=56 TIMED OUT=1
+  gokaiju-diff           median 2.674  runs [2.674 2.256 2.753]  2 mutants: KILLED=2
+  gremlins-full          median 232.457  runs [203.097 232.457 283.119]  556 mutants: KILLED=402 LIVED=88 NOT COVERED=65 TIMED OUT=1
+  gremlins-diff          median 3.378  runs [3.924 3.378 3.366]  556 mutants: KILLED=2 SKIPPED=554
+  gomutants-cache        median 159.599  runs [178.360 159.599 144.985]  461 mutants: KILLED=231 LIVED=36 NOT COVERED=48 NOT VIABLE=30 TIMED OUT=116
+  gomutants-cache-since  median 8.774  runs [5.215 9.397 8.774]  2 mutants: KILLED=2
+failed and left-behind files:
+  (none)

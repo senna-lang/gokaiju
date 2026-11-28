@@ -1,0 +1,28 @@
+== arbitration (26 mutants) ==
+ARBITRATED args.go:119:35 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:511:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:571:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:585:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:585:26 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:608:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:574:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:574:46 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:584:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:584:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1105:12 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1127:10 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1350:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1350:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1354:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1354:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1358:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1420:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1420:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1424:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1424:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1428:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1630:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1884:44 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1996:53 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED completions.go:700:52 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+

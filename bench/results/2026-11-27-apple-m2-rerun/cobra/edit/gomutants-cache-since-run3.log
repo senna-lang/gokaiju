@@ -1,0 +1,9 @@
+ok  	github.com/spf13/cobra	1.321s	coverage: 87.0% of statements
+
+  Killed:       2  (100.0%)
+  Lived:        0  (0.0%)
+  Not covered:  0
+  Not viable:   0
+  Timed out:    0
+  Efficacy:     100.00%
+

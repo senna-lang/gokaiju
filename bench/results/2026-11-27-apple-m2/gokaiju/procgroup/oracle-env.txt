@@ -1,0 +1,8 @@
+target: gokaiju/procgroup <original-private-development-repository> @ fe9f8fcf03ead3c76281c3b77d3a0f731b04c96b
+package: ./internal/procgroup
+workers: 8  oracle runs: 1
+target go: go version go1.25.7 darwin/arm64
+target GOFLAGS: -count=1
+caller GOFLAGS: (unset)
+history: <HOME>/Documents/Repos/gokaiju/bench/work/arbitration-history.json
+gokaiju: rebuilt from the working tree

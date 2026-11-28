@@ -1,0 +1,13 @@
+diff --git a/command.go b/command.go
+index c05fed4..c2cb968 100644
+--- a/command.go
++++ b/command.go
+@@ -1194,7 +1194,7 @@ func (c *Command) ValidateRequiredFlags() error {
+ 		}
+ 	})
+ 
+-	if len(missingFlagNames) > 0 {
++	if 0 < len(missingFlagNames) {
+ 		return fmt.Errorf(`required flag(s) "%s" not set`, strings.Join(missingFlagNames, `", "`))
+ 	}
+ 	return nil

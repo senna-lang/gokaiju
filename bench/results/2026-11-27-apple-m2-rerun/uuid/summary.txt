@@ -1,0 +1,17 @@
+rerun uuid: seconds (median, then each run); last report: mutants and statuses
+scenario nochange
+  gokaiju-full           median 10.410  runs [10.410 9.161 10.588]  115 mutants: KILLED=85 LIVED=16 NOT COVERED=8 NOT VIABLE=3 TIMED OUT=3
+  gokaiju-diff           median 0.163  runs [0.163 0.178 0.163]  0 mutants: 
+  gremlins-full          median 38.748  runs [37.916 38.748 38.928]  123 mutants: KILLED=78 LIVED=17 NOT COVERED=26 TIMED OUT=2
+  gremlins-diff          median 38.413  runs [38.346 38.413 41.597]  123 mutants: KILLED=78 LIVED=17 NOT COVERED=26 TIMED OUT=2
+  gomutants-cache        median 3.908  runs [3.761 3.908 4.227]  120 mutants: KILLED=93 LIVED=16 NOT COVERED=11
+  gomutants-cache-since  median 2.580  runs [2.580 2.547 2.591]  0 mutants: 
+scenario edit
+  gokaiju-full           median 11.512  runs [11.512 10.186 14.078]  115 mutants: KILLED=86 LIVED=15 NOT COVERED=8 NOT VIABLE=3 TIMED OUT=3
+  gokaiju-diff           median 2.425  runs [2.587 2.217 2.425]  1 mutants: KILLED=1
+  gremlins-full          median 40.446  runs [43.363 39.839 40.446]  123 mutants: KILLED=79 LIVED=16 NOT COVERED=26 TIMED OUT=2
+  gremlins-diff          median 1.889  runs [1.889 1.882 1.899]  123 mutants: KILLED=1 SKIPPED=122
+  gomutants-cache        median 30.656  runs [37.656 27.340 30.656]  120 mutants: KILLED=94 LIVED=13 NOT COVERED=11 TIMED OUT=2
+  gomutants-cache-since  median 4.467  runs [4.381 4.467 4.592]  1 mutants: KILLED=1
+failed and left-behind files:
+  (none)

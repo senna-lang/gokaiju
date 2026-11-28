@@ -1,0 +1,48 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE    TIMED OUT
+gokaiju           115           85           16            8            3            3
+gremlins          123           79           16           26            0            2
+gomutants         120           95            6           11            0            8
+
+decided_gremlins: 95 of 97
+decided_gomutants: 101 of 109
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 89
+raw verdict differences:       1
+in both, not decided by both:   26
+only in gokaiju: 0
+only in gremlins: 8
+  DIFFERS version7.go:96:19 ARITHMETIC_BASE  gokaiju=LIVED gremlins=KILLED
+  only-gremlins time.go:20:20 INVERT_NEGATIVES
+  only-gremlins time.go:36:16 INVERT_NEGATIVES
+  only-gremlins time.go:61:20 ARITHMETIC_BASE
+  only-gremlins time.go:89:20 ARITHMETIC_BASE
+  only-gremlins time.go:103:12 ARITHMETIC_BASE
+  only-gremlins uuid.go:237:29 INVERT_NEGATIVES
+  only-gremlins uuid.go:240:19 INVERT_NEGATIVES
+  only-gremlins version7.go:95:14 INVERT_NEGATIVES
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 93
+raw verdict differences:       2
+in both, not decided by both:   22
+only in gokaiju: 0
+only in gomutants: 5
+  DIFFERS version7.go:93:15 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED
+  DIFFERS version7.go:96:19 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED
+  only-gomutants time.go:20:20 INVERT_NEGATIVES
+  only-gomutants time.go:36:16 INVERT_NEGATIVES
+  only-gomutants uuid.go:237:29 INVERT_NEGATIVES
+  only-gomutants uuid.go:240:19 INVERT_NEGATIVES
+  only-gomutants version7.go:95:14 INVERT_NEGATIVES
+
+== arbitration (2 mutants) ==
+ARBITRATED version7.go:93:15 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=UNSTABLE  runs=PASS,PASS,FAIL  history=PASS,FAIL
+ARBITRATED version7.go:96:19 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED gremlins=KILLED  verdict=LIVED  runs=PASS,PASS,PASS  history=PASS
+
+arbitrated: 2
+unstable: 1
+other_tool_wrong_gremlins: 1
+other_tool_wrong_gomutants: 1
+other_tool_wrong: 2
+verdict_mismatches: 0

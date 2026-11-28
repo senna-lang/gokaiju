@@ -1,0 +1,13 @@
+diff --git a/uuid.go b/uuid.go
+index dc75cee..2af84cd 100644
+--- a/uuid.go
++++ b/uuid.go
+@@ -253,7 +253,7 @@ func Validate(s string) error {
+ 	}
+ 
+ 	// Check for standard UUID format
+-	if len(s) == 36 {
++	if 36 == len(s) {
+ 		if s[8] != '-' || s[13] != '-' || s[18] != '-' || s[23] != '-' {
+ 			return ErrInvalidUUIDFormat
+ 		}

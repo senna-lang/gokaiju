@@ -1,0 +1,30 @@
+tool          mutants       KILLED        LIVED
+gokaiju            37           33            4
+gremlins           37           33            4
+gomutants          37           33            4
+
+decided_gremlins: 37 of 37
+decided_gomutants: 37 of 37
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 37
+raw verdict differences:       0
+in both, not decided by both:   0
+only in gokaiju: 0
+only in gremlins: 0
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 37
+raw verdict differences:       0
+in both, not decided by both:   0
+only in gokaiju: 0
+only in gomutants: 0
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0

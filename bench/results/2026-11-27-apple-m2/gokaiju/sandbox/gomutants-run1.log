@@ -1,0 +1,9 @@
+ok  	github.com/senna-lang/gokaiju/internal/sandbox	0.533s	coverage: 90.1% of statements
+
+  Killed:       11  (100.0%)
+  Lived:        0  (0.0%)
+  Not covered:  0
+  Not viable:   4
+  Timed out:    15
+  Efficacy:     100.00%
+

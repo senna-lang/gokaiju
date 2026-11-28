@@ -1,0 +1,9 @@
+ok  	github.com/google/uuid	1.040s	coverage: 87.6% of statements
+
+  Killed:       1  (100.0%)
+  Lived:        0  (0.0%)
+  Not covered:  0
+  Not viable:   0
+  Timed out:    0
+  Efficacy:     100.00%
+

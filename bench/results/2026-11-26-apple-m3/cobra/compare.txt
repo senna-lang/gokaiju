@@ -1,0 +1,217 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE    TIMED OUT
+gokaiju           441          303           59           22           56            1
+gremlins          556          402           88           65            0            1
+gomutants         461          348           34           48           30            1
+
+decided_gremlins: 490 of 491
+decided_gomutants: 382 of 413
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 355
+raw verdict differences:       0
+in both, not decided by both:   86
+only in gokaiju: 0
+only in gremlins: 115
+  only-gremlins cobra.go:207:10 INVERT_NEGATIVES
+  only-gremlins cobra.go:207:20 INVERT_NEGATIVES
+  only-gremlins cobra.go:208:18 INVERT_NEGATIVES
+  only-gremlins cobra.go:208:23 INVERT_NEGATIVES
+  only-gremlins cobra.go:210:15 INVERT_NEGATIVES
+  only-gremlins cobra.go:211:14 INVERT_NEGATIVES
+  only-gremlins cobra.go:212:18 INVERT_NEGATIVES
+  only-gremlins cobra.go:214:11 INVERT_NEGATIVES
+  only-gremlins cobra.go:214:16 INVERT_NEGATIVES
+  only-gremlins cobra.go:215:15 INVERT_NEGATIVES
+  only-gremlins cobra.go:215:20 INVERT_NEGATIVES
+  only-gremlins command.go:740:39 INVERT_NEGATIVES
+  only-gremlins command.go:1884:25 INVERT_NEGATIVES
+  only-gremlins command_win.go:31:23 CONDITIONALS_NEGATION
+  only-gremlins command_win.go:33:31 CONDITIONALS_BOUNDARY
+  only-gremlins command_win.go:33:31 CONDITIONALS_NEGATION
+  only-gremlins completions.go:319:30 INVERT_NEGATIVES
+  only-gremlins completions.go:322:41 INVERT_NEGATIVES
+  only-gremlins completions.go:323:35 INVERT_NEGATIVES
+  only-gremlins completions.go:683:29 INVERT_NEGATIVES
+  only-gremlins completions.go:695:29 INVERT_NEGATIVES
+  only-gremlins completions.go:709:38 INVERT_NEGATIVES
+  only-gremlins completions.go:713:35 INVERT_NEGATIVES
+  only-gremlins doc/man_docs.go:50:12 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:57:46 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:62:20 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:67:27 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:71:47 ARITHMETIC_BASE
+  only-gremlins doc/man_docs.go:71:51 ARITHMETIC_BASE
+  only-gremlins doc/man_docs.go:73:9 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:106:12 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:109:78 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:119:18 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:122:20 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:125:17 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:127:53 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:129:11 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:137:19 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:145:22 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:156:44 ARITHMETIC_BASE
+  only-gremlins doc/man_docs.go:161:27 CONDITIONALS_BOUNDARY
+  only-gremlins doc/man_docs.go:161:27 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:165:26 CONDITIONALS_BOUNDARY
+  only-gremlins doc/man_docs.go:165:26 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:165:63 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:170:28 CONDITIONALS_BOUNDARY
+  only-gremlins doc/man_docs.go:170:28 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:173:24 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:179:28 CONDITIONALS_BOUNDARY
+  only-gremlins doc/man_docs.go:179:28 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:213:22 CONDITIONALS_BOUNDARY
+  only-gremlins doc/man_docs.go:213:22 CONDITIONALS_NEGATION
+  only-gremlins doc/man_docs.go:240:48 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:64:24 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:64:31 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:65:28 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:66:19 CONDITIONALS_BOUNDARY
+  only-gremlins doc/md_docs.go:66:19 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:68:28 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:75:22 CONDITIONALS_BOUNDARY
+  only-gremlins doc/md_docs.go:75:22 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:80:46 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:88:18 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:105:18 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:105:24 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:106:18 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:113:62 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:113:96 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:138:76 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:143:62 ARITHMETIC_BASE
+  only-gremlins doc/md_docs.go:146:9 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:151:63 CONDITIONALS_NEGATION
+  only-gremlins doc/md_docs.go:154:56 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:71:15 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:76:25 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:76:31 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:77:23 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:78:49 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:79:24 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:82:23 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:82:30 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:88:22 CONDITIONALS_BOUNDARY
+  only-gremlins doc/rest_docs.go:88:22 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:94:50 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:119:18 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:119:24 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:126:56 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:126:90 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:150:72 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:155:62 ARITHMETIC_BASE
+  only-gremlins doc/rest_docs.go:158:9 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:163:63 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:166:52 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:179:15 CONDITIONALS_NEGATION
+  only-gremlins doc/rest_docs.go:183:11 CONDITIONALS_NEGATION
+  only-gremlins doc/util.go:42:12 CONDITIONALS_BOUNDARY
+  only-gremlins doc/util.go:42:12 CONDITIONALS_NEGATION
+  only-gremlins doc/util.go:52:58 CONDITIONALS_BOUNDARY
+  only-gremlins doc/util.go:52:58 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:65:72 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:70:62 ARITHMETIC_BASE
+  only-gremlins doc/yaml_docs.go:73:9 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:78:63 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:81:52 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:107:22 CONDITIONALS_BOUNDARY
+  only-gremlins doc/yaml_docs.go:107:22 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:124:48 ARITHMETIC_BASE
+  only-gremlins doc/yaml_docs.go:124:54 ARITHMETIC_BASE
+  only-gremlins doc/yaml_docs.go:132:47 ARITHMETIC_BASE
+  only-gremlins doc/yaml_docs.go:132:53 ARITHMETIC_BASE
+  only-gremlins doc/yaml_docs.go:138:9 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:143:35 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:156:36 CONDITIONALS_NEGATION
+  only-gremlins doc/yaml_docs.go:156:64 CONDITIONALS_BOUNDARY
+  only-gremlins doc/yaml_docs.go:156:64 CONDITIONALS_NEGATION
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 362
+raw verdict differences:       26
+in both, not decided by both:   79
+only in gokaiju: 0
+only in gomutants: 20
+  DIFFERS args.go:119:35 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS bash_completions.go:511:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS bash_completions.go:571:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS bash_completions.go:585:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS bash_completions.go:585:26 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS bash_completions.go:608:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:574:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:574:46 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:584:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:584:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1105:12 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1127:10 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1350:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1350:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1354:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1354:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1358:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1420:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1420:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1424:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1424:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1428:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1630:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1884:44 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  DIFFERS command.go:1996:53 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED
+  DIFFERS completions.go:700:52 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED
+  only-gomutants cobra.go:207:10 INVERT_NEGATIVES
+  only-gomutants cobra.go:207:20 INVERT_NEGATIVES
+  only-gomutants cobra.go:208:18 INVERT_NEGATIVES
+  only-gomutants cobra.go:208:23 INVERT_NEGATIVES
+  only-gomutants cobra.go:210:15 INVERT_NEGATIVES
+  only-gomutants cobra.go:211:14 INVERT_NEGATIVES
+  only-gomutants cobra.go:212:18 INVERT_NEGATIVES
+  only-gomutants cobra.go:214:11 INVERT_NEGATIVES
+  only-gomutants cobra.go:214:16 INVERT_NEGATIVES
+  only-gomutants cobra.go:215:15 INVERT_NEGATIVES
+  only-gomutants cobra.go:215:20 INVERT_NEGATIVES
+  only-gomutants command.go:740:39 INVERT_NEGATIVES
+  only-gomutants command.go:1884:25 INVERT_NEGATIVES
+  only-gomutants completions.go:319:30 INVERT_NEGATIVES
+  only-gomutants completions.go:322:41 INVERT_NEGATIVES
+  only-gomutants completions.go:323:35 INVERT_NEGATIVES
+  only-gomutants completions.go:683:29 INVERT_NEGATIVES
+  only-gomutants completions.go:695:29 INVERT_NEGATIVES
+  only-gomutants completions.go:709:38 INVERT_NEGATIVES
+  only-gomutants completions.go:713:35 INVERT_NEGATIVES
+
+== arbitration (26 mutants) ==
+ARBITRATED args.go:119:35 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:511:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:571:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:585:26 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:585:26 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED bash_completions.go:608:27 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:574:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:574:46 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:584:14 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:584:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1105:12 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1127:10 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1350:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1350:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1354:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1354:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1358:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1420:15 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1420:15 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1424:21 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1424:21 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1428:14 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1630:39 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1884:44 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED command.go:1996:53 CONDITIONALS_NEGATION  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+ARBITRATED completions.go:700:52 CONDITIONALS_BOUNDARY  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=LIVED  runs=PASS,PASS,PASS
+
+arbitrated: 26
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 26
+other_tool_wrong: 26
+verdict_mismatches: 0

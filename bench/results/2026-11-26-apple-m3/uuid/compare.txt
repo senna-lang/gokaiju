@@ -1,0 +1,43 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE    TIMED OUT
+gokaiju           115           86           15            8            3            3
+gremlins          123           79            2           26            0           16
+gomutants         120           94           15           11            0            0
+
+decided_gremlins: 81 of 97
+decided_gomutants: 109 of 109
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 76
+raw verdict differences:       0
+in both, not decided by both:   39
+only in gokaiju: 0
+only in gremlins: 8
+  only-gremlins time.go:20:20 INVERT_NEGATIVES
+  only-gremlins time.go:36:16 INVERT_NEGATIVES
+  only-gremlins time.go:61:20 ARITHMETIC_BASE
+  only-gremlins time.go:89:20 ARITHMETIC_BASE
+  only-gremlins time.go:103:12 ARITHMETIC_BASE
+  only-gremlins uuid.go:237:29 INVERT_NEGATIVES
+  only-gremlins uuid.go:240:19 INVERT_NEGATIVES
+  only-gremlins version7.go:95:14 INVERT_NEGATIVES
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 101
+raw verdict differences:       0
+in both, not decided by both:   14
+only in gokaiju: 0
+only in gomutants: 5
+  only-gomutants time.go:20:20 INVERT_NEGATIVES
+  only-gomutants time.go:36:16 INVERT_NEGATIVES
+  only-gomutants uuid.go:237:29 INVERT_NEGATIVES
+  only-gomutants uuid.go:240:19 INVERT_NEGATIVES
+  only-gomutants version7.go:95:14 INVERT_NEGATIVES
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0

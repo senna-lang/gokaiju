@@ -1,0 +1,7 @@
+diff HEAD: 1 of 115 mutants
+Mutation testing completed in 2.164s
+Killed: 1, Lived: 0, Not covered: 0
+Timed out: 0, Not viable: 0
+Test efficacy: 100.00%
+Mutator coverage: 100.00%
+builds: 1 embedded + 0 fallback

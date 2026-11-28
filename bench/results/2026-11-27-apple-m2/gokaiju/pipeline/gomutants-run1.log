@@ -1,0 +1,13 @@
+ok  	github.com/senna-lang/gokaiju/internal/pipeline	6.830s	coverage: 81.5% of statements
+
+  Killed:       66  (94.3%)
+  Lived:        4  (5.7%)
+  Not covered:  4
+  Not viable:   1
+  Timed out:    7
+  Re-checked:   4  (0 killed by tests the coverage map missed)
+  Efficacy:     94.29%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

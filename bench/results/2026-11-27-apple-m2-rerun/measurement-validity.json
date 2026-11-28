@@ -1,0 +1,521 @@
+{
+  "excluded": [
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gremlins-diff",
+      "run": 1,
+      "seconds": 953.027,
+      "reason": "Overlaps logged system sleep 2026-11-28 10:34:50–10:48:18 JST"
+    }
+  ],
+  "statistics": [
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gokaiju-full",
+      "all_seconds": [
+        10.41,
+        9.161,
+        10.588
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        10.41,
+        9.161,
+        10.588
+      ],
+      "median_seconds": 10.41
+    },
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gokaiju-diff",
+      "all_seconds": [
+        0.163,
+        0.178,
+        0.163
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        0.163,
+        0.178,
+        0.163
+      ],
+      "median_seconds": 0.163
+    },
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gremlins-full",
+      "all_seconds": [
+        37.916,
+        38.748,
+        38.928
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        37.916,
+        38.748,
+        38.928
+      ],
+      "median_seconds": 38.748
+    },
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gremlins-diff",
+      "all_seconds": [
+        38.346,
+        38.413,
+        41.597
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        38.346,
+        38.413,
+        41.597
+      ],
+      "median_seconds": 38.413
+    },
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gomutants-cache",
+      "all_seconds": [
+        3.761,
+        3.908,
+        4.227
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        3.761,
+        3.908,
+        4.227
+      ],
+      "median_seconds": 3.908
+    },
+    {
+      "target": "uuid",
+      "scenario": "nochange",
+      "mode": "gomutants-cache-since",
+      "all_seconds": [
+        2.58,
+        2.547,
+        2.591
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        2.58,
+        2.547,
+        2.591
+      ],
+      "median_seconds": 2.58
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gokaiju-full",
+      "all_seconds": [
+        11.512,
+        10.186,
+        14.078
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        11.512,
+        10.186,
+        14.078
+      ],
+      "median_seconds": 11.512
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gokaiju-diff",
+      "all_seconds": [
+        2.587,
+        2.217,
+        2.425
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        2.587,
+        2.217,
+        2.425
+      ],
+      "median_seconds": 2.425
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gremlins-full",
+      "all_seconds": [
+        43.363,
+        39.839,
+        40.446
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        43.363,
+        39.839,
+        40.446
+      ],
+      "median_seconds": 40.446
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gremlins-diff",
+      "all_seconds": [
+        1.889,
+        1.882,
+        1.899
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        1.889,
+        1.882,
+        1.899
+      ],
+      "median_seconds": 1.889
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gomutants-cache",
+      "all_seconds": [
+        37.656,
+        27.34,
+        30.656
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        37.656,
+        27.34,
+        30.656
+      ],
+      "median_seconds": 30.656
+    },
+    {
+      "target": "uuid",
+      "scenario": "edit",
+      "mode": "gomutants-cache-since",
+      "all_seconds": [
+        4.381,
+        4.467,
+        4.592
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        4.381,
+        4.467,
+        4.592
+      ],
+      "median_seconds": 4.467
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gokaiju-full",
+      "all_seconds": [
+        7.172,
+        6.847,
+        7.823
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        7.172,
+        6.847,
+        7.823
+      ],
+      "median_seconds": 7.172
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gokaiju-diff",
+      "all_seconds": [
+        0.161,
+        0.187,
+        0.228
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        0.161,
+        0.187,
+        0.228
+      ],
+      "median_seconds": 0.187
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gremlins-full",
+      "all_seconds": [
+        168.466,
+        166.212,
+        191.039
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        168.466,
+        166.212,
+        191.039
+      ],
+      "median_seconds": 168.466
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gremlins-diff",
+      "all_seconds": [
+        953.027,
+        177.376,
+        197.94
+      ],
+      "valid_runs": [
+        2,
+        3
+      ],
+      "valid_seconds": [
+        177.376,
+        197.94
+      ]
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gomutants-cache",
+      "all_seconds": [
+        4.232,
+        3.921,
+        4.231
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        4.232,
+        3.921,
+        4.231
+      ],
+      "median_seconds": 4.231
+    },
+    {
+      "target": "cobra",
+      "scenario": "nochange",
+      "mode": "gomutants-cache-since",
+      "all_seconds": [
+        2.361,
+        2.298,
+        2.728
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        2.361,
+        2.298,
+        2.728
+      ],
+      "median_seconds": 2.361
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gokaiju-full",
+      "all_seconds": [
+        9.249,
+        14.687,
+        14.926
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        9.249,
+        14.687,
+        14.926
+      ],
+      "median_seconds": 14.687
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gokaiju-diff",
+      "all_seconds": [
+        2.674,
+        2.256,
+        2.753
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        2.674,
+        2.256,
+        2.753
+      ],
+      "median_seconds": 2.674
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gremlins-full",
+      "all_seconds": [
+        203.097,
+        232.457,
+        283.119
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        203.097,
+        232.457,
+        283.119
+      ],
+      "median_seconds": 232.457
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gremlins-diff",
+      "all_seconds": [
+        3.924,
+        3.378,
+        3.366
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        3.924,
+        3.378,
+        3.366
+      ],
+      "median_seconds": 3.378
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gomutants-cache",
+      "all_seconds": [
+        178.36,
+        159.599,
+        144.985
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        178.36,
+        159.599,
+        144.985
+      ],
+      "median_seconds": 159.599
+    },
+    {
+      "target": "cobra",
+      "scenario": "edit",
+      "mode": "gomutants-cache-since",
+      "all_seconds": [
+        5.215,
+        9.397,
+        8.774
+      ],
+      "valid_runs": [
+        1,
+        2,
+        3
+      ],
+      "valid_seconds": [
+        5.215,
+        9.397,
+        8.774
+      ],
+      "median_seconds": 8.774
+    }
+  ],
+  "oracle_checked": false,
+  "sleep_log": [
+    "2026-11-28 10:34:50 +0900 Sleep               \tEntering Sleep state due to 'Software Sleep pid=41377':TCPKeepAlive=active Using Batt (Charge:100%) 180 secs  ",
+    "2026-11-28 10:48:18 +0900 Wake                \tWake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) lid SMC.OutboxNotEmpty RTP.multi-touch/UserActivity Assertion Using BATT (Charge:100%)           ",
+    "2026-11-28 10:48:18 +0900 Kernel Client Acks  \tDelays to Wake notifications: [RTBuddy(ANS2) driver is slow(msg: SetState to 2)(67 ms)] [Codec Output driver is slow(msg: WillChangeState to 1)(74 ms)] [AppleCS42L84Audio driver is slow(msg: DidChangeState to 1)(74 ms)] [AppleConvergedIPCOLYBTControl driver is slow(msg: SetState to 1)(118 ms)] [AppleMultiFunctionManager driver is slow(msg: SetState to 1)(121 ms)] [RTBuddy(ANS2) driver is slow(msg: SetState to 2)(68 ms)] [AppleCS42L84Audio driver is slow(msg: DidChangeState to 1)(76 ms)] [Codec Output driver is slow(msg: WillChangeState to 1)(76 ms)] [AppleConvergedIPCOLYBTControl driver is slow(msg: SetState to 1)(118 ms)] [AppleMultiFunctionManager driver is slow(msg: SetState to 1)(120 ms)] [RTBuddy(ANS2) driver is slow(msg: SetState to 2)(68 ms)] [Codec Output driver is slow(msg: WillChangeState to 1)(75 ms)] [AppleCS42L84Audio driver is slow(msg: DidChangeState to 1)(75 ms)] [AppleConvergedIPCOLYBTControl driver is slow(msg: SetState to 1)(117 ms)] [AppleMultiFunctionManager driver is slow(msg: SetState to 1)(120 ms)] [RTBuddy(ANS2) driver is slow(msg: SetState to 2)(68 ms)] [AppleCS42L84Audio driver is slow(msg: DidChangeState to 1)(75 ms)] [Codec Output driver is slow(msg: WillChangeState to 1)(75 ms)] [AppleConvergedIPCOLYBTControl driver is slow(msg: SetState to 1)(117 ms)] [AppleMultiFunctionManager driver is slow(msg: SetState to 1)(120 ms)] [RTBuddy(ANS2) driver is slow(msg: SetState to 2)(68 ms)] [AppleCS42L84Audio driver is slow(msg: DidChangeState to 1)(76 ms)] [Codec Output driver is slow(msg: WillChangeState to 1)(76 ms)] [AppleConvergedIPCOLYBTControl driver is slow(msg: SetState to 1)(117 ms)] [AppleMultiFunctionManager driver is slow(msg: SetState to 1)(119 ms)]           "
+  ]
+}

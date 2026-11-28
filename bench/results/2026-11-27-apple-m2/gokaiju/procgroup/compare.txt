@@ -1,0 +1,32 @@
+tool          mutants       KILLED        LIVED  NOT COVERED    TIMED OUT
+gokaiju             7            6            1            0            0
+gremlins            9            7            1            1            0
+gomutants           7            5            1            0            1
+
+decided_gremlins: 8 of 8
+decided_gomutants: 6 of 7
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 6
+raw verdict differences:       0
+in both, not decided by both:   1
+only in gokaiju: 0
+only in gremlins: 2
+  only-gremlins internal/procgroup/procgroup.go:49:22 ARITHMETIC_BASE
+  only-gremlins internal/procgroup/procgroup.go:74:26 ARITHMETIC_BASE
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 6
+raw verdict differences:       0
+in both, not decided by both:   1
+only in gokaiju: 0
+only in gomutants: 0
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0

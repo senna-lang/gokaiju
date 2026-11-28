@@ -1,0 +1,6 @@
+Mutation testing completed in 10.848s
+Killed: 23, Lived: 2, Not covered: 1
+Timed out: 0, Not viable: 2
+Test efficacy: 92.00%
+Mutator coverage: 96.15%
+builds: 1 embedded + 0 fallback

@@ -1,0 +1,34 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE    TIMED OUT
+gokaiju            28           18            2            0            4            4
+gremlins           30           20            2            2            0            6
+gomutants          30           24            2            0            4            0
+
+decided_gremlins: 22 of 28
+decided_gomutants: 26 of 30
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 18
+raw verdict differences:       0
+in both, not decided by both:   10
+only in gokaiju: 0
+only in gremlins: 2
+  only-gremlins internal/sandbox/sandbox.go:108:16 INVERT_NEGATIVES
+  only-gremlins internal/sandbox/sandbox.go:109:21 INVERT_NEGATIVES
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 20
+raw verdict differences:       0
+in both, not decided by both:   8
+only in gokaiju: 0
+only in gomutants: 2
+  only-gomutants internal/sandbox/sandbox.go:108:16 INVERT_NEGATIVES
+  only-gomutants internal/sandbox/sandbox.go:109:21 INVERT_NEGATIVES
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0

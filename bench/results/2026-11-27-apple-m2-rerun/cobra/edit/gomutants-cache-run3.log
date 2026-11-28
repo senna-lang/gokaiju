@@ -1,0 +1,13 @@
+ok  	github.com/spf13/cobra	0.863s	coverage: 87.0% of statements
+
+  Killed:       231  (86.5%)
+  Lived:        36  (13.5%)
+  Not covered:  48
+  Not viable:   30
+  Timed out:    116
+  Re-checked:   40  (6 killed by tests the coverage map missed)
+  Efficacy:     86.52%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

@@ -1,0 +1,13 @@
+ok  	github.com/senna-lang/gokaiju/internal/procgroup	2.899s	coverage: 90.5% of statements
+
+  Killed:       5  (83.3%)
+  Lived:        1  (16.7%)
+  Not covered:  0
+  Not viable:   0
+  Timed out:    1
+  Re-checked:   1  (0 killed by tests the coverage map missed)
+  Efficacy:     83.33%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

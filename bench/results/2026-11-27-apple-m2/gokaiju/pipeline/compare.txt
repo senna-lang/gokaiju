@@ -1,0 +1,48 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE    TIMED OUT
+gokaiju            82           67            5            4            1            5
+gremlins          100           63            5           27            0            5
+gomutants          82           66            5            4            1            6
+
+decided_gremlins: 68 of 73
+decided_gomutants: 71 of 78
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 67
+raw verdict differences:       0
+in both, not decided by both:   15
+only in gokaiju: 0
+only in gremlins: 18
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:8:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:10:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:12:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:14:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:16:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:18:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:20:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:22:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:24:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:26:50 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:28:51 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/manyrelocs/manyrelocs.go:30:51 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/notests/notests.go:4:35 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/notests/notests.go:6:41 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/red/red.go:4:35 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/relocate/relocate.go:8:51 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/relocate/relocate.go:11:37 ARITHMETIC_BASE
+  only-gremlins internal/pipeline/testdata/relocate/relocate.go:11:37 INVERT_NEGATIVES
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 71
+raw verdict differences:       0
+in both, not decided by both:   11
+only in gokaiju: 0
+only in gomutants: 0
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0

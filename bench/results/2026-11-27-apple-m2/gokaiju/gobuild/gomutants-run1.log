@@ -1,0 +1,13 @@
+ok  	github.com/senna-lang/gokaiju/internal/gobuild	1.905s	coverage: 84.8% of statements
+
+  Killed:       18  (94.7%)
+  Lived:        1  (5.3%)
+  Not covered:  2
+  Not viable:   2
+  Timed out:    6
+  Re-checked:   1  (0 killed by tests the coverage map missed)
+  Efficacy:     94.74%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

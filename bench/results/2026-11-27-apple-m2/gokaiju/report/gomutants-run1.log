@@ -1,0 +1,13 @@
+ok  	github.com/senna-lang/gokaiju/internal/report	0.205s	coverage: 96.4% of statements
+
+  Killed:       17  (85.0%)
+  Lived:        3  (15.0%)
+  Not covered:  0
+  Not viable:   0
+  Timed out:    17
+  Re-checked:   3  (0 killed by tests the coverage map missed)
+  Efficacy:     85.00%
+
+Re-check a survivor: re-run the same command, adding before the packages
+  --run-mutant-id '<id>' --threshold-efficacy 100
+

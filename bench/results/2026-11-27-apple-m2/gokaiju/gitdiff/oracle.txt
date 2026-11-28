@@ -1,0 +1,9 @@
+unmutated tests: 1.319s, time limit for mutated runs: 19s, runs per mutant: 1
+
+gokaiju\oracle       KILLED        LIVED   NOT VIABLE    TIMED OUT     UNSTABLE CANNOT APPLY
+KILLED                   49            0            0            0            0            0
+LIVED                     0            1            0            0            0            0
+
+oracle_checked: 50
+oracle_unstable: 0
+oracle_mismatches: 0

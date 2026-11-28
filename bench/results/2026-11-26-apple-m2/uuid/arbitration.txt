@@ -1,0 +1,4 @@
+== arbitration (2 mutants) ==
+ARBITRATED version7.go:93:15 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED gremlins=LIVED  verdict=UNSTABLE  runs=PASS,PASS,FAIL  history=PASS,FAIL
+ARBITRATED version7.go:96:19 ARITHMETIC_BASE  gokaiju=LIVED gomutants=KILLED gremlins=KILLED  verdict=LIVED  runs=PASS,PASS,PASS  history=PASS
+

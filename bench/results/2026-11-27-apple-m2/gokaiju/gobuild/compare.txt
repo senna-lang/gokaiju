@@ -1,0 +1,32 @@
+tool          mutants       KILLED        LIVED  NOT COVERED   NOT VIABLE
+gokaiju            28           23            2            1            2
+gremlins           29           25            2            2            0
+gomutants          29           23            2            2            2
+
+decided_gremlins: 27 of 27
+decided_gomutants: 25 of 27
+
+== gokaiju vs gremlins ==
+matched (KILLED/LIVED in both): 25
+raw verdict differences:       0
+in both, not decided by both:   3
+only in gokaiju: 0
+only in gremlins: 1
+  only-gremlins internal/gobuild/gobuild.go:235:15 INVERT_NEGATIVES
+
+== gokaiju vs gomutants ==
+matched (KILLED/LIVED in both): 25
+raw verdict differences:       0
+in both, not decided by both:   3
+only in gokaiju: 0
+only in gomutants: 1
+  only-gomutants internal/gobuild/gobuild.go:235:15 INVERT_NEGATIVES
+
+== arbitration (0 mutants) ==
+
+arbitrated: 0
+unstable: 0
+other_tool_wrong_gremlins: 0
+other_tool_wrong_gomutants: 0
+other_tool_wrong: 0
+verdict_mismatches: 0
