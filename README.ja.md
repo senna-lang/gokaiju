@@ -56,11 +56,32 @@ gomutants の結果キャッシュを有効にし、毎回同じ保存済みの�
 
 ## インストール
 
+### go install
+
 ```sh
 go install github.com/senna-lang/gokaiju@latest
 ```
 
 Go 1.25 以上、macOS または Linux が必要です。gokaiju はテストバイナリのビルドに `go` コマンドを使うので、実行時にも `go` が `PATH` にある必要があります。
+
+### ビルド済みバイナリ
+
+タグを付けたリリースでは、[GitHub Releases](https://github.com/senna-lang/gokaiju/releases) に macOS（`darwin`）・Linux の `amd64` / `arm64` 向けバイナリを公開します。環境に合う `gokaiju_<version>_<os>_<arch>.tar.gz` と `checksums.txt` をダウンロードしてください。
+
+例えば、Apple Silicon Mac で v0.1.0 を使う場合は、次のコマンドで SHA-256 を確認します。
+
+```sh
+shasum -a 256 gokaiju_0.1.0_darwin_arm64.tar.gz
+```
+
+`checksums.txt` の該当する値と一致することを確かめてから展開します。
+
+```sh
+tar -xzf gokaiju_0.1.0_darwin_arm64.tar.gz
+./gokaiju --version
+```
+
+`gokaiju` を `PATH` の通ったディレクトリに配置してください。各アーカイブには MIT ライセンス、依存ライセンスの表示、日英の README を同梱します。バイナリを使う場合も、対象のテストをビルドするために Go 1.25 以上が必要です。
 
 ## 使い方
 

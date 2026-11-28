@@ -56,11 +56,32 @@ See [bench/README.md](bench/README.md) for the methodology and reproduction step
 
 ## Install
 
+### Go install
+
 ```sh
 go install github.com/senna-lang/gokaiju@latest
 ```
 
 Needs Go 1.25 or later, on macOS or Linux. The `go` command must be on `PATH` when gokaiju runs: it builds the test binaries with it.
+
+### Release binaries
+
+Tagged releases publish binaries on [GitHub Releases](https://github.com/senna-lang/gokaiju/releases) for macOS (`darwin`) and Linux, on `amd64` and `arm64`. Download the matching `gokaiju_<version>_<os>_<arch>.tar.gz` and `checksums.txt`.
+
+For example, for v0.1.0 on an Apple Silicon Mac:
+
+```sh
+shasum -a 256 gokaiju_0.1.0_darwin_arm64.tar.gz
+```
+
+Compare the output with the matching entry in `checksums.txt` before extracting:
+
+```sh
+tar -xzf gokaiju_0.1.0_darwin_arm64.tar.gz
+./gokaiju --version
+```
+
+Move `gokaiju` to a directory on your `PATH`. Each archive includes the MIT license, third-party license notices, and both READMEs. Go 1.25 or later is still required at runtime to build the target's tests.
 
 ## Usage
 

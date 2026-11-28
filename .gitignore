@@ -1,3 +1,4 @@
 /gokaiju
 *.test
 /bench/work/
+/dist/

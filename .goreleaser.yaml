@@ -1,0 +1,41 @@
+version: 2
+project_name: gokaiju
+
+builds:
+  - id: gokaiju
+    main: .
+    binary: gokaiju
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+
+archives:
+  - ids:
+      - gokaiju
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - THIRD_PARTY_LICENSES
+      - README.md
+      - README.ja.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+release:
+  github:
+    owner: senna-lang
+    name: gokaiju
+  prerelease: auto
