@@ -11,6 +11,12 @@
 //	benchcmp median SECONDS_FILE
 //	benchcmp history-context -dir MODULE_DIR -pkg PACKAGE
 //	benchcmp history-import -dir MODULE_DIR -pkg PACKAGE -history FILE -evidence FILE
+//	benchcmp cache-compare -ref FILE -other FILE -ref-exit N -other-exit N
+//	benchcmp cache-state -dir CACHE_ROOT
+//	benchcmp cache-packages -gokaiju BINARY -out NEW_WORK_DIR [-workers N]
+//	benchcmp survivor-list -dir SRC -target NAME -commit SHA -out FILE -report FILE...
+//	benchcmp survivor-check -dir SRC -pkg PACKAGE -file FILE -line N -col N -type TYPE -test TESTFILE -run REGEX -out NEW_DIR [-timeout DURATION]
+//	benchcmp external-normalize -tool avito|gomu|ooze|ooze-log -raw PATH -dir SRC -pkg PACKAGE -out JSON -meta JSON [-log LOG] [-generated EARLIER_NORMALIZED.json]
 //
 // compare prints one status table over all reports, one section per
 // (ref, other) pair, one line per arbitrated mutant (also written to -out),
@@ -37,6 +43,13 @@
 // externally measured observations into FILE. Only one process may write FILE
 // at a time, and FILE must not be inside MODULE_DIR.
 //
+// external-normalize maps another tool's native result onto this tool's
+// identities (see external.go). -tool ooze-log reads only Ooze's native log,
+// which prints just the surviving mutants: each survivor's diff is applied to
+// the baseline and mapped exactly, and the KILLED identities are inferred as
+// the earlier-run identities in -generated minus the mapped survivors. It exits
+// 2, and emits no inferred KILLED rows, unless every count in the log agrees.
+//
 // All commands exit 2 on a wrong command line or an error.
 package main
 
@@ -54,7 +67,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer, newRunner runnerFactory) int {
 	if len(args) == 0 {
-		fmt.Fprintln(stderr, "usage: benchcmp compare|oracle|median|history-context|history-import ...")
+		fmt.Fprintln(stderr, "usage: benchcmp compare|oracle|median|history-context|history-import|cache-compare|cache-state|cache-packages|survivor-list|survivor-check|external-normalize|external-test ...")
 		return 2
 	}
 	switch args[0] {
@@ -62,12 +75,26 @@ func run(args []string, stdout, stderr io.Writer, newRunner runnerFactory) int {
 		return runCompare(args[1:], stdout, stderr, newRunner(0))
 	case "oracle":
 		return runOracle(args[1:], stdout, stderr, newRunner)
+	case "cache-compare":
+		return runCacheCompare(args[1:], stdout, stderr)
+	case "cache-state":
+		return runCacheState(args[1:], stdout, stderr)
+	case "cache-packages":
+		return runCachePackages(args[1:], stdout, stderr)
+	case "survivor-list":
+		return runSurvivorList(args[1:], stdout, stderr)
+	case "survivor-check":
+		return runSurvivorCheck(args[1:], stdout, stderr)
 	case "median":
 		return runMedian(args[1:], stdout, stderr)
 	case "history-context":
 		return runHistoryContext(args[1:], stdout, stderr)
 	case "history-import":
 		return runHistoryImport(args[1:], stdout, stderr)
+	case "external-normalize":
+		return runExternalNormalize(args[1:], stdout, stderr)
+	case "external-test":
+		return runExternalTest(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "benchcmp: unknown command %q\n", args[0])
 		return 2

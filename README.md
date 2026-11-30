@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-gokaiju is a mutation testing tool for Go, optimized for speed. Benchmarks against gremlins and gomutants show median speedups of **2–2.6×, with a maximum of 26×**. Across cobra, google/uuid, and gokaiju itself, all 788 mutant verdicts matched `go test` runs on the modified source.
+gokaiju finds gaps in Go tests by checking whether they catch deliberate code changes. It speeds up mutation testing by compiling multiple mutants into one test binary and selecting tests based on coverage.
 
 Four things make it fast:
 
@@ -17,15 +17,23 @@ Change one operator in the code (the changed version is a *mutant*) and see whet
 
 ## Speed
 
-**First-run** timings, with no previous verdicts to reuse. Measured on Apple M2 with Go 1.25.7, 8 workers, and the same five mutation operators for every tool. Each timing is the median of 3 runs.
+**First-run** wall times on Apple M2 with Go 1.25.7, with no previous verdicts reused. Each package was measured three times; the table gives the median. gokaiju, gremlins and gomutants used 8 workers and the same five mutation operators.
 
-| Target | Mutants | gokaiju | gremlins v0.6.0 | gomutants v0.7.3 |
-| --- | ---: | ---: | ---: | ---: |
-| [spf13/cobra](https://github.com/spf13/cobra) | 441 | 6.9 s | 182.8 s (26.4×) | 126.6 s (18.3×) |
-| [google/uuid](https://github.com/google/uuid) | 115 | 12.0 s | 43.4 s (3.6×) | 29.9 s (2.5×) |
-| gokaiju (6 packages) | 232 | 129.8 s | 220.8 s (1.7×) | 176.1 s (1.4×) |
+| Target | gokaiju | [gremlins v0.6.0](https://github.com/go-gremlins/gremlins) | [gomutants v0.7.3](https://github.com/gomutants/gomutants) | [Avito go-mutesting v2.3.1](https://github.com/avito-tech/go-mutesting) | [Ooze `87c15dcb`](https://github.com/gtramontina/ooze) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [spf13/cobra](https://github.com/spf13/cobra) | 6.9 s | 182.8 s (26.4×) | 126.6 s (18.3×) | 141.7 s (20.5×) | 160.4 s (23.2×) |
+| [google/uuid](https://github.com/google/uuid) | 12.0 s | 43.4 s (3.6×) | 29.9 s (2.5×) | 114.6 s (9.6×) | 53.1 s (4.4×) |
+| gokaiju (6 packages) | 129.8 s | 220.8 s (1.7×) | 176.1 s (1.4×) | 201.9 s (1.6×) | 282.7 s (2.2×) |
 
-The gokaiju row sums the medians from six separately measured packages. The median speedups in the introduction use the eight individual targets, before aggregation.
+**Mutants generated per first run.** Each tool is timed on its own set of mutants, not just those shared by all five tools.
+
+| Target | gokaiju | [gremlins](https://github.com/go-gremlins/gremlins) | [gomutants](https://github.com/gomutants/gomutants) | [Avito go-mutesting](https://github.com/avito-tech/go-mutesting) | [Ooze](https://github.com/gtramontina/ooze) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [spf13/cobra](https://github.com/spf13/cobra) | 441 | 556 | 461 | 141 | 388 |
+| [google/uuid](https://github.com/google/uuid) | 115 | 123 | 120 | 46 | 110 |
+| gokaiju (6 packages) | 232 | 255 | 235 | 52 | 203 |
+
+For gokaiju's six packages, the time is the sum of the six package medians and the count is the sum of their mutants. Across the eight individual targets before aggregation, median speedups against gremlins and gomutants were **2–2.6×, with a maximum of 26×**.
 
 Ratios are the other tool's time divided by gokaiju's. For first runs, gomutants' result cache was disabled, all tools used `GOFLAGS=-count=1`, and gremlins used `--timeout-coefficient 10`. Go's build cache remained enabled.
 
@@ -33,26 +41,38 @@ gremlins was faster on `procgroup`: it marked a mutant as `NOT COVERED` and skip
 
 ### Comparison with caching enabled
 
-gomutants' result cache was enabled and restored to the same populated state before each run. **gokaiju's result cache is WIP; the gokaiju timings below are without result caching.** Times are in seconds.
+On [golang/geo](https://github.com/golang/geo/tree/5e8d6967632ac525710fe8003a87ca2614bca61e), both tools reran `r1` and `s1` together with result caching enabled (Apple M2, Go 1.25.7, one worker, no diff filter). Times are medians of three runs, each restored from the same pre-edit cache for that tool.
 
-| Scope / change | Target | gokaiju | gremlins | gomutants |
-| --- | --- | ---: | ---: | ---: |
-| Full / unchanged | uuid | 10.4 | 38.7 | 3.9 |
-| Full / unchanged | cobra | 7.2 | 168.5 | 4.2 |
-| Changed lines / one-line edit | uuid | 2.4 | 1.9 | 4.5 |
-| Changed lines / one-line edit | cobra | 2.7 | 3.4 | 8.8 |
+| Change | gokaiju | Reused / total | [gomutants v0.7.3](https://github.com/gomutants/gomutants) | Reused / total |
+| --- | ---: | ---: | ---: | ---: |
+| None | 0.81 s | 341 / 341 | 1.94 s | 350 / 369 |
+| One line in `s1` | 4.62 s | 60 / 341 | 117.27 s | 62 / 369 |
 
-**On unchanged code, gomutants finished faster than gokaiju in full-package runs.** Changed-line runs used `--diff HEAD` for gokaiju and gremlins, and `-changed-since HEAD` for gomutants. The edits preserved behavior and selected 1 mutant in uuid and 2 in cobra.
+After the edit, gokaiju reused `r1` and reran `s1`. All 12 timed runs matched their own tool's cache-disabled verdicts and exit code. [Individual runs and uncached baselines](bench/results/2026-11-30-apple-m2-cache-pair/accepted/summary.json)
+
+### Are surviving mutants useful?
+
+**About 70% of surviving mutants pointed to a test worth adding.** All 75 cobra and uuid mutants that gokaiju reported as `LIVED` in the first-run benchmarks were reviewed. For 52, a test of public API behavior passes on the original code and fails with that mutant applied directly. Counting mutants caught by the same added test once, that is 34 tests to add. Most of the rest were equivalent mutants that no test can catch. These are behaviors no existing test protected, not bugs in the libraries.
+
+| Classification | Mutants |
+| --- | ---: |
+| Test gap | 52 (34 distinct) |
+| Equivalent (no input changes the behavior) | 14 |
+| Low value (e.g. diagnostics for misuse) | 8 |
+| Unstable (clock-dependent) | 1 |
+
+For example, no existing test checked that cobra's `RangeArgs(min, max)` accepts exactly `min` and `max` arguments, or that uuid's `NewV7` embeds the current time. [Reasons, added tests and run records](bench/results/2026-11-30-survivor-usefulness/)
 
 ### Verdict checks and benchmark details
 
-All 788 mutants from the first-run benchmarks were applied to the source individually and checked with `go test`: 0 mismatches. One uuid mutant has clock-dependent results that vary between runs. Verdicts in the cache-enabled comparison were not independently rechecked.
+All 788 gokaiju mutants from the first-run benchmarks were applied to the source individually and checked with `go test`: 0 mismatches were recorded in that measurement. In uuid, [changing the clock input changes the verdict for the same mutant](bench/results/2026-11-28-apple-m2-additional/uuid-single-mutant-clock/summary.json).
 
-See [bench/README.md](bench/README.md) for the methodology and reproduction steps. Target commits, raw data, and verdict investigations:
+For mutants that Avito or Ooze also generated, the two tools gave the same KILLED/LIVED verdict as gokaiju in every timed run, except one clock-dependent uuid mutant on which `go test` itself both passed and failed. [Comparison of all 48 runs](bench/results/2026-11-28-apple-m2-additional/readme-first-runs/verdicts/summary.json)
 
-- [First-run benchmarks: cobra and uuid](bench/results/2026-11-26-apple-m2) (2026-11-26)
-- [First-run benchmarks: gokaiju itself](bench/results/2026-11-27-apple-m2) (2026-11-27)
-- [Comparison with caching enabled](bench/results/2026-11-27-apple-m2-rerun) (2026-11-27–28)
+See [bench/README.md](bench/README.md) for the methodology and reproduction steps. The first-run times and mutant counts come from these records:
+
+- gokaiju, gremlins and gomutants: [Cobra and uuid](bench/results/2026-11-26-apple-m2), [gokaiju's six packages](bench/results/2026-11-27-apple-m2)
+- [Avito go-mutesting and Ooze: individual runs and aggregation for all targets](bench/results/2026-11-28-apple-m2-additional/readme-first-runs/)
 
 ## Install
 
@@ -68,16 +88,16 @@ Needs Go 1.25 or later, on macOS or Linux. The `go` command must be on `PATH` wh
 
 Tagged releases publish binaries on [GitHub Releases](https://github.com/senna-lang/gokaiju/releases) for macOS (`darwin`) and Linux, on `amd64` and `arm64`. Download the matching `gokaiju_<version>_<os>_<arch>.tar.gz` and `checksums.txt`.
 
-For example, for v0.1.0 on an Apple Silicon Mac:
+For example, for v0.2.0 on an Apple Silicon Mac:
 
 ```sh
-shasum -a 256 gokaiju_0.1.0_darwin_arm64.tar.gz
+shasum -a 256 gokaiju_0.2.0_darwin_arm64.tar.gz
 ```
 
 Compare the output with the matching entry in `checksums.txt` before extracting:
 
 ```sh
-tar -xzf gokaiju_0.1.0_darwin_arm64.tar.gz
+tar -xzf gokaiju_0.2.0_darwin_arm64.tar.gz
 ./gokaiju --version
 ```
 
@@ -86,7 +106,7 @@ Move `gokaiju` to a directory on your `PATH`. Each archive includes the MIT lice
 ## Usage
 
 ```sh
-gokaiju [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
+gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
 gokaiju --version
 ```
 
@@ -95,6 +115,8 @@ gokaiju --version
 - `--timeout-coefficient X`: a mutant times out after 2 s plus `X` times the measured run time of the tests it runs. Default: 10.
 - `-o report.json`: write a gremlins-compatible JSON report. Without it only the summary is printed.
 - `--diff REF`: only the mutants on lines added or changed since the git reference `REF` (`origin/main`, for example). See "Only the lines you changed" below.
+- `--cache`: reuse complete package results when the build, mutation plan, execution settings and tracked runtime inputs match.
+- `--cache-dir DIR`: choose a cache root outside the target module; requires `--cache`.
 
 The summary goes to standard output; its last line tells how many test binaries were built:
 
@@ -122,6 +144,21 @@ With `--diff REF`, only the mutants on lines added or changed since the current 
 With one line of cobra changed (3 mutants) a run took 1.8 s; on the same machine all mutants take 6.3 s and `go test` alone 1.3 s.
 
 Only lines are looked at. If your change (removing a test, say) makes a mutant on an unchanged line go undetected, `--diff` does not see it. Run everything from time to time.
+
+### Package result cache
+
+```sh
+gokaiju --cache ./...
+gokaiju --cache --diff origin/main ./...
+```
+
+Without `--cache`, gokaiju neither reads nor writes result-cache entries. With it, each package is still analyzed and its shared test binary is built. A hit skips test measurement and mutant execution, including fallback builds. Editing one package does not invalidate an independent package, unless they share a changed build or tracked runtime input.
+
+The summary shows hit packages, reused mutants, and each package's hit/miss/bypass reason. Time and build counts describe this invocation, not the saved run. The gremlins-compatible JSON format is unchanged.
+
+Entries live under `os.UserCacheDir()/gokaiju/results-v1/`; `--cache-dir DIR` uses `DIR/results-v1/`. A corrupt or unusable entry causes ordinary execution. A package is not saved if any decision-relevant attempt times out, exits abnormally, leaves its sandbox dirty, or has incomplete or unmappable inputs. A normal completed test failure can be cached; a nonzero exit alone is not enough.
+
+**This is not a guarantee of the same verdict as a fresh run.** Tracking currently supports Go 1.25 and observes Go's test input log. It misses reads during initialization or outside `m.Run()` in `TestMain`, subprocess/syscall/CGo inputs, network state, time and randomness. Do not use the cache for tests that depend on those inputs or on temporary path names. Unsupported toolchain/build configurations, tracked ephemeral paths, and copy-induced directory or symlink metadata differences bypass caching rather than weakening the match.
 
 ## How it works
 
@@ -155,7 +192,6 @@ The rewritten source reaches the compiler through `go test -overlay`, so your fi
 - **A mutant that does not compile is `NOT VIABLE`.** What is a compile error in the really changed source (a constant division by zero, for example) is not counted as detected because it fails at run time.
 - **The test binary is called the way `go test` calls it.** Same name, arguments, `PWD` and `PATH`, so tests that look at them behave the same.
 - **Tests run in a copy of the module.** Parallel runs cannot break each other's files, and your source tree is never touched.
-- **Every mutant was checked against the real thing.** For all 441 mutants of cobra the verdict is the one `go test` gives on the really changed source. For uuid it is for 114 of 115; the remaining one is a mutant whose result depends on the clock (see [Speed](#speed)).
 
 What still differs (optimisations, no `go vet`, and more) is listed under [Limits](#limits).
 
@@ -194,7 +230,7 @@ The JSON has the shape of gremlins' report (`go_module`, `files[].mutations[].{t
 
 - Only the five operators above.
 - Only the tests of the package itself run against its mutants; tests of other packages that exercise it are not used.
-- No result cache, no HTML report.
+- No HTML report. The opt-in package cache has the tracking limits described above.
 - `--diff` chooses only mutants whose operator is on a changed line. A change that only removes lines, or only touches test files, chooses nothing. It needs git.
 - macOS and Linux only (no Windows).
 - All packages of one run must belong to one module.

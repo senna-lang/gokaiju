@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1914-C20-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`globNormFunc != nil` を `== nil` に反転すると、グローバル正規化関数が親の永続フラグ集合 parentsPflags に設定されない。正規化後の名前（例: `_` と `-` の同一視）で子コマンドから親の永続フラグを Flag() で引くと見つからなくなるが既存テストは検出しなかった。",
+  "gap_id": "cobra-cmdB-07",
+  "gap_summary": "SetGlobalNormalizationFunc を設定したツリーで、子コマンドの Flag(name) が親の永続フラグを正規化後の名前でも見つけることを確認するテストがない。",
+  "behavior_api": "Command.SetGlobalNormalizationFunc と Command.Flag",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

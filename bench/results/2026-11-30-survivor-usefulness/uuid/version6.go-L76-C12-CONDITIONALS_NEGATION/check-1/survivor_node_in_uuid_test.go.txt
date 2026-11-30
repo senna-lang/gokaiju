@@ -1,0 +1,48 @@
+package uuid
+
+import (
+	"bytes"
+	"testing"
+	"time"
+)
+
+// Version 1 and 6 UUIDs are "based on the current NodeID": a Node ID set with
+// SetNodeID must appear in the generated UUIDs and must not be replaced.
+func TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID(t *testing.T) {
+	node := []byte{0x01, 0x23, 0x45, 0x67, 0x89, 0xab}
+	if !SetNodeID(node) {
+		t.Fatal("SetNodeID failed")
+	}
+
+	u1, err := NewUUID()
+	if err != nil {
+		t.Fatalf("NewUUID: %v", err)
+	}
+	if got := u1.NodeID(); !bytes.Equal(got, node) {
+		t.Errorf("NewUUID node = %x, want %x", got, node)
+	}
+
+	u6, err := NewV6()
+	if err != nil {
+		t.Fatalf("NewV6: %v", err)
+	}
+	if got := u6.NodeID(); !bytes.Equal(got, node) {
+		t.Errorf("NewV6 node = %x, want %x", got, node)
+	}
+
+	at := time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)
+	u6t, err := NewV6WithTime(&at)
+	if err != nil {
+		t.Fatalf("NewV6WithTime: %v", err)
+	}
+	if got := u6t.NodeID(); !bytes.Equal(got, node) {
+		t.Errorf("NewV6WithTime node = %x, want %x", got, node)
+	}
+
+	if got := NodeID(); !bytes.Equal(got, node) {
+		t.Errorf("NodeID() after generation = %x, want %x", got, node)
+	}
+	if got := NodeInterface(); got != "user" {
+		t.Errorf("NodeInterface() after generation = %q, want %q", got, "user")
+	}
+}

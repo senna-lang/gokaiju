@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L584-C39-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "`11 > max` を `>=` にしても、max が11のとき最小値11と親の最長名長11は同じ値なので、戻り値は変わらずどの入力でも振る舞いは同じになる。NamePadding のテストは変異版でも通った（check-1）。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

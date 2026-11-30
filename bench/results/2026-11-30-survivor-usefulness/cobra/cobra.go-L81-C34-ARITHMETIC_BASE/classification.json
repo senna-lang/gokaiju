@@ -1,0 +1,8 @@
+{
+  "id": "cobra/cobra.go-L81-C34-ARITHMETIC_BASE",
+  "category": "low_value",
+  "reason": "MousetrapDisplayDuration の既定値 5*time.Second を 5/time.Second（=0）にすると、Windows の explorer.exe から起動したときだけ「5秒待つ」が「Enter キー待ち」に変わる（command_win.go のみで使用）。Windows 固有で非 Windows では参照されず、既定値リテラルを再記述するだけのテストになるため価値は低い。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

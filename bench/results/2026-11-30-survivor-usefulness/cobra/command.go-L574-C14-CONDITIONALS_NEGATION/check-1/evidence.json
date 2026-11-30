@@ -1,0 +1,59 @@
+{
+  "file": "command.go",
+  "line": 574,
+  "column": 14,
+  "type": "CONDITIONALS_NEGATION",
+  "original_operator": "==",
+  "replacement_operator": "!=",
+  "test_file": "survivor_cmd_a_test.go",
+  "test_sha256": "6bfbfdb0d322540bc58d2c8d52db4040dabd0890650ce57769c645ce8ee42325",
+  "run_regex": "^TestSurvivorCommandPathPadding$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/command.go-L574-C14-CONDITIONALS_NEGATION/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorCommandPathPadding$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.149477375,
+    "log": "original.log",
+    "passed_tests": [],
+    "failed_tests": [],
+    "build_failed": true,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/command.go-L574-C14-CONDITIONALS_NEGATION/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorCommandPathPadding$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.149178083,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [],
+    "build_failed": true,
+    "timed_out": false
+  },
+  "demonstrated": false,
+  "reason": "the added test does not pass on the original source (did not build)"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L574-C46-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "`11 > max` を `>=` にしても、max が11のとき最小値11と親の最長値11は同じ値なので、どちらの分岐でも戻り値は同じになり、どの入力でも振る舞いは変わらない。CommandPathPadding のテストは変異版でも通った（check-1）。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

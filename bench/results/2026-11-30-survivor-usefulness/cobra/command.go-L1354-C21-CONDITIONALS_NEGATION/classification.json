@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1354-C21-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`<=` に反転すると最大値が 0 のまま更新されず、CommandPathPadding が常に最小値 11 になる。サブコマンドを追加したあとの『Additional help topics』で、長いコマンドパスの説明列が揃わなくなるが既存テストは検出しなかった。",
+  "gap_id": "cobra-cmdB-01",
+  "gap_summary": "AddCommand で追加した子コマンドのうち最長の名前・コマンドパスに合わせて、使い方表示の説明列が揃うこと（Available Commands と Additional help topics）を確認するテストがない。",
+  "behavior_api": "Command.UsageString（Additional help topics の説明列の位置）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

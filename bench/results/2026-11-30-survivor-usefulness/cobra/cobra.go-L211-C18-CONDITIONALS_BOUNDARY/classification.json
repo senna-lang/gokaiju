@@ -1,0 +1,8 @@
+{
+  "id": "cobra/cobra.go-L211-C18-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "ld（Levenshtein 距離）の最小値選択で d[i][j-1] < min を <= min にしても、等しいときは min = d[i][j-1] が同じ値の再代入になるだけで min は変わらない。どの入力でも返り値は同一。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

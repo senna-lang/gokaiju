@@ -1,0 +1,44 @@
+package uuid
+
+import (
+	"testing"
+)
+
+// survivorSeqReader is a deterministic random source for SetRand.
+type survivorSeqReader struct{ pattern []byte }
+
+func (r survivorSeqReader) Read(p []byte) (int, error) {
+	for i := range p {
+		p[i] = r.pattern[i%len(r.pattern)]
+	}
+	return len(p), nil
+}
+
+// The clock sequence generated the first time one is needed is drawn from the
+// package's random source (documented on ClockSequence), so two different
+// random sources must give two different initial clock sequences.
+func TestSurvivorInitialClockSequenceComesFromRandomSource(t *testing.T) {
+	defer SetRand(nil)
+
+	initialSeq := func(pattern []byte) uint16 {
+		SetRand(survivorSeqReader{pattern})
+		// Forget any clock sequence generated earlier so GetTime must create one.
+		timeMu.Lock()
+		clockSeq = 0
+		timeMu.Unlock()
+		_, seq, err := GetTime()
+		if err != nil {
+			t.Fatalf("GetTime: %v", err)
+		}
+		if got := uint16(ClockSequence()); got != seq&0x3fff {
+			t.Errorf("ClockSequence() = %#x, but GetTime returned sequence %#x", got, seq)
+		}
+		return seq & 0x3fff
+	}
+
+	a := initialSeq([]byte{0x12, 0x34})
+	b := initialSeq([]byte{0x15, 0x67})
+	if a == b {
+		t.Errorf("initial clock sequence %#x identical for two different random sources; want a random sequence", a)
+	}
+}

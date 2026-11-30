@@ -1,0 +1,12 @@
+{
+  "id": "uuid/time.go-L68-C25-ARITHMETIC_BASE",
+  "category": "test_gap",
+  "reason": "クロックシーケンスの更新 +1 が -1 になると、時刻が進まない場合に値が増えず減る（101期待で99）。カスタム時刻を渡せる NewV6WithTime で決定的に確認でき、元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-04",
+  "gap_summary": "同じ時刻または過去の時刻でUUIDを生成したとき、クロックシーケンスが1ずつ増えて重複を避けることを確認するテストが既存になかった。+1 が -1 になっても重複しないため素通りしていた。",
+  "behavior_api": "NewV6WithTime に同一時刻・過去時刻を渡したときの UUID.ClockSequence()（100→101→102）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

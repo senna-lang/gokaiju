@@ -1,0 +1,36 @@
+package uuid
+
+import "testing"
+
+// NullUUID.Scan must report validity and carry the scanned value: NULL clears
+// it, a valid UUID sets it, and a bad value is an error leaving it invalid.
+func TestSurvivorNullUUIDScanTracksValidity(t *testing.T) {
+	const valid = "12345678-abcd-1234-abcd-0123456789ab"
+	want, err := Parse(valid)
+	if err != nil {
+		t.Fatalf("Parse(%q): %v", valid, err)
+	}
+
+	var nu NullUUID
+	if err := nu.Scan(valid); err != nil {
+		t.Fatalf("Scan(%q) returned error %v", valid, err)
+	}
+	if !nu.Valid || nu.UUID != want {
+		t.Errorf("after Scan(%q): got {%v, Valid=%v}, want {%v, Valid=true}", valid, nu.UUID, nu.Valid, want)
+	}
+
+	if err := nu.Scan(nil); err != nil {
+		t.Fatalf("Scan(nil) returned error %v", err)
+	}
+	if nu.Valid || nu.UUID != Nil {
+		t.Errorf("after Scan(nil): got {%v, Valid=%v}, want {%v, Valid=false}", nu.UUID, nu.Valid, Nil)
+	}
+
+	nu = NullUUID{UUID: want, Valid: true}
+	if err := nu.Scan("test"); err == nil {
+		t.Error(`Scan("test") returned nil error, want an error`)
+	}
+	if nu.Valid {
+		t.Error(`after failed Scan("test"): Valid = true, want false`)
+	}
+}

@@ -1,0 +1,8 @@
+{
+  "id": "cobra/command.go-L1354-C21-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "AddCommand で commandPathLen と commandsMaxCommandPathLen が等しいとき、`>=` では同じ値を自分自身に代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

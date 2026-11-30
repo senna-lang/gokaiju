@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-gokaiju は、速さに最適化された Go 用のミューテーションテストツールです。既存のツール（gremlins、gomutants）より、中央値で **2〜2.6 倍、最大 26 倍速く**結果を出します。cobra・google/uuid・gokaiju 自身の 3 プロジェクトで調べた計 788 体の判定は、実際にソースを書き換えて流した `go test` の結果とすべて一致しました。
+gokaiju はコードに意図的な変更を加え、テストがその変更を検出できるか調べることでGo のテストの穴を見つけます。複数の変異体を 1 つのテストバイナリにまとめてコンパイルし、カバレッジに基づいて実行するテストを選ぶことでミューテーションテストを高速化します。
 
 速さの理由は 4 つです。
 
@@ -17,15 +17,23 @@ gokaiju は、速さに最適化された Go 用のミューテーションテ�
 
 ## 速さ
 
-前回の判定結果がない **初回実行** の比較です。Apple M2、Go 1.25.7、8並列、3回の中央値で、変異の種類は同じ5種類にそろえています。
+前回の判定結果を再利用しない **初回実行** の所要時間です。Apple M2、Go 1.25.7でパッケージごとに3回測り、中央値を載せています。gokaiju・gremlins・gomutantsは8並列で、同じ5種類の変異を使いました。
 
-| 対象 | 変異体 | gokaiju | gremlins v0.6.0 | gomutants v0.7.3 |
-| --- | ---: | ---: | ---: | ---: |
-| [spf13/cobra](https://github.com/spf13/cobra) | 441 | 6.9 秒 | 182.8 秒（26.4 倍） | 126.6 秒（18.3 倍） |
-| [google/uuid](https://github.com/google/uuid) | 115 | 12.0 秒 | 43.4 秒（3.6 倍） | 29.9 秒（2.5 倍） |
-| gokaiju（6パッケージ） | 232 | 129.8 秒 | 220.8 秒（1.7 倍） | 176.1 秒（1.4 倍） |
+| 対象 | gokaiju | [gremlins v0.6.0](https://github.com/go-gremlins/gremlins) | [gomutants v0.7.3](https://github.com/gomutants/gomutants) | [Avito版 go-mutesting v2.3.1](https://github.com/avito-tech/go-mutesting) | [Ooze `87c15dcb`](https://github.com/gtramontina/ooze) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [spf13/cobra](https://github.com/spf13/cobra) | 6.9 秒 | 182.8 秒（26.4 倍） | 126.6 秒（18.3 倍） | 141.7 秒（20.5 倍） | 160.4 秒（23.2 倍） |
+| [google/uuid](https://github.com/google/uuid) | 12.0 秒 | 43.4 秒（3.6 倍） | 29.9 秒（2.5 倍） | 114.6 秒（9.6 倍） | 53.1 秒（4.4 倍） |
+| gokaiju（6パッケージ） | 129.8 秒 | 220.8 秒（1.7 倍） | 176.1 秒（1.4 倍） | 201.9 秒（1.6 倍） | 282.7 秒（2.2 倍） |
 
-gokaiju の行は、6パッケージを個別に測った中央値の合計です。冒頭の倍率の中央値は、集約前の8対象で計算しています。
+**初回実行で生成した変異体数。** 所要時間は5ツールに共通する変異体だけでなく、各ツールが生成した変異体すべてを対象に測っています。
+
+| 対象 | gokaiju | [gremlins](https://github.com/go-gremlins/gremlins) | [gomutants](https://github.com/gomutants/gomutants) | [Avito版 go-mutesting](https://github.com/avito-tech/go-mutesting) | [Ooze](https://github.com/gtramontina/ooze) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [spf13/cobra](https://github.com/spf13/cobra) | 441 | 556 | 461 | 141 | 388 |
+| [google/uuid](https://github.com/google/uuid) | 115 | 123 | 120 | 46 | 110 |
+| gokaiju（6パッケージ） | 232 | 255 | 235 | 52 | 203 |
+
+gokaijuの6パッケージの行では、所要時間は各パッケージの中央値を、変異体数は各パッケージの件数を合計しています。集約前の8対象で、gremlins・gomutantsに対する速度向上は中央値で **2〜2.6 倍、最大 26 倍**でした。
 
 倍率は gokaiju に対する所要時間の比です。初回実行では gomutants の結果キャッシュを無効にし、全ツールに `GOFLAGS=-count=1`、gremlins に `--timeout-coefficient 10` を指定しました。Go のビルドキャッシュは有効です。
 
@@ -33,26 +41,38 @@ gokaiju の行は、6パッケージを個別に測った中央値の合計で�
 
 ### キャッシュありの比較
 
-gomutants の結果キャッシュを有効にし、毎回同じ保存済みの状態から測りました。**gokaiju の結果キャッシュ機能は WIP（開発中）で、以下はキャッシュなしの結果です。** 所要時間は秒です。
+[golang/geo](https://github.com/golang/geo/tree/5e8d6967632ac525710fe8003a87ca2614bca61e) の `r1` と `s1` を、両ツールとも判定キャッシュを有効にしてまとめて再実行しました。Apple M2、Go 1.25.7、1並列で、変更行だけに絞らず測っています。各ツールのキャッシュを毎回同じ編集前の状態に戻し、3回の中央値を載せています。
 
-| 実行範囲・変更 | 対象 | gokaiju | gremlins | gomutants |
-| --- | --- | ---: | ---: | ---: |
-| 全体・変更なし | uuid | 10.4 | 38.7 | 3.9 |
-| 全体・変更なし | cobra | 7.2 | 168.5 | 4.2 |
-| 変更行のみ・1行編集 | uuid | 2.4 | 1.9 | 4.5 |
-| 変更行のみ・1行編集 | cobra | 2.7 | 3.4 | 8.8 |
+| 変更 | gokaiju | 再利用数 / 総数 | [gomutants v0.7.3](https://github.com/gomutants/gomutants) | 再利用数 / 総数 |
+| --- | ---: | ---: | ---: | ---: |
+| 変更なし | 0.81 秒 | 341 / 341 | 1.94 秒 | 350 / 369 |
+| `s1` を1行編集 | 4.62 秒 | 60 / 341 | 117.27 秒 | 62 / 369 |
 
-**変更なしの全体実行では、gomutants が gokaiju より速く終わりました**。変更行のみの比較では、gokaiju と gremlins に `--diff HEAD`、gomutants に `-changed-since HEAD` を指定しています。編集は意味を変えない1行の書き換えで、対象の変異体は uuid が1体、cobra が2体です。
+編集後、gokaiju は `r1` の判定を再利用し、`s1` を再検査しました。計測した12回すべてで、各ツールの変異体ごとの判定と終了コードが、そのツールのキャッシュなし実行と一致しました。[各回の記録とキャッシュなしの所要時間](bench/results/2026-11-30-apple-m2-cache-pair/accepted/summary.json)
+
+### 生き残った変異は役に立つか
+
+**生き残った変異の約7割は、追加すべきテストを示していました。** 初回計測で gokaiju が `LIVED` と判定した cobra・uuid の変異75件を、すべて確認しました。52件は、公開APIの振る舞いを確かめるテストを追加すると、元のコードでは通り、その変異を直接適用したコードでは落ちました。1つの追加テストでまとめて検出できるものを1件と数えると、追加すべきテストは34本です。残りの多くは、どのテストでも検出できない同値変異でした。見つかったのはライブラリのバグではなく、壊れても既存テストでは気づけない振る舞いです。
+
+| 分類 | 件数 |
+| --- | ---: |
+| テスト不足 | 52（独立した不足は34） |
+| 同値（どの入力でも振る舞いが変わらない） | 14 |
+| 低価値（誤用時の診断文言など） | 8 |
+| 時計に依存して不安定 | 1 |
+
+たとえば、cobra の `RangeArgs(min, max)` が下限・上限ちょうどの個数を受け付けることや、uuid の `NewV7` が現在時刻を埋め込むことは、既存のテストで確かめられていませんでした。[分類の理由・追加テスト・実行記録](bench/results/2026-11-30-survivor-usefulness/)
 
 ### 判定と計測の詳細
 
-初回計測の788体は、変異を1体ずつソースに適用した `go test` と照合し、食い違いは0でした。ただし uuid には時刻に依存して結果が割れる変異体が1体あります。キャッシュありの比較では、判定の再照合は行っていません。
+初回計測でgokaijuが生成した788体は、変異を1体ずつソースに適用した `go test` と照合し、その計測で記録された食い違いは0でした。ただし、uuidには[時計入力を変えると同じ変異体の判定が変わる例](bench/results/2026-11-28-apple-m2-additional/uuid-single-mutant-clock/summary.json)があります。
 
-計測条件と再現手順は [bench/README.md](bench/README.md)、対象コミット・生データ・判定の調査記録は以下にあります。
+Avito版 go-mutesting・Ooze も生成した変異では、計測したすべての回で KILLED/LIVED の判定が gokaiju と一致しました。例外は uuid の時計に依存する変異1件で、`go test` 自体が成功と失敗の両方になりました。[全48回の照合結果](bench/results/2026-11-28-apple-m2-additional/readme-first-runs/verdicts/summary.json)
 
-- [cobra・uuid の初回計測](bench/results/2026-11-26-apple-m2)（2026-11-26）
-- [gokaiju 自身の初回計測](bench/results/2026-11-27-apple-m2)（2026-11-27）
-- [キャッシュありの比較](bench/results/2026-11-27-apple-m2-rerun)（2026-11-27〜28）
+計測条件と再現手順は [bench/README.md](bench/README.md) にあります。初回表の所要時間と変異体数は、次の記録に基づきます。
+
+- gokaiju・gremlins・gomutants：[Cobra・uuid](bench/results/2026-11-26-apple-m2)、[gokaijuの6パッケージ](bench/results/2026-11-27-apple-m2)
+- [Avito版 go-mutesting・Ooze：全対象の各回の記録と集計方法](bench/results/2026-11-28-apple-m2-additional/readme-first-runs/)
 
 ## インストール
 
@@ -68,16 +88,16 @@ Go 1.25 以上、macOS または Linux が必要です。gokaiju はテストバ
 
 タグを付けたリリースでは、[GitHub Releases](https://github.com/senna-lang/gokaiju/releases) に macOS（`darwin`）・Linux の `amd64` / `arm64` 向けバイナリを公開します。環境に合う `gokaiju_<version>_<os>_<arch>.tar.gz` と `checksums.txt` をダウンロードしてください。
 
-例えば、Apple Silicon Mac で v0.1.0 を使う場合は、次のコマンドで SHA-256 を確認します。
+例えば、Apple Silicon Mac で v0.2.0 を使う場合は、次のコマンドで SHA-256 を確認します。
 
 ```sh
-shasum -a 256 gokaiju_0.1.0_darwin_arm64.tar.gz
+shasum -a 256 gokaiju_0.2.0_darwin_arm64.tar.gz
 ```
 
 `checksums.txt` の該当する値と一致することを確かめてから展開します。
 
 ```sh
-tar -xzf gokaiju_0.1.0_darwin_arm64.tar.gz
+tar -xzf gokaiju_0.2.0_darwin_arm64.tar.gz
 ./gokaiju --version
 ```
 
@@ -86,7 +106,7 @@ tar -xzf gokaiju_0.1.0_darwin_arm64.tar.gz
 ## 使い方
 
 ```sh
-gokaiju [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
+gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
 gokaiju --version
 ```
 
@@ -95,6 +115,8 @@ gokaiju --version
 - `--timeout-coefficient X`: 変異体の制限時間は「2 秒 + `X` × その変異体に対して流すテストの実測時間」です。既定値は 10。
 - `-o report.json`: gremlins 互換の JSON レポートを書き出します。指定しなければ要約だけを表示します。
 - `--diff REF`: git の参照 `REF`（`origin/main` など）から追加・変更した行にある変異体だけを調べます。詳しくは下の「変更した行だけを調べる」にあります。
+- `--cache`: ビルド入力・変異一覧・実行設定・追跡した実行時入力が一致するパッケージの結果を再利用します。
+- `--cache-dir DIR`: 保存先を検査対象モジュールの外に指定します。`--cache` との併用が必要です。
 
 要約は標準出力に出ます。最後の行は、ビルドしたテストバイナリの数です。
 
@@ -129,6 +151,21 @@ cobra の 1 行を書き換えた状態（変異体 3 体）で 1.8 秒でした
 
 見るのは行だけです。変更していない行の変異体が、今回の変更（テストを消した、など）で検出されなくなっても、`--diff` では分かりません。ときどき全体を流してください。
 
+### パッケージ単位の結果キャッシュ
+
+```sh
+gokaiju --cache ./...
+gokaiju --cache --diff origin/main ./...
+```
+
+`--cache` を付けなければ、結果キャッシュの読み書きはしません。付けた場合も、解析と共通テストバイナリのビルドは毎回行います。一致する結果があれば、テストの計測と変異体の実行を省略します。個別ビルドも省略の対象です。独立した別パッケージの編集だけでは無効になりませんが、共通のビルド入力や追跡した実行時入力が変われば再実行します。
+
+要約には、再利用したパッケージ数・変異体数と、各パッケージのヒット／ミス／対象外の理由が出ます。所要時間とビルド回数は今回行った処理だけを数え、JSON レポートの形式は変えません。
+
+既定の保存先は `os.UserCacheDir()/gokaiju/results-v1/` です。`--cache-dir DIR` を指定すると `DIR/results-v1/` に保存します。壊れたエントリーや利用できないキャッシュは使わず、通常の検査を行います。途中の試行を含め、時間切れ・異常終了・sandbox の汚れ・不完全な入力記録などがあれば、パッケージ全体を保存しません。通常のテスト失敗は保存できますが、終了コードが非ゼロというだけでは保存しません。
+
+**キャッシュなしと常に同じ判定になる保証はありません。** 入力追跡の対応は現在 Go 1.25 系列です。Go のテスト入力ログでは、初期化時や `TestMain` の `m.Run()` 前後、子プロセス・syscall・CGo 経由の読み取り、ネットワーク、時刻・乱数などを網羅できません。これらや一時パスの名前に判定が依存するテストでは、キャッシュを使わないでください。未対応のツールチェーン・ビルド設定、一時パスの入力、コピーによるディレクトリや symlink の属性差も、一致条件を緩めず対象外にします。
+
 ## 仕組み
 
 ### ビルドは 1 回: mutant schemata
@@ -161,7 +198,6 @@ func gokaijuAddSub[T gokaijuNumber](a, b T, id int) T {
 - **コンパイルできない変異体は `NOT VIABLE` にします。** 実際に書き換えるとコンパイルエラーになるもの（定数のゼロ除算など）を、実行時エラーとして「検出」に数えません。
 - **テストバイナリは `go test` と同じように呼びます。** 名前、引数、`PWD`、`PATH` を揃えるので、それらを見るテストも同じように動きます。
 - **テストはモジュールのコピーの中で流します。** 並列の実行どうしがファイルを壊し合わず、ソースツリーにも触れません。
-- **全変異体を実物と突き合わせて確認しています。** cobra の 441 体は、実際にソースを書き換えた `go test` の結果とすべて一致しました。uuid の 115 体は 114 体が一致し、残る 1 体は結果が時刻に依存する変異体です（「[速さ](#速さ)」を参照）。
 
 それでも揃わない点（最適化の違い、`go vet` を流さないことなど）は「[制限](#制限)」に書いてあります。
 
@@ -205,7 +241,7 @@ JSON は gremlins のレポートと同じ形です（`go_module`、`files[].mut
 
 - 変異は上の 5 種類だけです。
 - 変異体に対して流すのは、そのパッケージ自身のテストだけです。そのパッケージを使っている別パッケージのテストは使いません。
-- 結果のキャッシュ、HTML レポートはありません。
+- HTML レポートはありません。指定時のみ有効になるパッケージ単位のキャッシュには、上記の入力追跡の制限があります。
 - `--diff` が選ぶのは、変更した行に演算子がある変異体だけです。行を消しただけの変更や、テストファイルだけの変更では、何も選ばれません。git が必要です。
 - macOS と Linux だけに対応しています（Windows は非対応）。
 - 1 回の実行で指定するパッケージは、すべて同じモジュールに属している必要があります。

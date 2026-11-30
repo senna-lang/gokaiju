@@ -1,0 +1,61 @@
+package uuid
+
+import (
+	"bytes"
+	"net"
+	"testing"
+)
+
+// SetNodeInterface documents that a named interface's hardware address is
+// adopted as the Node ID, and that "" selects the first usable interface
+// (falling back to a random Node ID only when none exists).
+func TestSurvivorSetNodeInterfaceAdoptsHardwareAddress(t *testing.T) {
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		t.Skipf("net.Interfaces failed: %v", err)
+	}
+	var name string
+	var hw net.HardwareAddr
+	for _, ifs := range ifaces {
+		// A plain 6-byte MAC address is the common, documented usable case.
+		if len(ifs.HardwareAddr) == 6 {
+			name, hw = ifs.Name, ifs.HardwareAddr
+			break
+		}
+	}
+	if name == "" {
+		t.Skip("no interface with a 6-byte hardware address on this host")
+	}
+
+	// Start from an empty interface cache so the first enumeration is exercised
+	// regardless of which tests ran earlier in the process.
+	interfaces = nil
+
+	if !SetNodeInterface(name) {
+		t.Fatalf("SetNodeInterface(%q) = false, want true for an existing interface with hardware address %v", name, hw)
+	}
+	if got := NodeInterface(); got != name {
+		t.Errorf("NodeInterface() = %q, want %q", got, name)
+	}
+	if got := NodeID(); !bytes.Equal(got, hw) {
+		t.Errorf("NodeID() = %x, want hardware address %x of %q", got, []byte(hw), name)
+	}
+
+	// With "" the first usable interface must be used instead of a random ID.
+	if !SetNodeInterface("") {
+		t.Fatal(`SetNodeInterface("") = false, want true`)
+	}
+	chosen := NodeInterface()
+	if chosen == "random" {
+		t.Fatalf(`SetNodeInterface("") fell back to a random Node ID although interface %q has a hardware address`, name)
+	}
+	found := false
+	for _, ifs := range ifaces {
+		if ifs.Name == chosen && len(ifs.HardwareAddr) >= 6 && bytes.Equal(NodeID(), ifs.HardwareAddr[:6]) {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("NodeInterface() = %q with NodeID() %x does not match any interface hardware address", chosen, NodeID())
+	}
+}

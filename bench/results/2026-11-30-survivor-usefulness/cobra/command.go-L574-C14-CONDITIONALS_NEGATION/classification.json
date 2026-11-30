@@ -1,0 +1,13 @@
+{
+  "id": "cobra/command.go-L574-C14-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`c.parent == nil` を `!=` にすると、親のない根では `c.parent.commandsMaxCommandPathLen` の参照で nil デリファレンスの panic になり、親のあるコマンドは常に最小値11を返して長い兄弟のコマンドパス長を無視する。根と長い兄弟を持つ子で CommandPathPadding() を呼ぶテストが検出する。",
+  "gap_id": "cobra-cmdA-01",
+  "gap_summary": "CommandPathPadding() が、親のない根では最小値11、親がある場合は兄弟の最長コマンドパス長（ただし最小11）を返すことを確認するテストがない。",
+  "behavior_api": "Command.CommandPathPadding()（AddCommand で兄弟を追加した後の戻り値）",
+  "evidence": "check-2",
+  "attempts": [
+    "check-1",
+    "check-2"
+  ]
+}

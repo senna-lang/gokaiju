@@ -1,0 +1,8 @@
+{
+  "id": "cobra/completions.go-L673-C50-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "この分岐は外側の len(lastArg) > 0 && lastArg[0] == '-' の内側にあり、lastArg の先頭は必ず '-' なので strings.Index(lastArg, \"=\") が 0 になることはない。したがって index >= 0 と index > 0 はあらゆる入力で同じ結果になる。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

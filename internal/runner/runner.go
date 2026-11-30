@@ -66,6 +66,7 @@ import (
 	"time"
 
 	"github.com/senna-lang/gokaiju/internal/mutant"
+	"github.com/senna-lang/gokaiju/internal/resultcache"
 	"github.com/senna-lang/gokaiju/internal/sandbox"
 )
 
@@ -83,6 +84,8 @@ type Binary struct {
 	// each top-level test starts (see mutant.EnvCover and testreach.go), which
 	// lets Measure learn the reach of each test in the run of the whole suite.
 	MarksTests bool
+	// Inputs is nil unless opt-in result caching is collecting this package.
+	Inputs *resultcache.Collector
 }
 
 // Options tunes execution. The zero value means the defaults.

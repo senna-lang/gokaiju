@@ -1,0 +1,63 @@
+{
+  "file": "completions.go",
+  "line": 960,
+  "column": 53,
+  "type": "CONDITIONALS_NEGATION",
+  "original_operator": "!=",
+  "replacement_operator": "==",
+  "test_file": "survivor_completions_test.go",
+  "test_sha256": "cb83764cc9aff1303e3d292927d975bb62dfe3a95136b716267019e531ec67b8",
+  "run_regex": "^TestSurvivorCompDebugWritesToConfiguredFile$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/completions.go-L960-C53-CONDITIONALS_NEGATION/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorCompDebugWritesToConfiguredFile$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.456798042,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorCompDebugWritesToConfiguredFile"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/completions.go-L960-C53-CONDITIONALS_NEGATION/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorCompDebugWritesToConfiguredFile$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 1.098334208,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorCompDebugWritesToConfiguredFile"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorCompDebugWritesToConfiguredFile"
+}

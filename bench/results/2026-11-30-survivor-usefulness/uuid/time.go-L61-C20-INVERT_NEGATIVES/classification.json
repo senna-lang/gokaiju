@@ -1,0 +1,12 @@
+{
+  "id": "uuid/time.go-L61-C20-INVERT_NEGATIVES",
+  "category": "test_gap",
+  "reason": "初期クロックシーケンスの生成引数 -1 が +1 になると、乱数源に関係なく常に固定値（0x1）になる。SetRand で決定的な2種の乱数源を与え、初期値が異なることを確認するテストが元コードPASS・変異FAILをharnessで確認した（セットアップで未初期化状態に戻すため未エクスポートの clockSeq を0にしているが、アサーションは公開APIのみ）。",
+  "gap_id": "uuid-03",
+  "gap_summary": "最初に必要になった時点で生成される初期クロックシーケンスが、パッケージの乱数源から決まる（固定値でない）ことを確認するテストが既存になかった。-1（新規生成）が +1 になると初期値が常に0x8001になる。",
+  "behavior_api": "SetRand で差し替えた乱数源ごとに GetTime が返すクロックシーケンスと ClockSequence() が異なること（ClockSequence のドキュメント「最初の要求時にランダムなクロックシーケンスを生成」）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

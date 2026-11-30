@@ -1,0 +1,12 @@
+{
+  "id": "uuid/version7.go-L93-C15-ARITHMETIC_BASE",
+  "category": "test_gap",
+  "reason": "ミリ秒計算の除算が乗算になるとint64がオーバーフローし、埋め込まれる時刻が現在から大きく外れる。壁時計±1秒の窓で判定するため元コードは常にPASSし、変異は時計値によらずFAILする（2020〜2045年の乱数時刻300万点で変異の出力が窓に入った例は0件）。gokaiju 3回中2回のみLIVEDだった不安定さは既存テストの偶然の検出に由来し、このテストは安定して検出する。",
+  "gap_id": "uuid-07",
+  "gap_summary": "NewV7 が埋め込む48bit Unixミリ秒が現在の壁時計時刻に一致することを確認するテストが既存になかった（既存は単調増加と重複なしのみで、時刻値自体は未検証）。",
+  "behavior_api": "NewV7() が返すUUIDの先頭48bit（RFC 9562 の unix_ts_ms）と time.Now() の比較",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1378-C72-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`GroupID == \"\"` を `!= \"\"` に反転すると、グループ付きの子コマンドがあるだけで『全子コマンドがグループ所属』が false になり、グループなしの子コマンドがあっても true を返す。AllChildCommandsHaveGroup の真偽と『Additional Commands:』見出しの出し分けを確認するテストがなかった。",
+  "gap_id": "cobra-cmdB-02",
+  "gap_summary": "AllChildCommandsHaveGroup が、利用可能な子コマンドが全てグループ所属なら true、グループなしの子が1つでもあれば false になること（Additional Commands 見出しの出し分け）を確認するテストがない。",
+  "behavior_api": "Command.AllChildCommandsHaveGroup / Command.UsageString",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

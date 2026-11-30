@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L584-C14-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`c.parent == nil` を `!=` にすると、親のない根の NamePadding() が nil デリファレンスで panic し、親のあるコマンドは常に最小値11を返すので、長い名前の兄弟がいても usage の説明文の桁が揃わなくなる。根の戻り値と usage の桁揃えを確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-02",
+  "gap_summary": "NamePadding() が、親のない根では最小値11、親がある場合は兄弟の最長コマンド名の長さ（ただし最小11）を返し、既定の usage で説明文の桁が揃うことを確認するテストがない。",
+  "behavior_api": "Command.NamePadding() と Command.UsageString()（Available Commands の説明文の桁揃え）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

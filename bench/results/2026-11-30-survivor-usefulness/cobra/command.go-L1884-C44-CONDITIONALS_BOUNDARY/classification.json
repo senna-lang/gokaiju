@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1884-C44-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "`> 0` を `>= 0` に変えると、新しい警告が0バイトでも常に表示処理に入り、過去の警告がバッファに残っていれば再度表示される。ParseFlags を2回呼んだとき、2回目に古い警告が再出力されないことを確認するテストがなかった。",
+  "gap_id": "cobra-cmdB-06",
+  "gap_summary": "ParseFlags は今回の解析で新しく出た警告があるときだけ警告を出力し、過去の警告を新しい警告なしに再出力しないことを確認するテストがない。",
+  "behavior_api": "Command.ParseFlags の非推奨フラグ警告出力",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

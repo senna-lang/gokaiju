@@ -40,6 +40,170 @@ and `left-behind-oracle.txt` for the oracle), and the clone is restored with
 tests the same tree. The report prints one `left_behind:` line per record. A
 restore that leaves the clone dirty fails the target.
 
+## Additional native workloads
+
+```sh
+bash bench/compare.sh --additional --prepare
+bash bench/compare.sh --additional --smoke
+RUNS=3 WORKERS=1 bash bench/compare.sh --additional uuid
+RUNS=3 WORKERS=1 bash bench/compare.sh --additional cobra
+RUNS=3 WORKERS=1 bash bench/compare.sh --additional gokaiju
+TOOLS=gomu bash bench/compare.sh --additional-rerun uuid
+TOOLS=gomu bash bench/compare.sh --additional-rerun cobra
+```
+
+`--additional` accepts the same eight targets as the original comparison; no
+target selects all eight. `TOOLS` selects a comma- or space-separated subset
+of `gokaiju,avito,gomu,ooze`. Python 3 is required for process supervision and
+monotonic timestamps. Preparation builds the pinned tools but runs no targets;
+smoke uses a separate small fixture with killed and surviving mutations.
+
+| Tool | Pin | Native workload / concurrency |
+| --- | --- | --- |
+| Avito go-mutesting | v2.3.1, `48d0401f00fbfb9502adc2c5138497ad8ccfafb9` | `arithmetic/base` and `expression/comparison`; serial, no native worker setting |
+| Gomu | v0.3.0, `60d864a19333b8147bac82b20bfc86bf409a8331` | All native operators; `--workers 1` by default; first run uses `--incremental=false` |
+| Ooze | `87c15dcb180492ba96f30278efc0146dd248f09b` | Native arithmetic, comparison and comparison-invert viruses; `Parallel()` and `-test.parallel 1` by default |
+
+**These are not equal-work speedup comparisons.** Operator sets, discovery
+rules and timeout semantics differ. gokaiju keeps its existing five families
+and adaptive timeout; the new tools use a fixed 30-second test timeout.
+`MUTANT_TIMEOUT` changes that setting. `INVOCATION_TIMEOUT` defaults to 1800
+seconds and bounds the entire invocation; reaching it is incomplete work, not
+a valid fast result. Timings retain load and wall/monotonic clock observations.
+Invalid or sleep-affected runs must not support a speed claim.
+
+Each tool receives only the selected package. Gomu's recursive discovery is
+restricted with its supported `.gomuignore`, preserving existing rules and
+recording the effective configuration. An out-of-package native result fails
+the target. Ooze runs from a separate nested module in `bench/ooze`; no harness
+or dependency is inserted into the target. It copies the repository using its
+native implementation, filters mutation sources to the selected package and
+executes that package's tests through `benchcmp external-test`.
+
+The Ooze command wrapper records the actual source change, test output and
+exit before returning the test's outcome. Its observation overhead is included
+in Ooze's time. Native Avito/Ooze kills can include compilation failures or
+timeouts; those are not evidence of successful test assertions. Ooze's native
+verdict and independently observed execution status are recorded separately.
+
+`benchcmp external-normalize` validates the original and replacement tokens,
+AST operator kind and source position before emitting a mutation in the
+existing five-family report format. Other mutations remain in the native
+report and normalization metadata with exclusion reasons; they are not erased
+from workload counts. Duplicate and conflicting identities remain visible.
+`benchcmp compare` then checks the exact mapped intersection and arbitrates
+disputed KILLED/LIVED verdicts with real `go test` executions.
+
+Results use new directories under `bench/work/additional/results/<UTC-unique>/`,
+with invocation-owned source clones under `bench/work/additional/src/`.
+They do not overwrite previous `bench/work/results/` or archived results.
+Evidence includes tool pins and hashes, commands, restricted environment,
+times, exits, native reports, normalized reports, exclusions, source restoration
+checks and process cleanup. The final exit reflects native, normalization and
+comparison failures; a skipped comparison is not agreement.
+
+Gomu reruns restore the same `.gomu_history.json` seed before each invocation.
+The two scenarios are an unchanged tree and the same meaning-preserving,
+uncommitted one-line edits used by `--rerun`. In v0.3.0, incremental selection
+uses `git diff BASE HEAD`, which excludes working-tree edits. A successful
+exit without a report is retained as a selection skip, never synthesized into
+a cached verdict report or treated as a completed mutation measurement.
+
+### Resource-limited execution
+
+Earlier attempts hit resource limits. Incomplete runs affected by those limits
+are excluded from the published speed comparisons.
+The additional runner now defaults to one worker, `GOMAXPROCS=2`, build
+parallelism `-p=1`, and child nice increment 10. Workers and GOMAXPROCS cannot
+exceed 2. These settings differ from the historical 8-worker benchmarks;
+do not combine the timings or silently relabel old results.
+
+Each invocation creates a fresh `gokaiju-additional-*` directory under the
+resolved OS `/tmp`, with its own `gocache` and `tmp` children. It overrides
+`GOCACHE`, `TMPDIR` and `GOTMPDIR`, ignores inherited temporary-directory
+placement, and rejects `go.mod`/`go.work` ancestors. Putting temporary fixtures
+inside a checkout would change Go module discovery, so runtime storage must
+remain outside the repository. The shared build cache and `GOMODCACHE` are
+not deleted. The dedicated runtime is removed only after owned process
+termination is confirmed; source clones, logs and reports remain.
+`safety.json` records its absolute path, settings, samples and cleanup outcome.
+
+Admission checks run before subprocesses. During execution, disk space, load
+and memory pressure are sampled every second; runtime size is sampled at
+command boundaries and every five seconds:
+
+| Check | Default |
+| --- | --- |
+| Free disk on source/result/runtime filesystems | At least 8 GiB |
+| Dedicated runtime logical file size | Starting free space on its filesystem minus the free-disk reserve and a 512 MiB sampling margin |
+| One-minute system load | At most the logical CPU count |
+| macOS memory pressure level | Normal (`1`) |
+| Linux available memory | At least 20% of total |
+
+The runtime budget is set once before launching any subprocess. If no budget
+remains, the run does not start. Later increases in free space do not enlarge
+the budget; the separate free-disk check remains active throughout the run.
+
+A failed sensor or exceeded limit stops the entire invocation and its owned
+children; it does not continue to the next tool. `BENCH_MIN_FREE_GIB`,
+`BENCH_MAX_RUNTIME_GIB`, `BENCH_MAX_LOAD1` and
+`BENCH_MIN_MEM_AVAILABLE_FRACTION` can only tighten these limits.
+Even below the stop threshold, peak load above half the logical CPU count
+marks a timing unsuitable for speed claims. This is a sampled guard, **not**
+a hard quota or sandbox; short spikes and other applications' resource usage
+cannot be prevented by this runner.
+
+The guard tests use injected sensor failures and real harmless child processes,
+not actual memory/disk exhaustion:
+
+```sh
+python3 -m unittest discover -s bench -p test_additional_safety.py
+BENCH_MIN_FREE_GIB=9999 bash bench/compare.sh --additional --smoke
+```
+
+The second command is expected to exit nonzero before tool builds. Only after
+these checks and a real one-worker smoke pass should target measurements run.
+
+For resource-limited two-worker measurements, run each repetition in a fresh
+invocation. For example, the three sandbox rounds rotate tool order:
+
+```sh
+TOOLS=gokaiju,avito,ooze RUNS=1 WORKERS=2 bash bench/compare.sh --additional gokaiju/sandbox
+TOOLS=avito,ooze,gokaiju RUNS=1 WORKERS=2 bash bench/compare.sh --additional gokaiju/sandbox
+TOOLS=ooze,gokaiju,avito RUNS=1 WORKERS=2 bash bench/compare.sh --additional gokaiju/sandbox
+```
+
+This still gives three observations per tool, while reclaiming the dedicated
+cache/temp directory between rounds. Preparation and baseline warmup occur in
+each invocation; mutant build artifacts do not carry across rounds. Keep this
+series separate from three rounds sharing one cache and from one-worker data.
+Wall times include the sampled guard's overhead. A resource-aborted round is
+incomplete evidence, not a fast result; do not increase the safety limits just
+to complete it.
+
+### Runs used in the README and their verdict check
+
+The Avito and Ooze columns of the README first-run table come from the runs
+listed in [readme-first-runs](results/2026-11-28-apple-m2-additional/readme-first-runs/).
+Ooze used 8 workers through its native `-test.parallel=8`. Those runs and the
+ten Avito remeasurements used separate drivers, not `--additional`; the other
+14 Avito timings came from `--additional` runs. The published records contain
+the per-run summaries and verdict audit, not the raw logs or original drivers.
+
+Each run was compared with the gokaiju report of the same commit through
+`benchcmp compare`, which arbitrates disputed KILLED/LIVED verdicts with
+`go test`. Ooze's native log prints only surviving
+mutants, so `benchcmp external-normalize -tool ooze-log` maps each survivor's
+diff and infers the killed identities from the identity set an earlier Ooze
+run generated for the same commit and package; it refuses the inference when
+the survivor set or the counts in the log do not fit. Results are in
+`readme-first-runs/verdicts/summary.json`.
+
+Gomu is not in the README table: its Cobra series did not complete under the
+resource limits, and v0.3.0's incremental mode ignores uncommitted edits. Its
+recorded runs remain in the local evidence only.
+
+
 ## Oracle: all mutants against `go test`
 
 ```
@@ -92,6 +256,8 @@ accepted. It times these modes on the same package:
 - `gokaiju-full`, `gremlins-full`: the first-run commands, for reference.
 - `gokaiju-diff`: `gokaiju --diff HEAD`.
 - `gremlins-diff`: `gremlins unleash --diff HEAD`.
+- `gokaiju-cache`: full execution with `--cache --cache-dir`, from a clean-tree seed.
+- `gokaiju-cache-diff`: `--cache --cache-dir --diff HEAD`, from a separate clean-tree diff seed.
 - `gomutants-cache`: gomutants with a result cache file instead of `--cache=off`.
 - `gomutants-cache-since`: the same, plus `-changed-since HEAD`.
 
@@ -108,10 +274,25 @@ the unedited tree. Between runs the clone is restored
 to its scenario state; anything else a tool left behind is recorded as
 `left-behind-*.txt` and reverted, the same as in the timed comparison.
 
-Output goes to `results/<target>/rerun/`: `env.txt` (commands and versions),
-`<scenario>/times-<mode>.txt`, `<scenario>/<mode>-run<N>.json` and `.log`,
-`summary.txt`, and any `failed-*` or `left-behind-*` files. A run that exits
-non-zero or writes no report is recorded as `failed-*` and the target fails.
+gokaiju's full and diff cache modes are seeded separately, with the same binary,
+workers and flags as the timed runs. Each seed has an uncached counterpart to
+record first-run tracking cost and verdict differences. Every cache-enabled
+invocation restores its original seed snapshot first; earlier timed runs do not
+train later ones. The cache is outside the target clone. An empty seed caused by
+bypass or an empty diff is retained as an empty seed, not reported as a hit.
+
+`benchcmp cache-compare` compares the complete mutant identity set, every status
+(including `TIMED OUT`), module and exit code against the corresponding uncached
+run. Differences remain in JSON and affect the final benchmark status; no
+arbitration or status normalization is used to hide them.
+
+
+Each invocation writes a new `results/<target>/rerun/cache-<UTC>-XXXXXX/`
+directory without replacing previous re-run evidence. It contains `env.txt`,
+seed reports/logs/times, cache manifests before and after each cached run,
+`<scenario>/times-<mode>.txt`, reports/logs, command/exit/timestamp records,
+strict comparison JSON, `summary.txt`, and `failed-*` or `left-behind-*` files.
+A nonzero exit, missing report or verdict difference is recorded as a failure.
 The edit's diff is kept as `edit.diff`.
 
 The first-run measurement wipes `results/<target>/`, so it also deletes
@@ -122,6 +303,68 @@ miss paths when run from a module root. The summary prints the observed
 status counts. A run where every mutant is SKIPPED is not a measurement. No
 tool flag is changed to avoid this. In a first try, `gremlins unleash --diff
 HEAD` with no change did not skip anything: it ran all 123 uuid mutants.
+
+### Independent packages
+
+After building the benchmark tools, run this with an output directory that does
+not exist yet:
+
+```sh
+bench/work/bin/benchcmp cache-packages \
+  -gokaiju "$PWD/bench/work/bin/gokaiju" \
+  -out /tmp/gokaiju-cache-packages -workers 2
+```
+
+This creates two independent packages, records uncached and initial-cache runs,
+then checks that both packages hit without edits. After editing only package
+`a`, it requires `a` to miss and `b` to hit and compares all verdicts with an
+uncached run of the edited source. `summary.json` contains both the strict
+comparisons and package assertions. Fixture sources, commands, logs, times and
+seed states are saved under the output directory; the cache is outside the
+fixture module.
+
+### Full reruns on golang/geo with both result caches enabled
+
+This comparison runs `./r1 ./s1` together, without a diff filter, on the
+[pinned golang/geo revision](https://github.com/golang/geo/tree/5e8d6967632ac525710fe8003a87ca2614bca61e).
+The two packages do not import each other. In the second scenario only
+`s1/angle.go` changes: `val < 0` becomes `0 > val`. Both tools still inspect
+both packages; an unchanged line is not counted as a cache hit.
+
+On the measurement Mac, with the cache-capable development binary and
+gomutants v0.7.3 in `bench/work/bin`, Go 1.25.7 and the target dependencies
+already installed, use an unused output directory:
+
+```sh
+git clone https://github.com/golang/geo "$TMPDIR/geo-cache-pair"
+git -C "$TMPDIR/geo-cache-pair" checkout --detach 5e8d6967632ac525710fe8003a87ca2614bca61e
+out="$PWD/bench/work/results/geo-cache-pair-$(date +%Y%m%dT%H%M%S)"
+caffeinate -i python3 bench/cache_pair.py "$TMPDIR/geo-cache-pair" "$out"
+python3 bench/cache_pair_verify.py "$out"
+```
+
+Each tool starts each timed run from a copy of its own unedited seed.
+The comparison uses one worker and a warm, private Go build cache. Compare
+the three full reruns per scenario with that tool's cache-disabled report
+on the **same source**. A matching mutation count alone is insufficient:
+the identities, verdicts and exit code must agree. The verifier also checks
+actual reuse, resource-guard evidence and sleep records before reporting a
+timing as valid.
+
+The paired run records two different load measures. Host one-minute load
+average is diagnostic only. For the fairness cutoff, add the sampled macOS
+`ps` CPU percentages of processes **outside** the runner's process tree;
+100% represents one logical core. On the eight-core M2 the default limit is
+400% external CPU. The benchmark, its Go children and its sampler do not
+count toward that limit. Memory pressure, low disk space, temporary storage
+growth and sleep remain separate checks.
+
+`process-load.jsonl.gz` records the timestamp, trial label, PID, parent PID,
+CPU and memory figures alongside host load. Snapshots can miss short-lived
+processes; the highest CPU user at one instant does not explain a one-minute
+load average by itself. Keep the raw trace under the ignored `bench/work/`
+directory: process names can identify unrelated applications.
+
 
 ## Conditions
 
@@ -300,9 +543,8 @@ and gremlins does not run that mutant (see
 ## Published measurement records
 
 The recorded timings, verdicts, and historical development revision IDs are
-unchanged. Personal home-directory paths in the published metadata are replaced
-with `<HOME>`, and the original private repository URL with
-`<original-private-development-repository>`. The public repository has a fresh
+unchanged. The published metadata replaces personal paths, host names, and
+private repository URLs with placeholders. The public repository has a fresh
 history; the recorded development revisions are not public checkout references.
-The target commit in `compare.sh` points to the corresponding public source
-snapshot instead. These redactions do not change any measured result.
+The target list in `targets.sh` uses the corresponding public source snapshot.
+Raw traces are not included. Some excluded timings are listed for provenance.

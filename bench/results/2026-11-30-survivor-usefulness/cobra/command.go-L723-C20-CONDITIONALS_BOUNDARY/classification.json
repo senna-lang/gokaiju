@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L723-C20-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "argsMinusFirstX は Find からだけ呼ばれ、探す x は stripFlags が同じ規則で見つけた最初の非フラグ引数なので、ループの途中で必ず見つかって return する。`pos <= len(args)` が効く（args[pos] が範囲外になる）のは x が見つからない場合だけで、公開 API からは到達できない。実際に長さ5以下の引数列813,615通りで Find を呼んでも、変異版は元と同じく panic せず通った（check-1）。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

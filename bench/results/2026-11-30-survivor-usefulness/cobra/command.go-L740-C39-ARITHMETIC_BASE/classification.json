@@ -1,0 +1,8 @@
+{
+  "id": "cobra/command.go-L740-C39-ARITHMETIC_BASE",
+  "category": "low_value",
+  "reason": "`make([]string, 0, len(args)-1)` の容量ヒントを `+1` にしても、返るスライスの要素と長さは同じで、cap() が2大きくなるだけ。割り当て量だけの違いで、容量をテストで固定する価値はない。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "trial": 1,
+    "seconds": 159.444509584,
+    "start": 1.76123046875,
+    "peak": 28.2392578125,
+    "total": 388,
+    "killed": 307,
+    "survived": 81,
+    "workers": 8,
+    "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+    "observed_external_cores": 1.3816266167741424
+  },
+  {
+    "trial": 2,
+    "seconds": 160.377572334,
+    "start": 2.14111328125,
+    "peak": 24.140625,
+    "total": 388,
+    "killed": 307,
+    "survived": 81,
+    "workers": 8,
+    "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+    "observed_external_cores": 1.4750967388179874
+  },
+  {
+    "trial": 3,
+    "seconds": 160.429782583,
+    "start": 2.20361328125,
+    "peak": 28.740234375,
+    "total": 388,
+    "killed": 307,
+    "survived": 81,
+    "workers": 8,
+    "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+    "observed_external_cores": 1.5407025552769489
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "id": "uuid/version7.go-L97-C9-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "now <= lastV7time が now > lastV7time に反転すると、時刻が進むたびに前回値+1が使われ、UUIDの時刻が1970年付近で1ずつ増えるだけになる（単調増加は保たれるため既存テストは素通り）。壁時計と比較するテストが時計値によらず元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-07",
+  "gap_summary": "NewV7 が埋め込む48bit Unixミリ秒が現在の壁時計時刻に一致することを確認するテストが既存になかった（既存は単調増加と重複なしのみで、時刻値自体は未検証）。",
+  "behavior_api": "NewV7() が返すUUIDの先頭48bit（RFC 9562 の unix_ts_ms）と time.Now() の比較",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

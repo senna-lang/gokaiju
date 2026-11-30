@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1424-C21-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`<=` に反転すると RemoveCommand の再計算後も最大コマンドパス長が 0 のままになり、CommandPathPadding が常に最小値 11 になる。最長のコマンドを削除したあとの再計算を確認するテストがなかった。",
+  "gap_id": "cobra-cmdB-03",
+  "gap_summary": "RemoveCommand 後に、残った子コマンドから UsagePadding / CommandPathPadding / NamePadding の最大値が再計算される（最長の子を消すと残りの最長に縮む）ことを確認するテストがない。",
+  "behavior_api": "Command.RemoveCommand と Command.CommandPathPadding",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

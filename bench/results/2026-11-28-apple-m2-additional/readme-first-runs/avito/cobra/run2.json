@@ -1,0 +1,40 @@
+{
+  "binary_sha256": "a04529045aa1814a8d69766804d4c1a8aebb17af17490426013d22cc0376f5c9",
+  "complete": true,
+  "conditions": {
+    "clock_or_sleep_discontinuity": false,
+    "high_load": true,
+    "load1_end": 3.44140625,
+    "load1_max": 4.1650390625,
+    "load1_start": 4.11376953125,
+    "speed_claims_valid": false,
+    "wall_monotonic_gap_seconds": 0.0011395575557742177
+  },
+  "errors": [],
+  "exit": 0,
+  "limitations": [
+    "Avito v2.3.1 omits SKIP and deduplicated identities from report arrays; native TotalCount also omits timeout/not-covered counters",
+    "Avito built-in runner treats go test exit 1 as KILLED, including compilation/test timeout failures; detailed processOutput is a verdict summary, not raw go test output"
+  ],
+  "mapped": 141,
+  "mapped_statuses": {
+    "KILLED": 106,
+    "LIVED": 35
+  },
+  "native_records": 141,
+  "native_statuses": {
+    "ERRORED": 0,
+    "ESCAPED": 35,
+    "KILLED": 106,
+    "NOT COVERED": 0,
+    "SKIPPED": 0,
+    "TIMEOUTED": 0
+  },
+  "native_total": 141,
+  "native_total_discrepancy": 0,
+  "normalize_exit": 0,
+  "raw_present": true,
+  "seconds": 145.827875459,
+  "tool": "avito",
+  "unmapped": 0
+}

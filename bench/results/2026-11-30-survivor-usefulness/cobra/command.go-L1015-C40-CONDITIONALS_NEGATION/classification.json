@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1015-C40-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`err != nil` を `== nil` にすると、RunE が返したエラーが握りつぶされて Execute が nil を返し、後続の PostRun が実行され、RunE が成功したときは PostRun が実行されず早期に戻る。RunE のエラー伝播と PostRun の実行有無を確認するテストが検出する（対象コミットの既存テストには RunE を使うものがない）。",
+  "gap_id": "cobra-cmdA-07",
+  "gap_summary": "RunE が返したエラーが Execute から返り、その後の PostRun が実行されないこと（成功時は実行されること）を確認するテストがない。",
+  "behavior_api": "Command.Execute の戻り値と Command.RunE / PostRun の呼び出し",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

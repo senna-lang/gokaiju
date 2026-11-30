@@ -1,0 +1,52 @@
+package cobra
+
+import "testing"
+
+// OnlyValidArgs only constrains positional args when the command declares
+// ValidArgs; with no ValidArgs every positional arg is accepted.
+func TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs(t *testing.T) {
+	cmd := &Command{Use: "survivor", Args: OnlyValidArgs, Run: func(*Command, []string) {}}
+
+	if err := OnlyValidArgs(cmd, []string{"anything", "goes"}); err != nil {
+		t.Fatalf("OnlyValidArgs with no ValidArgs must accept any args, got error: %v", err)
+	}
+
+	cmd.SetArgs([]string{"anything"})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("Execute with Args=OnlyValidArgs and no ValidArgs must accept any args, got error: %v", err)
+	}
+
+	// Sanity: once ValidArgs is declared, unknown args are rejected.
+	cmd.ValidArgs = []string{"known"}
+	if err := OnlyValidArgs(cmd, []string{"known"}); err != nil {
+		t.Fatalf("declared valid arg must be accepted, got error: %v", err)
+	}
+	if err := OnlyValidArgs(cmd, []string{"unknown"}); err == nil {
+		t.Fatal("arg outside ValidArgs must be rejected")
+	}
+}
+
+// RangeArgs(min, max) accepts a number of args in the closed interval [min, max].
+func TestSurvivorRangeArgsIsInclusiveOnBothBounds(t *testing.T) {
+	cmd := &Command{Use: "survivor"}
+	validate := RangeArgs(1, 3)
+
+	args := func(n int) []string {
+		out := make([]string, n)
+		for i := range out {
+			out[i] = "x"
+		}
+		return out
+	}
+
+	for _, n := range []int{1, 2, 3} {
+		if err := validate(cmd, args(n)); err != nil {
+			t.Errorf("RangeArgs(1,3) must accept %d args, got error: %v", n, err)
+		}
+	}
+	for _, n := range []int{0, 4} {
+		if err := validate(cmd, args(n)); err == nil {
+			t.Errorf("RangeArgs(1,3) must reject %d args", n)
+		}
+	}
+}

@@ -1,0 +1,1009 @@
+{
+ "scope": "all gokaiju LIVED mutants in the 2026-11-26 first-run reports (stable and unstable)",
+ "targets": {
+  "cobra": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+  "uuid": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d"
+ },
+ "counts": {
+  "cobra": {
+   "test_gap": 37,
+   "equivalent": 14,
+   "low_value": 8,
+   "unstable": 0,
+   "tool_misjudgment": 0,
+   "undecided": 0
+  },
+  "uuid": {
+   "test_gap": 15,
+   "equivalent": 0,
+   "low_value": 0,
+   "unstable": 1,
+   "tool_misjudgment": 0,
+   "undecided": 0
+  }
+ },
+ "independent_gaps": {
+  "cobra": 27,
+  "uuid": 7
+ },
+ "gaps": {
+  "cobra-misc-01": {
+   "summary": "ValidArgs を宣言していないコマンドでは OnlyValidArgs が位置引数を一切制限しない（任意の引数を受理する）という挙動が未検証。",
+   "api": "OnlyValidArgs / Command.Execute (Args: OnlyValidArgs)",
+   "mutants": [
+    "cobra/args.go-L52-C24-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-misc-02": {
+   "summary": "RangeArgs(min,max) が下限・上限ちょうどの個数を受理する（閉区間である）ことが未検証。",
+   "api": "RangeArgs(min,max) が返す PositionalArgs",
+   "mutants": [
+    "cobra/args.go-L119-C16-CONDITIONALS_BOUNDARY",
+    "cobra/args.go-L119-C35-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-misc-03": {
+   "summary": "bash 補完スクリプトで、値を取るフラグは --name= と two_word_flags の両方、値を取らない(bool)フラグは --name のみとして列挙されることが未検証。",
+   "api": "Command.GenBashCompletion が生成するスクリプトの flags+=/two_word_flags+= 行",
+   "mutants": [
+    "cobra/bash_completions.go-L511-C27-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-misc-04": {
+   "summary": "bash 補完スクリプトで、ローカル非永続フラグが shorthand を持たない場合に空の短縮形 \"-\" を local_nonpersistent_flags に出力しないことが未検証。",
+   "api": "Command.GenBashCompletion が生成するスクリプトの local_nonpersistent_flags+= 行",
+   "mutants": [
+    "cobra/bash_completions.go-L530-C25-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-misc-05": {
+   "summary": "bash 補完スクリプトで、コマンド自身のフラグに shorthand が無い場合に空の短縮形 \"-\" を flags/two_word_flags に出力しないことが未検証。",
+   "api": "Command.GenBashCompletion が生成するスクリプトの flags+=/two_word_flags+= 行",
+   "mutants": [
+    "cobra/bash_completions.go-L571-C26-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-misc-06": {
+   "summary": "bash 補完スクリプトの子コマンド関数で、親の永続フラグ（継承フラグ）の短縮形が shorthand を持つものだけ列挙され、持たないものは \"-\" を出力しないことが未検証。",
+   "api": "Command.GenBashCompletion が生成する子コマンド関数の flags+=/two_word_flags+= 行",
+   "mutants": [
+    "cobra/bash_completions.go-L585-C26-CONDITIONALS_BOUNDARY",
+    "cobra/bash_completions.go-L585-C26-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-misc-07": {
+   "summary": "bash 補完スクリプトの must_have_one_flag で、必須フラグの短縮形は shorthand を持つ場合だけ列挙され、持たない場合は \"-\" を出力しないことが未検証。",
+   "api": "Command.MarkFlagRequired と Command.GenBashCompletion が生成する must_have_one_flag+= 行",
+   "mutants": [
+    "cobra/bash_completions.go-L608-C27-CONDITIONALS_BOUNDARY",
+    "cobra/bash_completions.go-L608-C27-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-01": {
+   "summary": "CommandPathPadding() が、親のない根では最小値11、親がある場合は兄弟の最長コマンドパス長（ただし最小11）を返すことを確認するテストがない。",
+   "api": "Command.CommandPathPadding()（AddCommand で兄弟を追加した後の戻り値）",
+   "mutants": [
+    "cobra/command.go-L574-C14-CONDITIONALS_NEGATION",
+    "cobra/command.go-L574-C46-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-02": {
+   "summary": "NamePadding() が、親のない根では最小値11、親がある場合は兄弟の最長コマンド名の長さ（ただし最小11）を返し、既定の usage で説明文の桁が揃うことを確認するテストがない。",
+   "api": "Command.NamePadding() と Command.UsageString()（Available Commands の説明文の桁揃え）",
+   "mutants": [
+    "cobra/command.go-L584-C14-CONDITIONALS_NEGATION",
+    "cobra/command.go-L584-C39-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-04": {
+   "summary": "一文字名の長いフラグ（--x）の値補完（__complete --x ''）を確認するテストがない。",
+   "api": "Command.Execute による隠しコマンド __complete の出力（RegisterFlagCompletionFunc で登録した補完候補と directive）",
+   "mutants": [
+    "cobra/command.go-L751-C20-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-cmdA-05": {
+   "summary": "TraverseChildren 有効時に、親の短縮フラグと空白区切りの値（-f x）を読み飛ばしてサブコマンドへ進むことを確認するテストがない。",
+   "api": "Command.Execute（TraverseChildren=true）でのサブコマンド実行と親フラグ値",
+   "mutants": [
+    "cobra/command.go-L834-C79-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-06": {
+   "summary": "--version がバージョン行だけを出力し、テンプレートの実行エラーを出力に報告することを確認するテストがない。",
+   "api": "Command.Execute の --version の出力（SetOut/SetErr で取得）と SetVersionTemplate のエラー報告",
+   "mutants": [
+    "cobra/command.go-L948-C11-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-07": {
+   "summary": "RunE が返したエラーが Execute から返り、その後の PostRun が実行されないこと（成功時は実行されること）を確認するテストがない。",
+   "api": "Command.Execute の戻り値と Command.RunE / PostRun の呼び出し",
+   "mutants": [
+    "cobra/command.go-L1015-C40-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-08": {
+   "summary": "SetArgs を呼ばない場合に Execute が os.Args[1:] を引数として使うことを確認するテストがない。",
+   "api": "Command.Execute（SetArgs なし、os.Args[1:] を既定の引数とする）",
+   "mutants": [
+    "cobra/command.go-L1105-C12-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-09": {
+   "summary": "TraverseChildren で親フラグの解析に失敗したとき、ExecuteC が panic せずにエラーを返し、根コマンドに対する案内を出力することを確認するテストがない（既存は Traverse を直接呼ぶだけ）。",
+   "api": "Command.ExecuteC の戻り値（コマンドとエラー）とエラー出力（TraverseChildren=true）",
+   "mutants": [
+    "cobra/command.go-L1127-C10-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdA-03": {
+   "summary": "UsagePadding() が、親のない根では最小値25、親がある場合は兄弟の最長 Use の長さ（ただし最小25）を返すことを確認するテストがない。",
+   "api": "Command.UsagePadding()（AddCommand で長い Use を持つ子を追加した後の戻り値）",
+   "mutants": [
+    "cobra/command.go-L1350-C15-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-01": {
+   "summary": "AddCommand で追加した子コマンドのうち最長の名前・コマンドパスに合わせて、使い方表示の説明列が揃うこと（Available Commands と Additional help topics）を確認するテストがない。",
+   "api": "Command.UsageString（Additional help topics の説明列の位置）",
+   "mutants": [
+    "cobra/command.go-L1354-C21-CONDITIONALS_NEGATION",
+    "cobra/command.go-L1358-C14-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-02": {
+   "summary": "AllChildCommandsHaveGroup が、利用可能な子コマンドが全てグループ所属なら true、グループなしの子が1つでもあれば false になること（Additional Commands 見出しの出し分け）を確認するテストがない。",
+   "api": "Command.AllChildCommandsHaveGroup / Command.UsageString",
+   "mutants": [
+    "cobra/command.go-L1378-C72-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-03": {
+   "summary": "RemoveCommand 後に、残った子コマンドから UsagePadding / CommandPathPadding / NamePadding の最大値が再計算される（最長の子を消すと残りの最長に縮む）ことを確認するテストがない。",
+   "api": "Command.RemoveCommand と Command.UsagePadding",
+   "mutants": [
+    "cobra/command.go-L1420-C15-CONDITIONALS_NEGATION",
+    "cobra/command.go-L1424-C21-CONDITIONALS_NEGATION",
+    "cobra/command.go-L1428-C14-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-04": {
+   "summary": "実行不可・非推奨でない・非表示でないコマンドが追加ヘルプトピックと判定され、非推奨/非表示/実行可能なコマンドは除外されること（『Additional help topics:』の表示）を確認するテストがない。",
+   "api": "Command.IsAdditionalHelpTopicCommand / Command.HasHelpSubCommands / Command.UsageString",
+   "mutants": [
+    "cobra/command.go-L1630-C39-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-05": {
+   "summary": "LocalFlags()/InheritedFlags() を実行前に呼んでも、非推奨フラグ使用時の警告が通常どおり出力されること（フラグ警告バッファが差し替わらないこと）を確認するテストがない。",
+   "api": "Command.LocalFlags と Command.Execute の非推奨フラグ警告出力",
+   "mutants": [
+    "cobra/command.go-L1721-C21-CONDITIONALS_NEGATION",
+    "cobra/command.go-L1749-C21-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-06": {
+   "summary": "ParseFlags は今回の解析で新しく出た警告があるときだけ警告を出力し、過去の警告を新しい警告なしに再出力しないことを確認するテストがない。",
+   "api": "Command.ParseFlags の非推奨フラグ警告出力",
+   "mutants": [
+    "cobra/command.go-L1884-C25-ARITHMETIC_BASE",
+    "cobra/command.go-L1884-C44-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "cobra-cmdB-07": {
+   "summary": "SetGlobalNormalizationFunc を設定したツリーで、子コマンドの Flag(name) が親の永続フラグを正規化後の名前でも見つけることを確認するテストがない。",
+   "api": "Command.SetGlobalNormalizationFunc と Command.Flag",
+   "mutants": [
+    "cobra/command.go-L1914-C20-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-cmdB-08": {
+   "summary": "既定の使い方表示（グループなし）の Available Commands に help コマンドが載り、非表示コマンドが載らないことを確認するテストがない。",
+   "api": "Command.Execute（--help）の既定使い方表示",
+   "mutants": [
+    "cobra/command.go-L1996-C53-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-misc-09": {
+   "summary": "--flag=value / -f=value 形式のフラグ値補完で、補完関数の toComplete に等号の後ろの文字列だけが渡されることが未検証。",
+   "api": "Command.RegisterFlagCompletionFunc と Command.Execute の __complete",
+   "mutants": [
+    "cobra/completions.go-L685-C27-ARITHMETIC_BASE"
+   ]
+  },
+  "cobra-misc-10": {
+   "summary": "CompDebug が環境変数 BASH_COMP_DEBUG_FILE の指すファイルにメッセージを書き込むことが未検証。",
+   "api": "CompDebug（環境変数 BASH_COMP_DEBUG_FILE）",
+   "mutants": [
+    "cobra/completions.go-L960-C53-CONDITIONALS_NEGATION"
+   ]
+  },
+  "cobra-misc-11": {
+   "summary": "MarkFlagsOneRequired のグループで、ちょうど1個のフラグが指定された場合に検証を通過する（2個以上を要求しない）ことが未検証。",
+   "api": "Command.MarkFlagsOneRequired と Command.Execute",
+   "mutants": [
+    "cobra/flag_groups.go-L177-C15-CONDITIONALS_BOUNDARY"
+   ]
+  },
+  "uuid-01": {
+   "summary": "SetNodeInterface が実在するインターフェースの6バイトMACアドレスをNode IDとして採用すること（名前指定・\"\"指定の両方）を確認するテストが既存になく、interface列挙・キャッシュ・アドレス長判定・採用判定の誤りがすべて素通りしていた。ホストに6バイトMAC付きのインターフェースがない場合はテストはskipする。",
+   "api": "SetNodeInterface(name)/NodeInterface()/NodeID() の戻り値（既存インターフェース名で true、NodeInterface()がその名前、NodeID()がそのMAC。\"\"指定では \"random\" にならない）",
+   "mutants": [
+    "uuid/node.go-L41-C11-CONDITIONALS_NEGATION",
+    "uuid/node.go-L41-C25-CONDITIONALS_NEGATION",
+    "uuid/node_net.go-L20-C16-CONDITIONALS_NEGATION",
+    "uuid/node_net.go-L23-C10-CONDITIONALS_NEGATION",
+    "uuid/node_net.go-L28-C28-CONDITIONALS_BOUNDARY",
+    "uuid/node_net.go-L28-C28-CONDITIONALS_NEGATION"
+   ]
+  },
+  "uuid-02": {
+   "summary": "NullUUID.Scan が有効なUUID文字列で Valid=true と値を設定し、nil で Valid=false/Nil に戻し、不正文字列でエラーと Valid=false を返すことを確認するテストが既存になかった（既存は UUID.Scan とのエラー比較のみ）。",
+   "api": "NullUUID.Scan の戻り値と NullUUID.Valid / NullUUID.UUID フィールド",
+   "mutants": [
+    "uuid/null.go-L36-C11-CONDITIONALS_NEGATION",
+    "uuid/null.go-L42-C9-CONDITIONALS_NEGATION"
+   ]
+  },
+  "uuid-03": {
+   "summary": "最初に必要になった時点で生成される初期クロックシーケンスが、パッケージの乱数源から決まる（固定値でない）ことを確認するテストが既存になかった。-1（新規生成）が +1 になると初期値が常に0x8001になる。",
+   "api": "SetRand で差し替えた乱数源ごとに GetTime が返すクロックシーケンスと ClockSequence() が異なること（ClockSequence のドキュメント「最初の要求時にランダムなクロックシーケンスを生成」）",
+   "mutants": [
+    "uuid/time.go-L61-C20-INVERT_NEGATIVES"
+   ]
+  },
+  "uuid-04": {
+   "summary": "同じ時刻または過去の時刻でUUIDを生成したとき、クロックシーケンスが1ずつ増えて重複を避けることを確認するテストが既存になかった。+1 が -1 になっても重複しないため素通りしていた。",
+   "api": "NewV6WithTime に同一時刻・過去時刻を渡したときの UUID.ClockSequence()（100→101→102）",
+   "mutants": [
+    "uuid/time.go-L68-C25-ARITHMETIC_BASE"
+   ]
+  },
+  "uuid-05": {
+   "summary": "SetClockSequence で新しいシーケンスを設定したあと、以前のシーケンスで使った時刻より前の時刻でも、設定した値がそのままUUIDに入ることを確認するテストが既存になかった。",
+   "api": "SetClockSequence(200) の後に過去時刻で NewV6WithTime したUUIDの ClockSequence() が200であること",
+   "mutants": [
+    "uuid/time.go-L110-C12-CONDITIONALS_NEGATION"
+   ]
+  },
+  "uuid-06": {
+   "summary": "SetNodeID で設定したNode IDが NewUUID / NewV6 / NewV6WithTime のUUIDに入り、生成後も NodeID()/NodeInterface() が上書きされないことを確認するテストが既存になかった。",
+   "api": "NewUUID/NewV6/NewV6WithTime の結果の UUID.NodeID()、およびパッケージの NodeID()/NodeInterface()",
+   "mutants": [
+    "uuid/version1.go-L37-C12-CONDITIONALS_NEGATION",
+    "uuid/version6.go-L76-C12-CONDITIONALS_NEGATION"
+   ]
+  },
+  "uuid-07": {
+   "summary": "NewV7 が埋め込む48bit Unixミリ秒が現在の壁時計時刻に一致することを確認するテストが既存になかった（既存は単調増加と重複なしのみで、時刻値自体は未検証）。",
+   "api": "NewV7() が返すUUIDの先頭48bit（RFC 9562 の unix_ts_ms）と time.Now() の比較",
+   "mutants": [
+    "uuid/version7.go-L93-C15-ARITHMETIC_BASE",
+    "uuid/version7.go-L97-C9-CONDITIONALS_NEGATION"
+   ]
+  }
+ },
+ "mutants": [
+  {
+   "id": "cobra/args.go-L119-C16-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(args) < min を <= min にすると min 個ちょうどの引数が誤って拒否される。RangeArgs(1,3) に1個を渡して受理されることを確認するテストで元コードは成功、変異コードは 'received 1' で失敗した。",
+   "gap_id": "cobra-misc-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/args.go-L119-C35-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(args) > max を >= max にすると max 個ちょうどの引数が誤って拒否される。RangeArgs(1,3) に3個を渡して受理されることを確認するテストで元コードは成功、変異コードは 'received 3' で失敗した。",
+   "gap_id": "cobra-misc-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/args.go-L52-C24-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(ValidArgs) > 0 を >= 0 にすると ValidArgs が空でも常に検証が走り、任意の引数が 'invalid argument' で拒否される。ValidArgs 未宣言で OnlyValidArgs が引数を受理することを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L475-C18-CONDITIONALS_BOUNDARY",
+   "category": "low_value",
+   "reason": "len(value) > 0 を >= 0 にすると、BashCompCustom 注釈が空スライスのときだけ生成行が flags_completion+=(:) から flags_completion+=(\"\") に変わる。cobra の API（MarkFlagCustom や Go 補完関数登録）は必ず1要素の注釈を作るため空にするには注釈を手書きする必要があり、生成スクリプト内で ${flags_completion[i]} は空展開でも : でも何もしない同じ動作になるため、プレースホルダの文字列を固定するテストは価値が低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/bash_completions.go-L511-C27-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "len(flag.NoOptDefVal) == 0 を != 0 にすると値付きフラグと bool フラグで '=' 接尾辞と two_word_flags の出力が入れ替わる。文字列フラグが --name=、bool フラグが --verbose で列挙されることを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L530-C25-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(flag.Shorthand) > 0 を >= 0 にすると shorthand のないフラグに対して local_nonpersistent_flags+=(\"-\") が出力され、コマンドラインの単独の - がローカルフラグ扱いになる。shorthand なしのフラグで該当行が出ないことを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-04",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L571-C26-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(flag.Shorthand) > 0 を >= 0 にすると shorthand のないフラグごとに flags+=(\"-\") / two_word_flags+=(\"-\") が出力される。shorthand なしの値付き・bool フラグで該当行が出ず、shorthand 付きは出ることを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-05",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L585-C26-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "継承フラグ側の len(flag.Shorthand) > 0 を >= 0 にすると shorthand なしの永続フラグに対して子コマンド関数に \"-\" エントリが出力される。子コマンド関数の本文だけを検査するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L585-C26-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "継承フラグ側の len(flag.Shorthand) > 0 を <= 0 にすると shorthand 付きの継承フラグの短縮形が出力されず、shorthand なしのものに \"-\" が出力される。子コマンド関数に -s / -q が列挙されることを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L608-C27-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(flag.Shorthand) > 0 を >= 0 にすると shorthand のない必須フラグに対して must_have_one_flag+=(\"-\") が出力される。必須フラグを2つ（shorthand あり/なし）定義して該当行を検査するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L608-C27-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "len(flag.Shorthand) > 0 を <= 0 にすると shorthand 付きの必須フラグの短縮形 -s が出力されず、shorthand なしに \"-\" が出力される。must_have_one_flag+=(\"-s\") が出ることを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/bash_completions.go-L686-C35-CONDITIONALS_BOUNDARY",
+   "category": "low_value",
+   "reason": "len(c.BashCompletionFunction) > 0 を >= 0 にすると、BashCompletionFunction が空のとき生成スクリプトのプリアンブル直後に空行が1行増えるだけで、シェルスクリプトとしての動作は変わらない。純粋に見た目（空白行）の差であり、テストで固定する価値は低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/cobra.go-L211-C18-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "ld（Levenshtein 距離）の最小値選択で d[i][j-1] < min を <= min にしても、等しいときは min = d[i][j-1] が同じ値の再代入になるだけで min は変わらない。どの入力でも返り値は同一。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/cobra.go-L214-C20-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "ld（Levenshtein 距離）の最小値選択で d[i-1][j-1] < min を <= min にしても、等しいときは min = d[i-1][j-1] が同じ値の再代入になるだけで min は変わらない。どの入力でも返り値は同一。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/cobra.go-L81-C34-ARITHMETIC_BASE",
+   "category": "low_value",
+   "reason": "MousetrapDisplayDuration の既定値 5*time.Second を 5/time.Second（=0）にすると、Windows の explorer.exe から起動したときだけ「5秒待つ」が「Enter キー待ち」に変わる（command_win.go のみで使用）。Windows 固有で非 Windows では参照されず、既定値リテラルを再記述するだけのテストになるため価値は低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1015-C40-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`err != nil` を `== nil` にすると、RunE が返したエラーが握りつぶされて Execute が nil を返し、後続の PostRun が実行され、RunE が成功したときは PostRun が実行されず早期に戻る。RunE のエラー伝播と PostRun の実行有無を確認するテストが検出する（対象コミットの既存テストには RunE を使うものがない）。",
+   "gap_id": "cobra-cmdA-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1105-C12-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`c.args == nil` を `!=` にすると、SetArgs を呼ばない Execute が os.Args[1:] を読まなくなり、サブコマンドを指定しても根が実行される。os.Args を差し替えて SetArgs なしで Execute するテストが検出する。",
+   "gap_id": "cobra-cmdA-08",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1105-C48-CONDITIONALS_NEGATION",
+   "category": "low_value",
+   "reason": "`!= \"cobra.test\"` を `==` にすると、os.Args[0] が cobra.test のときだけ os.Args[1:] を使うようになり、振る舞いは変わる（check-1: os.Args[0]=cobra.test のとき引数を無視することを検出できた）。ただしこれは cobra 自身のテストバイナリで go test のフラグを解釈させないための回避策（#155）で、利用者に見える振る舞いではないため、固定する価値は低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1127-C10-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`cmd != nil` を `== nil` にすると、Traverse が親フラグの解析エラーで cmd=nil を返したとき c が nil になり、ExecuteC が nil デリファレンスで panic する。TraverseChildren の親フラグが不正なとき、Execute がエラーと根コマンドを返し「Run 'root --help' for usage.」を出力することを確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-09",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1329-C71-CONDITIONALS_BOUNDARY",
+   "category": "low_value",
+   "reason": "`Less` を `<=` にしても、名前が異なる兄弟では並びは変わらない。同名の兄弟コマンドが複数あるときだけ、少数要素の挿入ソートで順序が逆になる（check-1: first,second,third が third,second,first になった）。同名コマンドの並びは仕様でなく、sort.Sort は安定ソートでもないので、固定する価値は低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1350-C15-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "`usageLen > max` を `>=` にしても、等しいときの代入は同じ値を書き戻すだけで no-op なので、どの入力でも commandsMaxUseLen は変わらない。UsagePadding のテストは変異版でも通った（check-1）。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1350-C15-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`usageLen > max` を `<=` にすると、Use が空文字列でない限り commandsMaxUseLen が更新されず0のままになり、UsagePadding() が常に最小値25を返して25文字より長い Use の長さに追従しなくなる。長い Use を持つ子の UsagePadding() を確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1354-C21-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "AddCommand で commandPathLen と commandsMaxCommandPathLen が等しいとき、`>=` では同じ値を自分自身に代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1354-C21-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`<=` に反転すると最大値が 0 のまま更新されず、CommandPathPadding が常に最小値 11 になる。サブコマンドを追加したあとの『Additional help topics』で、長いコマンドパスの説明列が揃わなくなるが既存テストは検出しなかった。",
+   "gap_id": "cobra-cmdB-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1358-C14-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "AddCommand で nameLen と commandsMaxNameLen が等しいとき、`>=` では同じ値を代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1358-C14-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`<=` に反転すると最大名前長が 0 のまま更新されず、NamePadding が常に最小値 11 になる。11 文字より長い子コマンド名があると、Available Commands の説明列が揃わなくなるが既存テストは検出しなかった。",
+   "gap_id": "cobra-cmdB-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1378-C72-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`GroupID == \"\"` を `!= \"\"` に反転すると、グループ付きの子コマンドがあるだけで『全子コマンドがグループ所属』が false になり、グループなしの子コマンドがあっても true を返す。AllChildCommandsHaveGroup の真偽と『Additional Commands:』見出しの出し分けを確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1420-C15-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "RemoveCommand の再計算ループで usageLen と commandsMaxUseLen が等しいとき、`>=` では同じ値を代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1420-C15-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`<=` に反転すると RemoveCommand の再計算後も最大 Use 長が 0 のままになり、UsagePadding が常に最小値 25 になる。最長のコマンドを削除したあとに残りの最長に縮むことを確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1424-C21-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "RemoveCommand の再計算ループで commandPathLen と commandsMaxCommandPathLen が等しいとき、`>=` では同じ値を代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1424-C21-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`<=` に反転すると RemoveCommand の再計算後も最大コマンドパス長が 0 のままになり、CommandPathPadding が常に最小値 11 になる。最長のコマンドを削除したあとの再計算を確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1428-C14-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "RemoveCommand の再計算ループで nameLen と commandsMaxNameLen が等しいとき、`>=` では同じ値を代入し直すだけで状態が変わらない。等しくない場合の結果は `>` と同一なので、どの入力でも観測できる差がない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1428-C14-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`<=` に反転すると RemoveCommand の再計算後も最大名前長が 0 のままになり、NamePadding が常に最小値 11 になる。最長のコマンドを削除したあとの使い方表示の桁揃えを確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1544-C7-CONDITIONALS_BOUNDARY",
+   "category": "low_value",
+   "reason": "振る舞いが変わるのは Use が空白で始まる場合だけ（元は Name() が空文字、変異後は先頭空白付きの文字列）。ドキュメントの『最初の単語』とはどちらも一致しない不正な Use の癖であり、固定する価値は低い。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L1630-C39-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`len(c.Deprecated) != 0` を `== 0` に反転すると、非推奨でない普通の非実行コマンドが『追加ヘルプトピック』と判定されなくなり、非推奨コマンドが判定される。IsAdditionalHelpTopicCommand・HasHelpSubCommands と『Additional help topics:』表示を確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-04",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1721-C21-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`flagErrorBuf == nil` を `!= nil` に反転すると、LocalFlags を初めて呼んだ時に Flags() が使っているバッファとは別のバッファへ差し替わる。LocalFlags を実行前に呼んだコマンドで非推奨フラグの警告が表示されなくなるが既存テストは検出しなかった。",
+   "gap_id": "cobra-cmdB-05",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1749-C21-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`flagErrorBuf == nil` を `!= nil` に反転すると、InheritedFlags を初めて呼んだ時に Flags() が使っているバッファとは別のバッファへ差し替わる。InheritedFlags を実行前に呼んだコマンドで非推奨フラグの警告が表示されなくなるが既存テストは検出しなかった。",
+   "gap_id": "cobra-cmdB-05",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1884-C25-ARITHMETIC_BASE",
+   "category": "test_gap",
+   "reason": "`Len()-before` を `Len()+before` に変えると、新しい警告がなくても過去の警告がバッファに残っていれば再度表示される。ParseFlags を2回呼んだとき、2回目に古い警告が再出力されないことを確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1884-C44-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "`> 0` を `>= 0` に変えると、新しい警告が0バイトでも常に表示処理に入り、過去の警告がバッファに残っていれば再度表示される。ParseFlags を2回呼んだとき、2回目に古い警告が再出力されないことを確認するテストがなかった。",
+   "gap_id": "cobra-cmdB-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1914-C20-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`globNormFunc != nil` を `== nil` に反転すると、グローバル正規化関数が親の永続フラグ集合 parentsPflags に設定されない。正規化後の名前（例: `_` と `-` の同一視）で子コマンドから親の永続フラグを Flag() で引くと見つからなくなるが既存テストは検出しなかった。",
+   "gap_id": "cobra-cmdB-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L1996-C53-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`Name() == helpCommandName` を `!=` に反転すると、既定の使い方表示（グループなし）で help コマンドが一覧から消え、代わりに非表示コマンドが Available Commands に載る。既存テストはこの一覧の内容を確認していなかった。",
+   "gap_id": "cobra-cmdB-08",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L574-C14-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`c.parent == nil` を `!=` にすると、親のない根では `c.parent.commandsMaxCommandPathLen` の参照で nil デリファレンスの panic になり、親のあるコマンドは常に最小値11を返して長い兄弟のコマンドパス長を無視する。根と長い兄弟を持つ子で CommandPathPadding() を呼ぶテストが検出する。",
+   "gap_id": "cobra-cmdA-01",
+   "evidence": "check-2",
+   "attempts": [
+    "check-1",
+    "check-2"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L574-C46-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "`11 > max` を `>=` にしても、max が11のとき最小値11と親の最長値11は同じ値なので、どちらの分岐でも戻り値は同じになり、どの入力でも振る舞いは変わらない。CommandPathPadding のテストは変異版でも通った（check-1）。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L574-C46-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`min > max` を `<=` にすると、兄弟の最長コマンドパスが11未満のとき最小値11でなく短い長さを返し、11以上のときは最小値11を返して長い方を無視する。CommandPathPadding() の戻り値を確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L584-C14-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`c.parent == nil` を `!=` にすると、親のない根の NamePadding() が nil デリファレンスで panic し、親のあるコマンドは常に最小値11を返すので、長い名前の兄弟がいても usage の説明文の桁が揃わなくなる。根の戻り値と usage の桁揃えを確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L584-C39-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "`11 > max` を `>=` にしても、max が11のとき最小値11と親の最長名長11は同じ値なので、戻り値は変わらずどの入力でも振る舞いは同じになる。NamePadding のテストは変異版でも通った（check-1）。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L584-C39-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`min > max` を `<=` にすると、兄弟の最長名が11以上のとき長さを無視して11を返し、11未満のとき短い長さを返す。長い名前の兄弟がいると usage の説明文の桁が揃わなくなるので、NamePadding() と usage の桁揃えを確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L698-C17-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "stripFlags でフラグの値を読み飛ばす分岐で `len(args) <= 1` を `< 1` にしても、len(args)==1 のとき変異版は残りの1個を捨てて continue し、ループ条件 `len(args) > 0` で終わるので、break した場合と同じ commands を返す。len(args)==0 では両者とも break するので、どの入力でも結果は変わらない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L723-C20-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "argsMinusFirstX は Find からだけ呼ばれ、探す x は stripFlags が同じ規則で見つけた最初の非フラグ引数なので、ループの途中で必ず見つかって return する。`pos <= len(args)` が効く（args[pos] が範囲外になる）のは x が見つからない場合だけで、公開 API からは到達できない。実際に長さ5以下の引数列813,615通りで Find を呼んでも、変異版は元と同じく panic せず通った（check-1）。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L740-C39-ARITHMETIC_BASE",
+   "category": "low_value",
+   "reason": "`make([]string, 0, len(args)-1)` の容量ヒントを `+1` にしても、返るスライスの要素と長さは同じで、cap() が2大きくなるだけ。割り当て量だけの違いで、容量をテストで固定する価値はない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/command.go-L751-C20-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "`len(arg) >= 3` を `> 3` にすると、長さ3の `--x` のような一文字名の長いフラグが isFlagArg で false になり、フラグ値の補完（checkIfFlagCompletion）が効かなくなる。名前と短縮形がともに `x` のフラグで `__complete --x ''` の出力を確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-04",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L834-C79-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`len(arg) == 2` を `!= 2` にすると、TraverseChildren で `-f x sub` の `-f` が値を取る短縮フラグとして扱われず、`x` がサブコマンド候補になって走査が止まり、sub でなく親が実行される。Execute で `-f x sub` を渡し、sub が実行されて親の --file が x になることを確認するテストが検出する。",
+   "gap_id": "cobra-cmdA-05",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/command.go-L948-C11-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "`err != nil` を `== nil` にすると、--version が成功したとき出力に余分な `<nil>` 行が加わり、バージョンテンプレートの実行エラーは出力されなくなる。--version の出力全体と、壊れたテンプレートのエラー出力を確認するテストが検出する（既存テストは出力に含まれるかだけを見ている）。",
+   "gap_id": "cobra-cmdA-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/completions.go-L224-C7-CONDITIONALS_BOUNDARY",
+   "category": "low_value",
+   "reason": "d >= shellCompDirectiveMaxValue を > にすると、未定義の directive 値(64)だけがデバッグ用 stderr で ERROR ではなく 'ShellCompDirectiveDefault' と表示される。正しく定義された directive では差が出ず、シェルへ渡す値(':64')も変わらない。check-1 で元コード PASS／変異 FAIL は確認したが、誤用時の診断文言を固定する価値は低いとして集計から外した（集計時に test_gap から変更）。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/completions.go-L673-C50-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "この分岐は外側の len(lastArg) > 0 && lastArg[0] == '-' の内側にあり、lastArg の先頭は必ず '-' なので strings.Index(lastArg, \"=\") が 0 になることはない。したがって index >= 0 と index > 0 はあらゆる入力で同じ結果になる。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/completions.go-L685-C27-ARITHMETIC_BASE",
+   "category": "test_gap",
+   "reason": "lastArg[index+1:] を lastArg[index-1:] にすると補完関数へ 'val' ではなく 'g=val' のようにフラグ名末尾と '=' を含む文字列が渡る。toComplete を記録する補完関数を登録して --color=gr / --color= / -c=gr を補完要求するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-09",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/completions.go-L700-C52-CONDITIONALS_BOUNDARY",
+   "category": "equivalent",
+   "reason": "この分岐に入る条件の isFlagArg(prevArg) は prevArg が '-' で始まることを要求するため、strings.Index(prevArg, \"=\") が 0 になることはない。したがって index < 0 と index <= 0 はあらゆる入力で同じ結果になる。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "cobra/completions.go-L960-C53-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "path != \"\" を == \"\" にすると BASH_COMP_DEBUG_FILE が設定されていてもファイルへ書き込まれなくなる。t.Setenv で一時ファイルを指定して CompDebug を呼び出し内容を検査するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-10",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "cobra/flag_groups.go-L177-C15-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "len(set) >= 1 を > 1 にするとフラグがちょうど1個指定された場合に 'at least one of the flags in the group ... is required' で失敗する。--a のみ・--b のみ・両方で成功し、無指定では失敗することを確認するテストで元コードは成功、変異コードは失敗した。",
+   "gap_id": "cobra-misc-11",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node.go-L41-C11-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "iname != \"\" が == に反転すると、実在するインターフェース名を指定しても SetNodeInterface が false を返す。テストは実在する6バイトMACのインターフェース名で true・NodeInterface()=その名前・NodeID()=そのMACを確認し、元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node.go-L41-C25-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "addr != nil が == に反転すると、有効なアドレスを得ても採用されず、名前指定は false、\"\" 指定は \"random\" になる。同じテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node_net.go-L20-C16-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "interfaces == nil が != に反転すると、初回のインターフェース列挙が行われず常に \"\", nil が返るため、名前指定の SetNodeInterface は false になる。キャッシュを空にしてから呼ぶテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node_net.go-L23-C10-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "net.Interfaces のエラー判定が反転すると、成功した初回呼び出しが \"\", nil を返し（キャッシュは残る）、既存テストは初回が \"xyzzy\" の失敗ケースのため気づかない。キャッシュを空にして初回で実在名を指定するテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node_net.go-L28-C28-CONDITIONALS_BOUNDARY",
+   "category": "test_gap",
+   "reason": "アドレス長 >= 6 が > 6 になると、標準的な6バイトMACが除外され、名前指定の SetNodeInterface が false になる。6バイトMACのインターフェースを指定するテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/node_net.go-L28-C28-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "アドレス長 >= 6 が < 6 になると、MAC付きインターフェースが選ばれなくなり名前指定は false、\"\" 指定ではMACなしのものを拾って \"random\" にフォールバックする。同じテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-01",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/null.go-L36-C11-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "value == nil が != に反転すると、有効な文字列のScanがNil・Valid=falseになり、Scan(nil)がValid=trueになる。値とValidを検証するテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/null.go-L42-C9-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "err != nil が == に反転すると、有効な値でも Valid=false になり、不正な値ではエラーを返さず Valid=true になる。同じテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-02",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/time.go-L110-C12-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "oldSeq != clockSeq が == に反転すると、シーケンス変更時に最終時刻が消されず、設定した200ではなく201になる。カスタム時刻で決定的に確認でき、元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-05",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/time.go-L61-C20-INVERT_NEGATIVES",
+   "category": "test_gap",
+   "reason": "初期クロックシーケンスの生成引数 -1 が +1 になると、乱数源に関係なく常に固定値（0x1）になる。SetRand で決定的な2種の乱数源を与え、初期値が異なることを確認するテストが元コードPASS・変異FAILをharnessで確認した（セットアップで未初期化状態に戻すため未エクスポートの clockSeq を0にしているが、アサーションは公開APIのみ）。",
+   "gap_id": "uuid-03",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/time.go-L68-C25-ARITHMETIC_BASE",
+   "category": "test_gap",
+   "reason": "クロックシーケンスの更新 +1 が -1 になると、時刻が進まない場合に値が増えず減る（101期待で99）。カスタム時刻を渡せる NewV6WithTime で決定的に確認でき、元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-04",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/version1.go-L37-C12-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "nodeID == zeroID が != に反転すると、設定済みのNode IDがインターフェースのMACで上書きされる（未設定時は0のまま使う）。SetNodeID後のNewUUIDのNodeIDを確認するテストが元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/version6.go-L76-C12-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "NewV6 側の nodeID == zeroID が != に反転すると、設定済みのNode IDが上書きされる。同じテストの NewV6/NewV6WithTime 部分が元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-06",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/version7.go-L93-C15-ARITHMETIC_BASE",
+   "category": "test_gap",
+   "reason": "ミリ秒計算の除算が乗算になるとint64がオーバーフローし、埋め込まれる時刻が現在から大きく外れる。壁時計±1秒の窓で判定するため元コードは常にPASSし、変異は時計値によらずFAILする（2020〜2045年の乱数時刻300万点で変異の出力が窓に入った例は0件）。gokaiju 3回中2回のみLIVEDだった不安定さは既存テストの偶然の検出に由来し、このテストは安定して検出する。",
+   "gap_id": "uuid-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  },
+  {
+   "id": "uuid/version7.go-L96-C19-ARITHMETIC_BASE",
+   "category": "unstable",
+   "reason": "milli<<12 + seq を - seq にすると、戻り値が変わるのは直前呼び出しと同じミリ秒でseqが2以上のときだけで、サブミリ秒の時計値に依存する。同じ未変更の既存テストが、固定時計では小数部0nsで変異PASS・512nsで変異FAILとなり（bench/results/2026-11-28-apple-m2-additional/uuid-single-mutant-clock/summary.json）、時計を注入できる公開APIもないため、決定的なテストを書けない。",
+   "gap_id": null,
+   "evidence": null,
+   "attempts": []
+  },
+  {
+   "id": "uuid/version7.go-L97-C9-CONDITIONALS_NEGATION",
+   "category": "test_gap",
+   "reason": "now <= lastV7time が now > lastV7time に反転すると、時刻が進むたびに前回値+1が使われ、UUIDの時刻が1970年付近で1ずつ増えるだけになる（単調増加は保たれるため既存テストは素通り）。壁時計と比較するテストが時計値によらず元コードPASS・変異FAILをharnessで確認した。",
+   "gap_id": "uuid-07",
+   "evidence": "check-1",
+   "attempts": [
+    "check-1"
+   ]
+  }
+ ],
+ "rerun_check": "every test_gap evidence was rerun independently with the stored test; all demonstrated"
+}

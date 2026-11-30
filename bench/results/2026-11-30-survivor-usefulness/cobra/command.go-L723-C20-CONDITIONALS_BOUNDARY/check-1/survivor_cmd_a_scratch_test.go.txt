@@ -1,0 +1,89 @@
+package cobra
+
+import (
+	"bytes"
+	"os"
+	"strings"
+	"testing"
+)
+
+// Equivalence probe for argsMinusFirstX: run Find over every argument list up to length 5.
+func TestSurvivorScratchFindExhaustive(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorScratchNoop}
+	root.Flags().BoolP("bool", "b", false, "")
+	root.Flags().Lookup("bool").NoOptDefVal = "true"
+	root.Flags().StringP("str", "s", "", "")
+	root.PersistentFlags().StringP("per", "p", "", "")
+	sub := &Command{Use: "sub", Aliases: []string{"alias"}, Run: survivorScratchNoop}
+	sub.Flags().Int("num", 0, "")
+	sub2 := &Command{Use: "sub2", Run: survivorScratchNoop}
+	subsub := &Command{Use: "subsub", Run: survivorScratchNoop}
+	sub.AddCommand(subsub)
+	root.AddCommand(sub, sub2)
+	tokens := []string{"sub", "subsub", "alias", "-b", "--bool", "-s", "--str", "-p", "val", "--", "-", "--str=x", "-bs", "--num", ""}
+	var rec func(prefix []string, depth int) bool
+	count := 0
+	rec = func(prefix []string, depth int) bool {
+		if len(prefix) > 0 {
+			count++
+			args := append([]string(nil), prefix...)
+			ok := true
+			func() {
+				defer func() {
+					if r := recover(); r != nil {
+						t.Errorf("Find(%q) panicked: %v", args, r)
+						ok = false
+					}
+				}()
+				root.Find(args)
+			}()
+			if !ok {
+				return false
+			}
+		}
+		if depth == 0 {
+			return true
+		}
+		for _, tok := range tokens {
+			if !rec(append(prefix, tok), depth-1) {
+				return false
+			}
+		}
+		return true
+	}
+	rec(nil, 5)
+	t.Logf("checked %d argument lists", count)
+}
+
+func TestSurvivorScratchCobraTestBinaryIgnoresOsArgs(t *testing.T) {
+	saved := os.Args
+	t.Cleanup(func() { os.Args = saved })
+	os.Args = []string{"/tmp/build/cobra.test", "--bogus-flag"}
+	ran := false
+	root := &Command{Use: "cobra.test", Run: func(*Command, []string) { ran = true }}
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v\n%s", err, buf.String())
+	}
+	if !ran {
+		t.Error("root did not run")
+	}
+}
+
+func TestSurvivorScratchSameNamedSiblingsKeepOrder(t *testing.T) {
+	root := &Command{Use: "root"}
+	for _, s := range []string{"first", "second", "third"} {
+		root.AddCommand(&Command{Use: "dup", Short: s})
+	}
+	var got []string
+	for _, c := range root.Commands() {
+		got = append(got, c.Short)
+	}
+	if strings.Join(got, ",") != "first,second,third" {
+		t.Errorf("order = %v", got)
+	}
+}
+
+func survivorScratchNoop(*Command, []string) {}

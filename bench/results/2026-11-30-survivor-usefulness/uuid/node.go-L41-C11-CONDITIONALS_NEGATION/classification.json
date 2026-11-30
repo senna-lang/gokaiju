@@ -1,0 +1,12 @@
+{
+  "id": "uuid/node.go-L41-C11-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "iname != \"\" が == に反転すると、実在するインターフェース名を指定しても SetNodeInterface が false を返す。テストは実在する6バイトMACのインターフェース名で true・NodeInterface()=その名前・NodeID()=そのMACを確認し、元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-01",
+  "gap_summary": "SetNodeInterface が実在するインターフェースの6バイトMACアドレスをNode IDとして採用すること（名前指定・\"\"指定の両方）を確認するテストが既存になく、interface列挙・キャッシュ・アドレス長判定・採用判定の誤りがすべて素通りしていた。ホストに6バイトMAC付きのインターフェースがない場合はテストはskipする。",
+  "behavior_api": "SetNodeInterface(name)/NodeInterface()/NodeID() の戻り値（既存インターフェース名で true、NodeInterface()がその名前、NodeID()がそのMAC。\"\"指定では \"random\" にならない）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "cobra/command.go-L1544-C7-CONDITIONALS_BOUNDARY",
+  "category": "low_value",
+  "reason": "振る舞いが変わるのは Use が空白で始まる場合だけ（元は Name() が空文字、変異後は先頭空白付きの文字列）。ドキュメントの『最初の単語』とはどちらも一致しない不正な Use の癖であり、固定する価値は低い。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

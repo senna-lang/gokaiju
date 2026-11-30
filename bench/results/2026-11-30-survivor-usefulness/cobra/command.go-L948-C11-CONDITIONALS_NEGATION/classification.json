@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L948-C11-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`err != nil` を `== nil` にすると、--version が成功したとき出力に余分な `<nil>` 行が加わり、バージョンテンプレートの実行エラーは出力されなくなる。--version の出力全体と、壊れたテンプレートのエラー出力を確認するテストが検出する（既存テストは出力に含まれるかだけを見ている）。",
+  "gap_id": "cobra-cmdA-06",
+  "gap_summary": "--version がバージョン行だけを出力し、テンプレートの実行エラーを出力に報告することを確認するテストがない。",
+  "behavior_api": "Command.Execute の --version の出力（SetOut/SetErr で取得）と SetVersionTemplate のエラー報告",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

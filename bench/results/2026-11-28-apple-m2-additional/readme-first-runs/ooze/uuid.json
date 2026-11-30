@@ -1,0 +1,41 @@
+[
+  {
+    "target": "uuid",
+    "trial": 1,
+    "seconds": 51.420557875,
+    "total": 110,
+    "killed": 88,
+    "survived": 22,
+    "load_max": 5.05859375,
+    "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+    "ooze_workers": 8,
+    "GOMAXPROCS": 2,
+    "go_build_jobs": 1
+  },
+  {
+    "target": "uuid",
+    "trial": 2,
+    "seconds": 53.492097541,
+    "total": 110,
+    "killed": 88,
+    "survived": 22,
+    "load_max": 6.70703125,
+    "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+    "ooze_workers": 8,
+    "GOMAXPROCS": 2,
+    "go_build_jobs": 1
+  },
+  {
+    "target": "uuid",
+    "trial": 3,
+    "seconds": 53.143268542,
+    "total": 110,
+    "killed": 88,
+    "survived": 22,
+    "load_max": 7.10498046875,
+    "revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+    "ooze_workers": 8,
+    "GOMAXPROCS": 2,
+    "go_build_jobs": 1
+  }
+]

@@ -1,0 +1,263 @@
+package cobra
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"strings"
+	"testing"
+)
+
+func survivorCmdAIntOrPanic(f func() int) (n int, panicked bool) {
+	defer func() {
+		if recover() != nil {
+			panicked = true
+		}
+	}()
+	return f(), false
+}
+
+func survivorCmdANoop(*Command, []string) {}
+
+// CommandPathPadding is the width used to align command paths: at least 11,
+// or the length of the longest command path among the siblings.
+func TestSurvivorCommandPathPadding(t *testing.T) {
+	root := &Command{Use: "root"}
+	if n, panicked := survivorCmdAIntOrPanic(root.CommandPathPadding); panicked || n != 11 {
+		t.Errorf("root CommandPathPadding = %d (panicked=%v), want 11", n, panicked)
+	}
+
+	short := &Command{Use: "s"}
+	root.AddCommand(short)
+	// "root s" is shorter than the minimum, so the minimum is used.
+	if n, panicked := survivorCmdAIntOrPanic(short.CommandPathPadding); panicked || n != 11 {
+		t.Errorf("CommandPathPadding with only a short sibling = %d (panicked=%v), want 11", n, panicked)
+	}
+
+	long := &Command{Use: "a-very-long-subcommand-name"}
+	root.AddCommand(long)
+	want := len("root a-very-long-subcommand-name")
+	for _, c := range []*Command{short, long} {
+		if n, panicked := survivorCmdAIntOrPanic(c.CommandPathPadding); panicked || n != want {
+			t.Errorf("%s CommandPathPadding = %d (panicked=%v), want %d", c.Name(), n, panicked, want)
+		}
+	}
+}
+
+// NamePadding is the width used to align command names: at least 11, or the
+// length of the longest sibling name. The default usage aligns the short
+// descriptions of the available commands on it.
+func TestSurvivorNamePadding(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdANoop}
+	if n, panicked := survivorCmdAIntOrPanic(root.NamePadding); panicked || n != 11 {
+		t.Errorf("root NamePadding = %d (panicked=%v), want 11", n, panicked)
+	}
+
+	short := &Command{Use: "a", Short: "short-desc", Run: survivorCmdANoop}
+	root.AddCommand(short)
+	if n, panicked := survivorCmdAIntOrPanic(short.NamePadding); panicked || n != 11 {
+		t.Errorf("NamePadding with only a short sibling = %d (panicked=%v), want 11", n, panicked)
+	}
+
+	long := &Command{Use: "averylongcommandname", Short: "long-desc", Run: survivorCmdANoop}
+	root.AddCommand(long)
+	for _, c := range []*Command{short, long} {
+		if n, panicked := survivorCmdAIntOrPanic(c.NamePadding); panicked || n != len("averylongcommandname") {
+			t.Errorf("%s NamePadding = %d (panicked=%v), want %d", c.Name(), n, panicked, len("averylongcommandname"))
+		}
+	}
+
+	usage := root.UsageString()
+	col := func(desc string) int {
+		for _, line := range strings.Split(usage, "\n") {
+			if i := strings.Index(line, desc); i >= 0 {
+				return i
+			}
+		}
+		return -1
+	}
+	a, b := col("short-desc"), col("long-desc")
+	if a < 0 || a != b {
+		t.Errorf("command descriptions are not aligned in the usage (columns %d and %d):\n%s", a, b, usage)
+	}
+}
+
+// UsagePadding grows with the longest Use among the children (minimum 25).
+func TestSurvivorUsagePaddingGrowsWithLongestUse(t *testing.T) {
+	root := &Command{Use: "root"}
+	if got := root.UsagePadding(); got != 25 {
+		t.Errorf("root UsagePadding = %d, want 25", got)
+	}
+	longUse := "some-subcommand-with-a-long-use-line [flags] <argument>"
+	long := &Command{Use: longUse}
+	root.AddCommand(long)
+	root.AddCommand(&Command{Use: "tiny"})
+	if got := long.UsagePadding(); got != len(longUse) {
+		t.Errorf("UsagePadding = %d, want %d (length of the longest Use)", got, len(longUse))
+	}
+}
+
+// A long flag with a one-letter name (--x, also available as -x) is a flag:
+// its value is completed.
+func TestSurvivorCompletesValueOfSingleLetterLongFlag(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdANoop}
+	root.Flags().StringP("x", "x", "", "x flag")
+	if err := root.RegisterFlagCompletionFunc("x", func(*Command, []string, string) ([]string, ShellCompDirective) {
+		return []string{"alpha", "beta"}, ShellCompDirectiveNoFileComp
+	}); err != nil {
+		t.Fatal(err)
+	}
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{ShellCompRequestCmd, "--x", ""})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	out := buf.String()
+	if !strings.HasPrefix(out, "alpha\nbeta\n:4\n") {
+		t.Errorf("completion of the value of --x = %q, want alpha and beta with directive 4", out)
+	}
+}
+
+// With TraverseChildren a parent's short flag followed by its value is parsed
+// for the parent, and the subcommand after it runs.
+func TestSurvivorTraverseShortFlagWithValue(t *testing.T) {
+	var ran []string
+	root := &Command{Use: "root", TraverseChildren: true, Run: func(*Command, []string) { ran = append(ran, "root") }}
+	root.Flags().StringP("file", "f", "", "file")
+	root.AddCommand(&Command{Use: "sub", Run: func(*Command, []string) { ran = append(ran, "sub") }})
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{"-f", "x", "sub"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v\n%s", err, buf.String())
+	}
+	if got := strings.Join(ran, ","); got != "sub" {
+		t.Errorf("commands run = %q, want only sub", got)
+	}
+	if got, _ := root.Flags().GetString("file"); got != "x" {
+		t.Errorf("root --file = %q, want x", got)
+	}
+}
+
+// --version prints the version template once and nothing else.
+func TestSurvivorVersionFlagPrintsOnlyTemplate(t *testing.T) {
+	root := &Command{Use: "root", Version: "1.0.0", Run: survivorCmdANoop}
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{"--version"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := strings.TrimSpace(buf.String()); got != "root version 1.0.0" {
+		t.Errorf("--version output = %q, want %q", buf.String(), "root version 1.0.0\n")
+	}
+
+	// A version template that cannot be executed: the error is returned and reported.
+	bad := &Command{Use: "bad", Version: "1.0.0", Run: survivorCmdANoop}
+	bad.SetVersionTemplate("{{.NoSuchField}}")
+	buf2 := new(bytes.Buffer)
+	bad.SetOut(buf2)
+	bad.SetErr(buf2)
+	bad.SetArgs([]string{"--version"})
+	err := bad.Execute()
+	if err == nil {
+		t.Fatal("expected an error from the broken version template")
+	}
+	if !strings.Contains(buf2.String(), "NoSuchField") {
+		t.Errorf("the template error is not reported in the output: %q", buf2.String())
+	}
+}
+
+// A RunE error is returned by Execute and stops the later hooks; a nil
+// RunE result lets PostRun run.
+func TestSurvivorRunEErrorIsReturned(t *testing.T) {
+	boom := errors.New("boom")
+	postRan := false
+	failing := &Command{
+		Use:           "failing",
+		SilenceUsage:  true,
+		SilenceErrors: true,
+		RunE:          func(*Command, []string) error { return boom },
+		PostRun:       func(*Command, []string) { postRan = true },
+	}
+	failing.SetArgs([]string{})
+	if err := failing.Execute(); !errors.Is(err, boom) {
+		t.Errorf("Execute error = %v, want boom", err)
+	}
+	if postRan {
+		t.Error("PostRun ran although RunE failed")
+	}
+
+	ok := &Command{
+		Use:     "ok",
+		RunE:    func(*Command, []string) error { return nil },
+		PostRun: func(*Command, []string) { postRan = true },
+	}
+	ok.SetArgs([]string{})
+	if err := ok.Execute(); err != nil {
+		t.Errorf("Execute error = %v, want nil", err)
+	}
+	if !postRan {
+		t.Error("PostRun did not run after RunE succeeded")
+	}
+}
+
+// Without SetArgs, Execute uses os.Args[1:].
+func TestSurvivorExecuteUsesOsArgsWhenArgsNotSet(t *testing.T) {
+	saved := os.Args
+	t.Cleanup(func() { os.Args = saved })
+	os.Args = []string{"/usr/local/bin/mytool", "sub"}
+
+	ran := ""
+	root := &Command{Use: "mytool", Run: func(*Command, []string) { ran = "root" }}
+	root.AddCommand(&Command{Use: "sub", Run: func(*Command, []string) { ran = "sub" }})
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v\n%s", err, buf.String())
+	}
+	if ran != "sub" {
+		t.Errorf("command run = %q, want sub (taken from os.Args)", ran)
+	}
+}
+
+// When the parent flags of a subcommand cannot be parsed, ExecuteC reports the
+// error and returns it with the root command.
+func TestSurvivorTraverseFlagErrorIsReportedAgainstRoot(t *testing.T) {
+	root := &Command{Use: "root", TraverseChildren: true, Run: survivorCmdANoop}
+	root.Flags().Int("num", 0, "number")
+	root.AddCommand(&Command{Use: "sub", Run: survivorCmdANoop})
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{"--num=abc", "sub"})
+
+	var (
+		c        *Command
+		err      error
+		panicked interface{}
+	)
+	func() {
+		defer func() { panicked = recover() }()
+		c, err = root.ExecuteC()
+	}()
+	if panicked != nil {
+		t.Fatalf("ExecuteC panicked: %v", panicked)
+	}
+	if err == nil || !strings.Contains(err.Error(), "--num") {
+		t.Errorf("error = %v, want an invalid value error for --num", err)
+		return
+	}
+	if c != root {
+		t.Errorf("returned command = %v, want root", c)
+	}
+	want := "Error: " + err.Error() + "\nRun 'root --help' for usage.\n"
+	if buf.String() != want {
+		t.Errorf("output = %q, want %q", buf.String(), want)
+	}
+}

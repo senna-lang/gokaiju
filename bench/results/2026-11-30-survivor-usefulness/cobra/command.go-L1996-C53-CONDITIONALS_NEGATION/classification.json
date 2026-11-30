@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1996-C53-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`Name() == helpCommandName` を `!=` に反転すると、既定の使い方表示（グループなし）で help コマンドが一覧から消え、代わりに非表示コマンドが Available Commands に載る。既存テストはこの一覧の内容を確認していなかった。",
+  "gap_id": "cobra-cmdB-08",
+  "gap_summary": "既定の使い方表示（グループなし）の Available Commands に help コマンドが載り、非表示コマンドが載らないことを確認するテストがない。",
+  "behavior_api": "Command.Execute（--help）の既定使い方表示",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

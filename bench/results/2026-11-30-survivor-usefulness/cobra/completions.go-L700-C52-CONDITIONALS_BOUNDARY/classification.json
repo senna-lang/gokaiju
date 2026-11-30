@@ -1,0 +1,8 @@
+{
+  "id": "cobra/completions.go-L700-C52-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "この分岐に入る条件の isFlagArg(prevArg) は prevArg が '-' で始まることを要求するため、strings.Index(prevArg, \"=\") が 0 になることはない。したがって index < 0 と index <= 0 はあらゆる入力で同じ結果になる。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

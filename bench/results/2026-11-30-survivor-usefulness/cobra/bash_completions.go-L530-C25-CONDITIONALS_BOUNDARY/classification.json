@@ -1,0 +1,12 @@
+{
+  "id": "cobra/bash_completions.go-L530-C25-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "len(flag.Shorthand) > 0 を >= 0 にすると shorthand のないフラグに対して local_nonpersistent_flags+=(\"-\") が出力され、コマンドラインの単独の - がローカルフラグ扱いになる。shorthand なしのフラグで該当行が出ないことを確認するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-04",
+  "gap_summary": "bash 補完スクリプトで、ローカル非永続フラグが shorthand を持たない場合に空の短縮形 \"-\" を local_nonpersistent_flags に出力しないことが未検証。",
+  "behavior_api": "Command.GenBashCompletion が生成するスクリプトの local_nonpersistent_flags+= 行",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

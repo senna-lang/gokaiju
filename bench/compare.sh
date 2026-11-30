@@ -6,6 +6,8 @@
 # Usage: bench/compare.sh [--report-only] [TARGET]
 #        bench/compare.sh --oracle TARGET
 #        bench/compare.sh --rerun TARGET
+#        bench/compare.sh --additional [--prepare|--smoke|TARGET]
+#        bench/compare.sh --additional-rerun cobra|uuid
 #
 # TARGET is cobra, uuid, one gokaiju/* target (e.g. gokaiju/report), or gokaiju
 # for all of them. Without TARGET every target runs.
@@ -32,11 +34,11 @@
 # unmutated time + 5 s). Exit 0 only when oracle_mismatches is 0. Results go to
 # results/<target>/oracle.txt (settings: oracle-env.txt). Its outcomes join the arbitration history.
 #
-# --rerun TARGET (cobra or uuid) times gomutants' result cache and the diff modes
-# on re-runs, not first runs. It is a separate measurement: it runs neither the
-# first-run comparison nor the oracle. It uses two scenarios: nochange (the clean
-# tree) and edit (one small uncommitted edit). Results go to results/<target>/rerun/
-# (see the "Re-runs" section of bench/README.md).
+# --rerun TARGET (cobra or uuid) times gokaiju's and gomutants' result caches and
+# the diff modes on re-runs, not first runs. It is a separate measurement: it runs
+# neither the first-run comparison nor the oracle. It uses two scenarios: nochange
+# (the clean tree) and edit (one small uncommitted edit). Results go only to
+# bench/work/results/<target>/rerun/; archived bench/results/ is never written.
 #
 # Environment:
 #   RUNS     timed runs per tool and target (default 3); the median is reported
@@ -73,6 +75,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "${1:-}" in
+  --additional) shift; exec bash "$ROOT/bench/additional.sh" "$@" ;;
+  --additional-rerun) shift; exec bash "$ROOT/bench/additional.sh" --rerun "$@" ;;
+esac
 WORK="$ROOT/bench/work"
 BIN="$WORK/bin"
 SRC="$WORK/src"
@@ -100,38 +106,16 @@ cobra|command.go|if len(missingFlagNames) > 0 {|if 0 < len(missingFlagNames) {
 uuid|uuid.go|if len(s) == 36 {|if 36 == len(s) {
 "
 
-# Re-run modes, timed in this order (rotated per run). The gomutants modes read the
-# result cache, which is seeded from the unedited tree.
-RERUN_MODES="gokaiju-full gokaiju-diff gremlins-full gremlins-diff gomutants-cache gomutants-cache-since"
+# Re-run modes, timed in this order (rotated per run). Each cached run restores
+# its clean-tree seed first, even when a previous timed run populated the cache.
+RERUN_MODES="gokaiju-full gokaiju-diff gokaiju-cache gokaiju-cache-diff gremlins-full gremlins-diff gomutants-cache gomutants-cache-since"
 
-# name|clone url|commit|package
-# A target's clone is $SRC/<name before the first '/'>, so gokaiju/* share one.
-TARGETS="
-cobra|https://github.com/spf13/cobra|adbc8813901bba65827259daa8e22ff94ec1f30e|.
-uuid|https://github.com/google/uuid|2d3c2a9cc518326daf99a383f07c4d3c44317e4d|.
-gokaiju/report|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/report
-gokaiju/procgroup|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/procgroup
-gokaiju/sandbox|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/sandbox
-gokaiju/gobuild|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/gobuild
-gokaiju/pipeline|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/pipeline
-gokaiju/gitdiff|https://github.com/senna-lang/gokaiju|c437aa2cbb71c670a7a3271f37472e889ddbb588|./internal/gitdiff
-"
-
-# Target names in TARGETS order, one per line.
-TARGET_NAMES="$(printf '%s\n' "$TARGETS" | awk -F'|' 'NF { print $1 }')"
+# Keep historical and additional comparisons on exactly the same revisions.
+source "$ROOT/bench/targets.sh"
 
 log() { printf '[compare] %s\n' "$*" >&2; }
 die() { printf '[compare] error: %s\n' "$*" >&2; exit 1; }
 
-# Prints the names an argument selects: every target for none, every gokaiju/*
-# target for "gokaiju", otherwise the one exact name. Fails for any other.
-select_targets() {
-  case "$1" in
-    "") printf '%s\n' "$TARGET_NAMES" ;;
-    gokaiju) printf '%s\n' "$TARGET_NAMES" | grep '^gokaiju/' ;;
-    *) printf '%s\n' "$TARGET_NAMES" | grep -Fxq -- "$1" || return 1; printf '%s\n' "$1" ;;
-  esac
-}
 
 # Prints the caller's GOFLAGS unchanged with -count=1 appended, which turns the
 # test cache off. Go honors the last occurrence, so -count=1 wins over an earlier -count.
@@ -527,14 +511,15 @@ restore_expected() { # dir scenario file saved-diff record label
   fi
 }
 
-# Sets CMD to the command line of a re-run mode: report path $2, gomutants cache
-# path $3. The full modes are first-run commands; the diff modes restrict mutants
-# to lines changed since HEAD (gremlins and gokaiju --diff, gomutants -changed-since).
-rerun_cmd() { # mode report cache package
-  local mode="$1" report="$2" cache="$3" pkg="$4"
+# Sets CMD to a re-run mode. Cache paths belong to this measurement, outside the
+# target clone. All existing tool policies are also used for their seed runs.
+rerun_cmd() { # mode report gomutants-cache package gokaiju-cache-root
+  local mode="$1" report="$2" cache="$3" pkg="$4" gokaiju_cache="${5:-}"
   case "$mode" in
     gokaiju-full) tool_cmd gokaiju "$report" "$pkg" ;;
     gokaiju-diff) CMD=("$BIN/gokaiju" --workers "$WORKERS" --diff HEAD -o "$report" "$pkg") ;;
+    gokaiju-cache) CMD=("$BIN/gokaiju" --workers "$WORKERS" --cache --cache-dir "$gokaiju_cache" -o "$report" "$pkg") ;;
+    gokaiju-cache-diff) CMD=("$BIN/gokaiju" --workers "$WORKERS" --cache --cache-dir "$gokaiju_cache" --diff HEAD -o "$report" "$pkg") ;;
     gremlins-full) tool_cmd gremlins "$report" "$pkg" ;;
     gremlins-diff) CMD=("$BIN/gremlins" unleash --workers "$WORKERS" --timeout-coefficient "$GREMLINS_TIMEOUT_COEFFICIENT" --silent --diff HEAD --output "$report" "$pkg") ;;
     gomutants-cache) CMD=("$BIN/gomutants" -workers "$WORKERS" "-cache=$cache" -quiet "-only=$MUTATORS" -output "$report" "$pkg") ;;
@@ -543,11 +528,59 @@ rerun_cmd() { # mode report cache package
   esac
 }
 
-# Times every re-run mode RUNS times in one scenario (nochange or edit), rotating the
-# mode order per run. Each gomutants run starts from the seed cache. The clone must
-# already be in the scenario's state; it is put back there after every run.
+# Records the exact command, both wall-clock timestamps, exit status and elapsed
+# seconds. CLI logs retain all cache hit/miss/bypass lines, including empty seeds.
+record_rerun_command() { # dir output-prefix (CMD is already set)
+  local dir="$1" prefix="$2" t0 t1
+  {
+    printf 'cwd: %s\nGOFLAGS: %s\nGOTOOLCHAIN: %s\ncommand:' "$dir" "$GOFLAGS" "$TARGET_GOTOOLCHAIN"
+    printf ' %q' "${CMD[@]}"
+    printf '\n'
+  } > "$prefix-command.txt"
+  cp "$prefix-command.txt" "$prefix.log" || return 1
+  t0="$(now)"
+  RERUN_RC=0
+  (cd "$dir" && GOTOOLCHAIN="$TARGET_GOTOOLCHAIN" "${CMD[@]}" >> "$prefix.log" 2>&1) || RERUN_RC=$?
+  t1="$(now)"
+  printf 'started_unix: %s\nfinished_unix: %s\nexit: %s\n' "$t0" "$t1" "$RERUN_RC" >> "$prefix.log"
+  printf '%s\n' "$RERUN_RC" > "$prefix-exit.txt"
+  awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.3f\n", b - a }' > "$prefix-seconds.txt"
+  jq -n --argjson start "$t0" --argjson finish "$t1" --argjson status "$RERUN_RC" \
+    '{started_unix: $start, finished_unix: $finish, exit: $status, seconds: ($finish - $start)}' > "$prefix-timestamps.json"
+}
+
+# Empty cache trees are real seed states, not errors or cache hits. Preserve
+# permissions and mtimes, and inventory the complete tree rather than a marker.
+snapshot_gokaiju_cache() { # live seed state-file
+  mkdir -m 700 -p "$1" "$2" || return 1
+  cp -pR "$1/." "$2/" || return 1
+  "$BIN/benchcmp" cache-state -dir "$2" > "$3"
+}
+
+restore_gokaiju_cache() { # seed live state-file
+  rm -rf "$2"
+  mkdir -m 700 -p "$2" || return 1
+  cp -pR "$1/." "$2/" || return 1
+  "$BIN/benchcmp" cache-state -dir "$2" > "$3"
+}
+
+# Strictly compare actual reports and exits, without status arbitration. A
+# mismatch is retained as evidence and fails the comparison, not hidden to make
+# a speed table look stable. Empty diff reports can legitimately match.
+compare_cached_run() { # uncached-prefix cached-prefix output-json
+  local ref="$1" other="$2" output="$3" rc=0
+  "$BIN/benchcmp" cache-compare -ref "$ref.json" -other "$other.json" \
+    -ref-exit "$(cat "$ref-exit.txt")" -other-exit "$(cat "$other-exit.txt")" \
+    > "$output" 2> "${output%.json}.log" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf 'cache comparison exit %s: %s\n' "$rc" "$output" > "$(dirname "$output")/failed-$(basename "$output" .json).txt"
+  fi
+}
+
+# Each cached mode/run/scenario starts with its own identical clean-tree seed.
+# The clone is put back into its scenario state after every tool invocation.
 rerun_scenario() { # name dir pkg scenario rr
-  local name="$1" dir="$2" pkg="$3" scen="$4" rr="$5" sres run=1 mode report cache t0 t1 rc
+  local name="$1" dir="$2" pkg="$3" scen="$4" rr="$5" sres run=1 mode report cache seed
   sres="$rr/$scen"
   mkdir -p "$sres"
   for mode in $RERUN_MODES; do : > "$sres/times-$mode.txt"; done
@@ -555,22 +588,32 @@ rerun_scenario() { # name dir pkg scenario rr
     for mode in $(rotated "$((run - 1))" $RERUN_MODES); do
       report="$sres/$mode-run$run.json"
       cache="$rr/gomutants-cache.json"
-      case "$mode" in gomutants-*) cp "$rr/gomutants-cache-seed.json" "$cache" || return 1 ;; esac
-      rerun_cmd "$mode" "$report" "$cache" "$pkg" || return 1
+      case "$mode" in
+        gomutants-*) cp "$rr/gomutants-cache-seed.json" "$cache" || return 1 ;;
+        gokaiju-cache|gokaiju-cache-diff)
+          seed="$rr/$mode-seed"
+          restore_gokaiju_cache "$seed" "$rr/gokaiju-cache-live" "$sres/$mode-run$run-cache-before.json" || return 1
+          ;;
+      esac
+      rerun_cmd "$mode" "$report" "$cache" "$pkg" "$rr/gokaiju-cache-live" || return 1
       log "$name: $scen run $run/$RUNS: $mode"
-      t0="$(now)"
-      rc=0
-      (cd "$dir" && GOTOOLCHAIN="$TARGET_GOTOOLCHAIN" "${CMD[@]}" > "$sres/$mode-run$run.log" 2>&1) || rc=$?
-      t1="$(now)"
-      if [ "$rc" -ne 0 ]; then
-        echo "$mode exited $rc on $name ($scen, run $run), see $sres/$mode-run$run.log" > "$sres/failed-$mode-run$run.txt"
+      record_rerun_command "$dir" "$sres/$mode-run$run" || return 1
+      if [ "$RERUN_RC" -ne 0 ]; then
+        echo "$mode exited $RERUN_RC on $name ($scen, run $run), see $sres/$mode-run$run.log" > "$sres/failed-$mode-run$run.txt"
       elif [ ! -e "$report" ]; then
         echo "no-report: $mode wrote no report on $name ($scen, run $run), see $sres/$mode-run$run.log" > "$sres/failed-$mode-run$run.txt"
       else
-        awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.3f\n", b - a }' >> "$sres/times-$mode.txt"
+        cat "$sres/$mode-run$run-seconds.txt" >> "$sres/times-$mode.txt"
       fi
+      case "$mode" in
+        gokaiju-cache|gokaiju-cache-diff)
+          "$BIN/benchcmp" cache-state -dir "$rr/gokaiju-cache-live" > "$sres/$mode-run$run-cache-after.json" || return 1
+          ;;
+      esac
       restore_expected "$dir" "$scen" "$EDIT_FILE" "$rr/edit.diff" "$sres/left-behind-$mode-run$run.txt" "$name: $mode run $run" || return 1
     done
+    compare_cached_run "$sres/gokaiju-full-run$run" "$sres/gokaiju-cache-run$run" "$sres/comparison-full-run$run.json" || return 1
+    compare_cached_run "$sres/gokaiju-diff-run$run" "$sres/gokaiju-cache-diff-run$run" "$sres/comparison-diff-run$run.json" || return 1
     run=$((run + 1))
   done
 }
@@ -599,18 +642,23 @@ rerun_summary() { # name rr
       fi
       printf '  %-22s median %s  runs [%s]  %s\n' "$mode" "$med" "$runs" "$stats"
     done
+    for mode in full diff; do
+      for f in "$rr/$scen"/comparison-"$mode"-run*.json; do
+        [ -f "$f" ] || continue
+        jq -r --arg name "$(basename "$f")" '"  \($name): equal=\(.equal) exits=\(.ref_exit)/\(.other_exit) identities=\(.ref_mutants)/\(.other_mutants) differences=\(.differences | length) errors=\(.errors | length)"' "$f" || return 1
+      done
+    done
   done
   echo "failed and left-behind files:"
   list="$(find "$rr" \( -name 'failed-*' -o -name 'left-behind-*' \) | sort)"
   if [ -z "$list" ]; then echo "  (none)"; else printf '%s\n' "$list" | sed 's/^/  /'; fi
 }
 
-# Re-run measurement for cobra or uuid: times gomutants' result cache and the diff
-# modes on the unedited tree (nochange) and after one uncommitted edit (edit).
-# Results go to results/<name>/rerun/. Fails when any re-run mode failed.
+# Re-run caches and diff modes on the clean tree and one uncommitted edit.
+# Every invocation uses a new work result directory; existing evidence is kept.
 rerun_target() { # name url commit package
   local name="$1" url="$2" commit="$3" pkg="$4"
-  local dir="$SRC/${name%%/*}" rr="$RESULTS/$name/rerun" line goflags cache seed mode
+  local dir="$SRC/${name%%/*}" rr="$RESULTS/$name/rerun" line goflags cache seed mode uncached prefix
 
   ensure_clone "$dir" "$url" "$commit"
   require_clean "$dir" "$name" || return 1
@@ -619,8 +667,9 @@ rerun_target() { # name url commit package
   [ -n "$line" ] || { echo "no re-run edit for $name" >&2; return 1; }
   IFS='|' read -r _ EDIT_FILE EDIT_OLD EDIT_NEW <<< "$line"
 
-  rm -rf "$rr"
-  mkdir -p "$rr"
+  mkdir -p "$rr" || return 1
+  rr="$(mktemp -d "$rr/cache-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX")" || return 1
+  log "$name: rerun results: $rr"
   {
     echo "target: $name $url @ $commit"
     echo "package: $pkg"
@@ -630,9 +679,10 @@ rerun_target() { # name url commit package
     echo "target go: $(cd "$dir" && GOTOOLCHAIN="$TARGET_GOTOOLCHAIN" go version)"
     echo "target GOFLAGS: $goflags"
     echo "caller GOFLAGS: ${CALLER_GOFLAGS:-(unset)}"
+    echo "gokaiju binary SHA-256: $(shasum -a 256 "$BIN/gokaiju")"
     echo "mutators: $MUTATORS"
     echo "edit: $EDIT_FILE: $EDIT_OLD -> $EDIT_NEW"
-    for mode in $RERUN_MODES; do rerun_cmd "$mode" REPORT "$rr/gomutants-cache.json" "$pkg" || return 1; echo "$mode: ${CMD[*]}"; done
+    for mode in $RERUN_MODES; do rerun_cmd "$mode" REPORT "$rr/gomutants-cache.json" "$pkg" "$rr/gokaiju-cache-live" || return 1; echo "$mode: ${CMD[*]}"; done
     echo "gremlins $GREMLINS_VERSION, gomutants $GOMUTANTS_VERSION, host $(uname -sm), $(go version)"
   } > "$rr/env.txt"
 
@@ -661,6 +711,33 @@ rerun_target() { # name url commit package
   cp "$cache" "$seed" || return 1
   restore_clean "$dir" "$rr/left-behind-seed.txt" "$name: seed" || return 1
 
+  # Seed full and diff independently from the clean tree, using the exact binary,
+  # workers and flags of timed runs. Retain uncached counterparts for first-run
+  # tracking-cost and verdict comparisons. A bypass may leave a valid empty seed.
+  for mode in gokaiju-cache gokaiju-cache-diff; do
+    case "$mode" in
+      gokaiju-cache) uncached=gokaiju-full ;;
+      gokaiju-cache-diff) uncached=gokaiju-diff ;;
+    esac
+    prefix="$rr/$mode-seed-uncached"
+    rerun_cmd "$uncached" "$prefix.json" "$cache" "$pkg" "$rr/gokaiju-cache-live" || return 1
+    record_rerun_command "$dir" "$prefix" || return 1
+    restore_clean "$dir" "$rr/left-behind-$mode-seed-uncached.txt" "$name: $mode uncached seed" || return 1
+    [ "$RERUN_RC" -eq 0 ] && [ -s "$prefix.json" ] \
+      || { echo "gokaiju uncached seed failed on $name: $prefix.log" >&2; return 1; }
+    rm -rf "$rr/gokaiju-cache-live"
+    mkdir -m 700 -p "$rr/gokaiju-cache-live" || return 1
+    "$BIN/benchcmp" cache-state -dir "$rr/gokaiju-cache-live" > "$rr/$mode-seed-before.json" || return 1
+    prefix="$rr/$mode-seed-run"
+    rerun_cmd "$mode" "$prefix.json" "$cache" "$pkg" "$rr/gokaiju-cache-live" || return 1
+    log "$name: seeding $mode"
+    record_rerun_command "$dir" "$prefix" || return 1
+    restore_clean "$dir" "$rr/left-behind-$mode-seed.txt" "$name: $mode seed" || return 1
+    [ "$RERUN_RC" -eq 0 ] && [ -s "$prefix.json" ] \
+      || { echo "gokaiju cache seed failed on $name: $prefix.log" >&2; return 1; }
+    snapshot_gokaiju_cache "$rr/gokaiju-cache-live" "$rr/$mode-seed" "$rr/$mode-seed-state.json" || return 1
+    compare_cached_run "$rr/$mode-seed-uncached" "$prefix" "$rr/comparison-$mode-seed.json" || return 1
+  done
   rerun_scenario "$name" "$dir" "$pkg" nochange "$rr" || return 1
 
   apply_edit "$dir" "$EDIT_FILE" "$EDIT_OLD" "$EDIT_NEW" || return 1

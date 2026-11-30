@@ -1,0 +1,12 @@
+{
+  "id": "cobra/completions.go-L960-C53-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "path != \"\" を == \"\" にすると BASH_COMP_DEBUG_FILE が設定されていてもファイルへ書き込まれなくなる。t.Setenv で一時ファイルを指定して CompDebug を呼び出し内容を検査するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-10",
+  "gap_summary": "CompDebug が環境変数 BASH_COMP_DEBUG_FILE の指すファイルにメッセージを書き込むことが未検証。",
+  "behavior_api": "CompDebug（環境変数 BASH_COMP_DEBUG_FILE）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

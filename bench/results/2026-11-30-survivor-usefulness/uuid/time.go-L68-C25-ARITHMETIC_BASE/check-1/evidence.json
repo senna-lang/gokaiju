@@ -1,0 +1,63 @@
+{
+  "file": "time.go",
+  "line": 68,
+  "column": 25,
+  "type": "ARITHMETIC_BASE",
+  "original_operator": "+",
+  "replacement_operator": "-",
+  "test_file": "survivor_clock_backwards_test.go",
+  "test_sha256": "a4ebce1e043556911182e207ce15584f8b1a697f9ba13e4f77e905deb02c096c",
+  "run_regex": "^TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/time.go-L68-C25-ARITHMETIC_BASE/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.669827208,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/time.go-L68-C25-ARITHMETIC_BASE/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.734867083,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorClockSequenceIncrementsWhenTimeDoesNotAdvance"
+}

@@ -1,0 +1,760 @@
+{
+  "accepted": true,
+  "environment": {
+    "commit": "5e8d6967632ac525710fe8003a87ca2614bca61e",
+    "edit": {
+      "file": "s1/angle.go",
+      "from": "if val < 0 {",
+      "occurrences": 1,
+      "sha256_after": "7a6aace18b47a3f5aba703cfe3f05d5e301d3dfa5e0d0cabe450aeea6e3e2562",
+      "sha256_before": "20ea6741ae043717ab3ee07fae0f4e431d5926635a379d22317e5fedfe58f611",
+      "to": "if 0 > val {"
+    },
+    "go_version": "go version go1.25.7 darwin/arm64",
+    "packages": [
+      "./r1",
+      "./s1"
+    ],
+    "tools": {
+      "gokaiju": {
+        "sha256": "c501f16a7e97b25cebeac686c6f2423a0e309670fa5ef3e192dfd882fa7aad55",
+        "version": null
+      },
+      "gomutants": {
+        "sha256": "ed428bd179de751b51b6d38ab296e6f7d483f04879b53b93421704da7c3c1cc2",
+        "version": "v0.7.3"
+      }
+    },
+    "workers": 1
+  },
+  "pinned_commit": "5e8d6967632ac525710fe8003a87ca2614bca61e",
+  "rejections": [],
+  "rows": [
+    {
+      "cache": null,
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": null,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 6.836649625,
+      "seed_sha256": null,
+      "tool": "gokaiju",
+      "trial": "off"
+    },
+    {
+      "cache": {
+        "hit_names": [],
+        "hit_packages": 0,
+        "packages": {
+          "r1": {
+            "reason": "no entry",
+            "state": "miss"
+          },
+          "s1": {
+            "reason": "no entry",
+            "state": "miss"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 0
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 5.291556625,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "seed"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1",
+          "s1"
+        ],
+        "hit_packages": 2,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "",
+            "state": "hit"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 341
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 0.825319584,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run1"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1",
+          "s1"
+        ],
+        "hit_packages": 2,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "",
+            "state": "hit"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 341
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 0.811615291,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run2"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1",
+          "s1"
+        ],
+        "hit_packages": 2,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "",
+            "state": "hit"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 341
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 0.813208875,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run3"
+    },
+    {
+      "cache": null,
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": null,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 6.746983083,
+      "seed_sha256": null,
+      "tool": "gokaiju",
+      "trial": "off"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1"
+        ],
+        "hit_packages": 1,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "build or mutation inputs changed",
+            "state": "miss"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 60
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 4.619814917,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run1"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1"
+        ],
+        "hit_packages": 1,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "build or mutation inputs changed",
+            "state": "miss"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 60
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 6.005756333,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run2"
+    },
+    {
+      "cache": {
+        "hit_names": [
+          "r1"
+        ],
+        "hit_packages": 1,
+        "packages": {
+          "r1": {
+            "reason": "",
+            "state": "hit"
+          },
+          "s1": {
+            "reason": "build or mutation inputs changed",
+            "state": "miss"
+          }
+        },
+        "per_mutant_hits": "not emitted: gokaiju reports hit, miss or bypass per package",
+        "per_mutant_misses": "not emitted: gokaiju reports miss or bypass per package",
+        "reused_mutants": 60
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 275,
+        "mutants_lived": 46,
+        "mutants_not_covered": 16,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 325
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 341,
+      "package_mutations": {
+        "r1": 60,
+        "s1": 281
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 4.581874666,
+      "seed_sha256": "8a3db2928490972a910466c72bf18961fc4057dc4eccc42294a89663dce0d78d",
+      "tool": "gokaiju",
+      "trial": "run3"
+    },
+    {
+      "cache": {
+        "mutants_cached": 0,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": null,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 219.812352,
+      "seed_sha256": null,
+      "tool": "gomutants",
+      "trial": "off"
+    },
+    {
+      "cache": {
+        "mutants_cached": 0,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 134.4828215,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "seed"
+    },
+    {
+      "cache": {
+        "mutants_cached": 350,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 350,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 2.615329666,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run1"
+    },
+    {
+      "cache": {
+        "mutants_cached": 350,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 350,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 1.856608292,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run2"
+    },
+    {
+      "cache": {
+        "mutants_cached": 350,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 350,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "nochange",
+      "seconds": 1.940706292,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run3"
+    },
+    {
+      "cache": {
+        "mutants_cached": 0,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 0,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": null,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 217.313072084,
+      "seed_sha256": null,
+      "tool": "gomutants",
+      "trial": "off"
+    },
+    {
+      "cache": {
+        "mutants_cached": 62,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 62,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 112.620368417,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run1"
+    },
+    {
+      "cache": {
+        "mutants_cached": 62,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 62,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 117.2661845,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run2"
+    },
+    {
+      "cache": {
+        "mutants_cached": 62,
+        "per_mutant_hits": "not emitted: gomutants JSON has only the mutants_cached total",
+        "per_mutant_misses": "not emitted: gomutants JSON has only the mutants_cached total"
+      },
+      "counts": {
+        "mutants_cached": 62,
+        "mutants_infra_error": 0,
+        "mutants_killed": 298,
+        "mutants_lived": 48,
+        "mutants_not_covered": 19,
+        "mutants_not_viable": 4,
+        "mutants_timed_out": 0,
+        "mutants_total": 369
+      },
+      "differences": [],
+      "equal_to_off": true,
+      "exit": 0,
+      "go_module": "github.com/golang/geo",
+      "mutations": 369,
+      "package_mutations": {
+        "r1": 66,
+        "s1": 303
+      },
+      "reference_kind": "guard",
+      "scenario": "edit",
+      "seconds": 153.611943625,
+      "seed_sha256": "78b46189cc7667e39849b1c37df2ede59caeb85dc895cba40dd92d926d69984c",
+      "tool": "gomutants",
+      "trial": "run3"
+    }
+  ],
+  "safety": {
+    "cleanup_key": "runtime_cleanup",
+    "remaining_owned_processes": [],
+    "removed": true
+  },
+  "schema": "cache-pair-verify/1",
+  "sleep": {
+    "checked": true,
+    "events": []
+  },
+  "timings": {
+    "gokaiju": {
+      "edit": {
+        "cached_median": 4.619815,
+        "cached_run_seconds": [
+          4.619814917,
+          6.005756333,
+          4.581874666
+        ],
+        "uncached_baseline_median": 6.746983083,
+        "uncached_baseline_seconds": 6.746983083
+      },
+      "nochange": {
+        "cached_median": 0.813209,
+        "cached_run_seconds": [
+          0.825319584,
+          0.811615291,
+          0.813208875
+        ],
+        "seed_seconds": 5.291556625,
+        "uncached_baseline_median": 6.836649625,
+        "uncached_baseline_seconds": 6.836649625
+      }
+    },
+    "gomutants": {
+      "edit": {
+        "cached_median": 117.266184,
+        "cached_run_seconds": [
+          112.620368417,
+          117.2661845,
+          153.611943625
+        ],
+        "uncached_baseline_median": 217.313072084,
+        "uncached_baseline_seconds": 217.313072084
+      },
+      "nochange": {
+        "cached_median": 1.940706,
+        "cached_run_seconds": [
+          2.615329666,
+          1.856608292,
+          1.940706292
+        ],
+        "seed_seconds": 134.4828215,
+        "uncached_baseline_median": 219.812352,
+        "uncached_baseline_seconds": 219.812352
+      }
+    }
+  },
+  "timings_withheld": null
+}

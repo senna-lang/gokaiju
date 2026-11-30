@@ -1,0 +1,12 @@
+{
+  "id": "uuid/null.go-L36-C11-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "value == nil が != に反転すると、有効な文字列のScanがNil・Valid=falseになり、Scan(nil)がValid=trueになる。値とValidを検証するテストが元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-02",
+  "gap_summary": "NullUUID.Scan が有効なUUID文字列で Valid=true と値を設定し、nil で Valid=false/Nil に戻し、不正文字列でエラーと Valid=false を返すことを確認するテストが既存になかった（既存は UUID.Scan とのエラー比較のみ）。",
+  "behavior_api": "NullUUID.Scan の戻り値と NullUUID.Valid / NullUUID.UUID フィールド",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L574-C46-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`min > max` を `<=` にすると、兄弟の最長コマンドパスが11未満のとき最小値11でなく短い長さを返し、11以上のときは最小値11を返して長い方を無視する。CommandPathPadding() の戻り値を確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-01",
+  "gap_summary": "CommandPathPadding() が、親のない根では最小値11、親がある場合は兄弟の最長コマンドパス長（ただし最小11）を返すことを確認するテストがない。",
+  "behavior_api": "Command.CommandPathPadding()（AddCommand で兄弟を追加した後の戻り値）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "cobra/completions.go-L224-C7-CONDITIONALS_BOUNDARY",
+  "category": "low_value",
+  "reason": "d >= shellCompDirectiveMaxValue を > にすると、未定義の directive 値(64)だけがデバッグ用 stderr で ERROR ではなく 'ShellCompDirectiveDefault' と表示される。正しく定義された directive では差が出ず、シェルへ渡す値(':64')も変わらない。check-1 で元コード PASS／変異 FAIL は確認したが、誤用時の診断文言を固定する価値は低いとして集計から外した（集計時に test_gap から変更）。",
+  "gap_id": null,
+  "gap_summary": null,
+  "behavior_api": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

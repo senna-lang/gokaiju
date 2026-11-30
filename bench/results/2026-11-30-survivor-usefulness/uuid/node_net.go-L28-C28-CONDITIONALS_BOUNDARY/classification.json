@@ -1,0 +1,12 @@
+{
+  "id": "uuid/node_net.go-L28-C28-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "アドレス長 >= 6 が > 6 になると、標準的な6バイトMACが除外され、名前指定の SetNodeInterface が false になる。6バイトMACのインターフェースを指定するテストが元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-01",
+  "gap_summary": "SetNodeInterface が実在するインターフェースの6バイトMACアドレスをNode IDとして採用すること（名前指定・\"\"指定の両方）を確認するテストが既存になく、interface列挙・キャッシュ・アドレス長判定・採用判定の誤りがすべて素通りしていた。ホストに6バイトMAC付きのインターフェースがない場合はテストはskipする。",
+  "behavior_api": "SetNodeInterface(name)/NodeInterface()/NodeID() の戻り値（既存インターフェース名で true、NodeInterface()がその名前、NodeID()がそのMAC。\"\"指定では \"random\" にならない）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

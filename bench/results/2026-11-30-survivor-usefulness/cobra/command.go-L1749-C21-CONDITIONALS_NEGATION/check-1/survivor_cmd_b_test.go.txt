@@ -1,0 +1,350 @@
+package cobra
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+
+	"github.com/spf13/pflag"
+)
+
+func survivorCmdBRun(*Command, []string) {}
+
+func survivorCmdBContains(t *testing.T, got, want string) {
+	t.Helper()
+	if !strings.Contains(got, want) {
+		t.Errorf("expected output to contain %q\ngot:\n%s", want, got)
+	}
+}
+
+func survivorCmdBOmits(t *testing.T, got, unwanted string) {
+	t.Helper()
+	if strings.Contains(got, unwanted) {
+		t.Errorf("expected output not to contain %q\ngot:\n%s", unwanted, got)
+	}
+}
+
+// survivorCmdBColumn returns the column at which marker starts on the line of
+// out that starts with linePrefix.
+func survivorCmdBColumn(t *testing.T, out, linePrefix, marker string) int {
+	t.Helper()
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, linePrefix) {
+			idx := strings.Index(line, marker)
+			if idx < 0 {
+				t.Fatalf("line %q does not contain %q\nfull output:\n%s", line, marker, out)
+			}
+			return idx
+		}
+	}
+	t.Fatalf("no line starts with %q\nfull output:\n%s", linePrefix, out)
+	return -1
+}
+
+// Usage output lists the short descriptions of subcommands in one aligned
+// column, wide enough for the longest name among the subcommands added.
+func TestSurvivorAddCommandAlignsDescriptionsToLongestName(t *testing.T) {
+	const longName = "synchronize-everything"
+	root := &Command{Use: "root", Run: survivorCmdBRun}
+	root.AddCommand(
+		&Command{Use: longName, Short: "Long description text", Run: survivorCmdBRun},
+		&Command{Use: "go", Short: "Short description text", Run: survivorCmdBRun},
+	)
+
+	out := root.UsageString()
+
+	longCol := survivorCmdBColumn(t, out, "  "+longName+" ", "Long description text")
+	shortCol := survivorCmdBColumn(t, out, "  go ", "Short description text")
+	if longCol != shortCol {
+		t.Errorf("descriptions are not aligned: long name column %d, short name column %d\n%s", longCol, shortCol, out)
+	}
+	if longCol < len("  "+longName+" ") {
+		t.Errorf("description column %d overlaps the longest name %q\n%s", longCol, longName, out)
+	}
+}
+
+// Additional help topics are listed with their command path padded to the
+// longest command path among the subcommands added.
+func TestSurvivorAddCommandAlignsHelpTopicsToLongestCommandPath(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdBRun}
+	root.AddCommand(
+		&Command{Use: "a-long-topic-name", Short: "First topic text"},
+		&Command{Use: "b", Short: "Second topic text"},
+	)
+
+	out := root.UsageString()
+	if !strings.Contains(out, "Additional help topics:") {
+		t.Fatalf("usage does not list additional help topics:\n%s", out)
+	}
+
+	longCol := survivorCmdBColumn(t, out, "  root a-long-topic-name ", "First topic text")
+	shortCol := survivorCmdBColumn(t, out, "  root b ", "Second topic text")
+	if longCol != shortCol {
+		t.Errorf("help topic descriptions are not aligned: %d vs %d\n%s", longCol, shortCol, out)
+	}
+	if longCol < len("  root a-long-topic-name ") {
+		t.Errorf("topic description column %d overlaps the longest command path\n%s", longCol, out)
+	}
+}
+
+// AllChildCommandsHaveGroup is true when every available child has a group,
+// and false as soon as an available child has none.
+func TestSurvivorAllChildCommandsHaveGroup(t *testing.T) {
+	root := &Command{Use: "root"}
+	root.AddGroup(&Group{ID: "g", Title: "Grouped Commands:"})
+	root.AddCommand(
+		&Command{Use: "a", Short: "a cmd", GroupID: "g", Run: survivorCmdBRun},
+		&Command{Use: "b", Short: "b cmd", GroupID: "g", Run: survivorCmdBRun},
+		&Command{Use: "hidden-ungrouped", Short: "hidden", Hidden: true, Run: survivorCmdBRun},
+	)
+
+	if !root.AllChildCommandsHaveGroup() {
+		t.Error("AllChildCommandsHaveGroup() = false, want true when every available child has a group")
+	}
+	survivorCmdBOmits(t, root.UsageString(), "Additional Commands:")
+
+	root.AddCommand(&Command{Use: "c", Short: "c cmd", Run: survivorCmdBRun})
+	if root.AllChildCommandsHaveGroup() {
+		t.Error("AllChildCommandsHaveGroup() = true, want false when an available child has no group")
+	}
+	survivorCmdBContains(t, root.UsageString(), "Additional Commands:")
+}
+
+// After RemoveCommand the usage padding is recomputed from the remaining
+// subcommands.
+func TestSurvivorRemoveCommandRecomputesUsagePadding(t *testing.T) {
+	root := &Command{Use: "root"}
+	huge := &Command{Use: "huge <an-extremely-long-argument-placeholder-here>", Run: survivorCmdBRun}
+	mid := &Command{Use: "mid <a-fairly-long-placeholder-xxxx>", Run: survivorCmdBRun}
+	tiny := &Command{Use: "tiny", Run: survivorCmdBRun}
+	root.AddCommand(huge, mid, tiny)
+
+	if got, want := tiny.UsagePadding(), len(huge.Use); got != want {
+		t.Fatalf("UsagePadding() before removal = %d, want %d", got, want)
+	}
+
+	root.RemoveCommand(huge)
+
+	want := len(mid.Use)
+	if want <= 25 {
+		t.Fatalf("test setup: mid.Use must be longer than the minimum padding, len=%d", want)
+	}
+	if got := tiny.UsagePadding(); got != want {
+		t.Errorf("UsagePadding() after removing the longest = %d, want %d", got, want)
+	}
+	if got := mid.UsagePadding(); got != want {
+		t.Errorf("mid.UsagePadding() after removing the longest = %d, want %d", got, want)
+	}
+}
+
+// After RemoveCommand the command path padding is recomputed from the
+// remaining subcommands.
+func TestSurvivorRemoveCommandRecomputesCommandPathPadding(t *testing.T) {
+	root := &Command{Use: "root"}
+	huge := &Command{Use: "an-extremely-long-command-name", Run: survivorCmdBRun}
+	mid := &Command{Use: "fairly-long-command", Run: survivorCmdBRun}
+	tiny := &Command{Use: "tiny", Run: survivorCmdBRun}
+	root.AddCommand(huge, mid, tiny)
+
+	if got, want := tiny.CommandPathPadding(), len(huge.CommandPath()); got != want {
+		t.Fatalf("CommandPathPadding() before removal = %d, want %d", got, want)
+	}
+
+	root.RemoveCommand(huge)
+
+	want := len(mid.CommandPath())
+	if want <= 11 {
+		t.Fatalf("test setup: mid path must be longer than the minimum padding, len=%d", want)
+	}
+	if got := tiny.CommandPathPadding(); got != want {
+		t.Errorf("CommandPathPadding() after removing the longest = %d, want %d", got, want)
+	}
+	if got := mid.CommandPathPadding(); got != want {
+		t.Errorf("mid.CommandPathPadding() after removing the longest = %d, want %d", got, want)
+	}
+}
+
+// After RemoveCommand the name padding is recomputed from the remaining
+// subcommands, so the usage output stays aligned to the longest remaining name.
+func TestSurvivorRemoveCommandRecomputesNamePadding(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdBRun}
+	huge := &Command{Use: "an-extremely-long-command-name", Short: "Huge", Run: survivorCmdBRun}
+	mid := &Command{Use: "fairly-long-command", Short: "Mid description text", Run: survivorCmdBRun}
+	tiny := &Command{Use: "tiny", Short: "Tiny description text", Run: survivorCmdBRun}
+	root.AddCommand(huge, mid, tiny)
+
+	if got, want := tiny.NamePadding(), len(huge.Name()); got != want {
+		t.Fatalf("NamePadding() before removal = %d, want %d", got, want)
+	}
+
+	root.RemoveCommand(huge)
+
+	want := len(mid.Name())
+	if want <= 11 {
+		t.Fatalf("test setup: mid name must be longer than the minimum padding, len=%d", want)
+	}
+	if got := tiny.NamePadding(); got != want {
+		t.Errorf("NamePadding() after removing the longest = %d, want %d", got, want)
+	}
+
+	out := root.UsageString()
+	midCol := survivorCmdBColumn(t, out, "  fairly-long-command ", "Mid description text")
+	tinyCol := survivorCmdBColumn(t, out, "  tiny ", "Tiny description text")
+	if midCol != tinyCol {
+		t.Errorf("descriptions are not aligned after RemoveCommand: %d vs %d\n%s", midCol, tinyCol, out)
+	}
+	if tinyCol != len("  ")+want+1 {
+		t.Errorf("description column = %d, want %d (two-space indent + longest remaining name + one space)\n%s", tinyCol, len("  ")+want+1, out)
+	}
+}
+
+// A command that is neither runnable, deprecated nor hidden (and has no such
+// children) is an additional help topic.
+func TestSurvivorAdditionalHelpTopicCommand(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdBRun}
+	topic := &Command{Use: "topic", Short: "About the topic"}
+	deprecated := &Command{Use: "old", Short: "Old thing", Deprecated: "use topic instead"}
+	hidden := &Command{Use: "secret", Short: "Secret thing", Hidden: true}
+	runnable := &Command{Use: "run", Short: "Run thing", Run: survivorCmdBRun}
+	root.AddCommand(topic, deprecated, hidden, runnable)
+
+	if !topic.IsAdditionalHelpTopicCommand() {
+		t.Error("plain non-runnable command: IsAdditionalHelpTopicCommand() = false, want true")
+	}
+	if deprecated.IsAdditionalHelpTopicCommand() {
+		t.Error("deprecated command: IsAdditionalHelpTopicCommand() = true, want false")
+	}
+	if hidden.IsAdditionalHelpTopicCommand() {
+		t.Error("hidden command: IsAdditionalHelpTopicCommand() = true, want false")
+	}
+	if runnable.IsAdditionalHelpTopicCommand() {
+		t.Error("runnable command: IsAdditionalHelpTopicCommand() = true, want false")
+	}
+	if !root.HasHelpSubCommands() {
+		t.Error("HasHelpSubCommands() = false, want true")
+	}
+
+	out := root.UsageString()
+	survivorCmdBContains(t, out, "Additional help topics:")
+	survivorCmdBContains(t, out, "root topic")
+	survivorCmdBOmits(t, out, "root old")
+	survivorCmdBOmits(t, out, "root secret")
+}
+
+// Querying LocalFlags before executing must not drop the warning printed for a
+// deprecated flag.
+func TestSurvivorDeprecatedFlagWarningSurvivesLocalFlagsQuery(t *testing.T) {
+	c := &Command{Use: "c", Run: survivorCmdBRun}
+	c.Flags().BoolP("old", "o", false, "old flag")
+	if err := c.Flags().MarkDeprecated("old", "use --new instead"); err != nil {
+		t.Fatal(err)
+	}
+	_ = c.LocalFlags()
+
+	buf := new(bytes.Buffer)
+	c.SetOut(buf)
+	c.SetErr(buf)
+	c.SetArgs([]string{"--old"})
+	if err := c.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	survivorCmdBContains(t, buf.String(), "Flag --old has been deprecated, use --new instead")
+}
+
+// Querying InheritedFlags before executing must not drop the warning printed
+// for a deprecated flag.
+func TestSurvivorDeprecatedFlagWarningSurvivesInheritedFlagsQuery(t *testing.T) {
+	c := &Command{Use: "c", Run: survivorCmdBRun}
+	c.Flags().BoolP("old", "o", false, "old flag")
+	if err := c.Flags().MarkDeprecated("old", "use --new instead"); err != nil {
+		t.Fatal(err)
+	}
+	_ = c.InheritedFlags()
+
+	buf := new(bytes.Buffer)
+	c.SetOut(buf)
+	c.SetErr(buf)
+	c.SetArgs([]string{"--old"})
+	if err := c.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	survivorCmdBContains(t, buf.String(), "Flag --old has been deprecated, use --new instead")
+}
+
+// ParseFlags prints a deprecation warning when the flag is used, and prints
+// nothing when a later parse produces no new warning.
+func TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings(t *testing.T) {
+	c := &Command{Use: "c", Run: survivorCmdBRun}
+	c.Flags().Bool("old", false, "old flag")
+	if err := c.Flags().MarkDeprecated("old", "use --new instead"); err != nil {
+		t.Fatal(err)
+	}
+	buf := new(bytes.Buffer)
+	c.SetOut(buf)
+	c.SetErr(buf)
+
+	if err := c.ParseFlags([]string{"--old"}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	const warning = "Flag --old has been deprecated, use --new instead"
+	if got := strings.Count(buf.String(), warning); got != 1 {
+		t.Fatalf("warning printed %d times after first parse, want 1\n%s", got, buf.String())
+	}
+	first := buf.String()
+
+	if err := c.ParseFlags([]string{}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if buf.String() != first {
+		t.Errorf("second parse without deprecated flags printed again:\n%q", buf.String()[len(first):])
+	}
+}
+
+// Flag finds a persistent flag of a parent through the global normalization
+// function installed on the command tree.
+func TestSurvivorFlagLookupAppliesGlobalNormalizationToParentFlags(t *testing.T) {
+	sepToDot := func(f *pflag.FlagSet, name string) pflag.NormalizedName {
+		return pflag.NormalizedName(strings.NewReplacer("-", ".", "_", ".").Replace(name))
+	}
+
+	root := &Command{Use: "root"}
+	root.SetGlobalNormalizationFunc(sepToDot)
+	child := &Command{Use: "child", Run: survivorCmdBRun}
+	root.AddCommand(child)
+	root.PersistentFlags().String("my-flag", "", "a persistent flag")
+
+	got := child.Flag("my_flag")
+	if got == nil {
+		t.Fatal("child.Flag(\"my_flag\") = nil, want the parent's persistent flag my-flag")
+	}
+	if want := root.PersistentFlags().Lookup("my-flag"); got != want {
+		t.Errorf("child.Flag(\"my_flag\") = %v, want the parent's persistent flag %v", got, want)
+	}
+}
+
+// The default usage lists the help command and omits hidden commands under
+// Available Commands.
+func TestSurvivorUsageListsHelpCommandAndOmitsHiddenCommands(t *testing.T) {
+	root := &Command{Use: "root", Run: survivorCmdBRun}
+	root.CompletionOptions.DisableDefaultCmd = true
+	root.AddCommand(
+		&Command{Use: "visible", Short: "Visible command", Run: survivorCmdBRun},
+		&Command{Use: "secret", Short: "Secret command", Hidden: true, Run: survivorCmdBRun},
+	)
+
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{"--help"})
+	if err := root.Execute(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	out := buf.String()
+
+	survivorCmdBContains(t, out, "Available Commands:")
+	survivorCmdBContains(t, out, "\n  visible ")
+	survivorCmdBContains(t, out, "\n  help ")
+	survivorCmdBContains(t, out, "Help about any command")
+	survivorCmdBOmits(t, out, "secret")
+	survivorCmdBOmits(t, out, "Secret command")
+}

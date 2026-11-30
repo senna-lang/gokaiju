@@ -1,0 +1,12 @@
+{
+  "id": "cobra/completions.go-L685-C27-ARITHMETIC_BASE",
+  "category": "test_gap",
+  "reason": "lastArg[index+1:] を lastArg[index-1:] にすると補完関数へ 'val' ではなく 'g=val' のようにフラグ名末尾と '=' を含む文字列が渡る。toComplete を記録する補完関数を登録して --color=gr / --color= / -c=gr を補完要求するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-09",
+  "gap_summary": "--flag=value / -f=value 形式のフラグ値補完で、補完関数の toComplete に等号の後ろの文字列だけが渡されることが未検証。",
+  "behavior_api": "Command.RegisterFlagCompletionFunc と Command.Execute の __complete",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

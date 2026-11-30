@@ -75,7 +75,21 @@ type invocation struct {
 	// the run is stopped (see events.go); ok is false for a test without one.
 	testLimits func(test string) (limit time.Duration, ok bool)
 	// onLine, if not nil, is called with each line of standard output.
-	onLine func(line []byte)
+	onLine      func(line []byte)
+	observation *processObservation
+}
+
+type processObservation struct {
+	exit     int
+	terminal string
+	normal   bool
+	env      []string
+}
+
+// CacheEnvironment reproduces the stable portion of the actual process
+// environment. Ephemeral variables, when observed, are rejected by the adapter.
+func CacheEnvironment(goRoot string, active int, plain bool) []string {
+	return (invocation{goRoot: goRoot, active: active, plain: plain}).environ("")
 }
 
 // environ returns the environment of the child for a run in dir: ours without
@@ -141,16 +155,44 @@ func run(ctx context.Context, bin Binary, inv invocation) (outcome, time.Duratio
 		}
 		return exitedNonZero, 0, err
 	}
+	dir := filepath.Join(c.Dir, bin.Rel)
+	listing := len(inv.args) == 1 && strings.HasPrefix(inv.args[0], "-test.list=")
+	var logPath string
+	if bin.Inputs != nil && !listing {
+		f, e := os.CreateTemp("", "gokaiju-input-*")
+		if e != nil {
+			bin.Inputs.Bypass("cannot create input log")
+		} else {
+			logPath = f.Name()
+			defer os.Remove(logPath)
+			if e := f.Close(); e != nil {
+				bin.Inputs.Bypass("cannot close input log")
+			} else {
+				inv.args = append(append([]string(nil), inv.args...), "-test.testlogfile="+logPath)
+				inv.observation = &processObservation{exit: -1}
+			}
+		}
+	}
 	out, elapsed, settled, err := runIn(ctx, bin.Path, filepath.Join(c.Dir, bin.Rel), inv)
+	if bin.Inputs != nil && !listing && inv.observation != nil {
+		o := inv.observation
+		bin.Inputs.Observe(logPath, c.Dir, dir, o.env, inv.active, inv.plain, o.exit, o.terminal, o.normal && err == nil && (out == exitedZero || out == exitedNonZero), settled)
+	}
 	// Whatever a run that ended by itself left behind must not reach the next
 	// run, passing or not: the copy goes back only if its tree is as it was
 	// when it was made. A stopped run was cut off, with a process possibly
 	// still writing: its copy is thrown away without a look.
 	// A group that is not gone yet may still write, so the copy is not looked at.
 	if err == nil && settled && (out == exitedZero || out == exitedNonZero) {
-		bin.Pool.Return(c)
+		clean := bin.Pool.Return(c)
+		if !clean && bin.Inputs != nil {
+			bin.Inputs.Bypass("sandbox inputs changed")
+		}
 	} else {
 		bin.Pool.Discard(c)
+		if bin.Inputs != nil {
+			bin.Inputs.Bypass("stopped or unsettled sandbox")
+		}
 	}
 	return out, elapsed, err
 }
@@ -167,11 +209,15 @@ func runIn(ctx context.Context, path, dir string, inv invocation) (out outcome, 
 	cmd := exec.CommandContext(rctx, path, inv.args...)
 	cmd.Dir = dir
 	cmd.Env = inv.environ(dir)
+	if inv.observation != nil {
+		inv.observation.env = cmd.Env
+	}
 	if inv.output != nil {
 		cmd.Stdout = inv.output
 		cmd.Stderr = inv.output
 	}
-	if inv.testLimits != nil || inv.onLine != nil {
+	var outputLines *lineWriter
+	if inv.testLimits != nil || inv.onLine != nil || inv.observation != nil {
 		var emit []func(line []byte)
 		if inv.testLimits != nil {
 			w := newWatcher(inv.testLimits, func(string) { stopRun() })
@@ -181,11 +227,22 @@ func runIn(ctx context.Context, path, dir string, inv invocation) (out outcome, 
 		if inv.onLine != nil {
 			emit = append(emit, inv.onLine)
 		}
+		if inv.observation != nil {
+			emit = append(emit, func(line []byte) {
+				if string(line) == "\x16PASS" {
+					inv.observation.terminal = "PASS"
+				}
+				if string(line) == "\x16FAIL" {
+					inv.observation.terminal = "FAIL"
+				}
+			})
+		}
 		lines := &lineWriter{emit: func(line []byte) {
 			for _, f := range emit {
 				f(line)
 			}
 		}}
+		outputLines = lines
 		if inv.output != nil {
 			cmd.Stdout = io.MultiWriter(inv.output, lines)
 		} else {
@@ -203,6 +260,10 @@ func runIn(ctx context.Context, path, dir string, inv invocation) (out outcome, 
 		return exitedNonZero, 0, true, err
 	}
 	waitErr := cmd.Wait()
+	if inv.observation != nil && cmd.ProcessState != nil {
+		inv.observation.exit = cmd.ProcessState.ExitCode()
+		inv.observation.normal = !stopped.Load() && (waitErr == nil || inv.observation.exit == 1) && outputLines != nil && len(outputLines.buf) == 0 && !outputLines.dropping
+	}
 	elapsed = time.Since(start)
 	// The group may still hold processes the test started and abandoned. They
 	// are killed and waited for: until they are gone they may write to the

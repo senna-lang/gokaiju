@@ -1,0 +1,12 @@
+{
+  "id": "cobra/bash_completions.go-L571-C26-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "len(flag.Shorthand) > 0 を >= 0 にすると shorthand のないフラグごとに flags+=(\"-\") / two_word_flags+=(\"-\") が出力される。shorthand なしの値付き・bool フラグで該当行が出ず、shorthand 付きは出ることを確認するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-05",
+  "gap_summary": "bash 補完スクリプトで、コマンド自身のフラグに shorthand が無い場合に空の短縮形 \"-\" を flags/two_word_flags に出力しないことが未検証。",
+  "behavior_api": "Command.GenBashCompletion が生成するスクリプトの flags+=/two_word_flags+= 行",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

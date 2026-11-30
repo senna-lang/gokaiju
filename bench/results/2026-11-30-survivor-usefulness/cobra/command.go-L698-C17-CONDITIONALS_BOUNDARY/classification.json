@@ -1,0 +1,8 @@
+{
+  "id": "cobra/command.go-L698-C17-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "stripFlags でフラグの値を読み飛ばす分岐で `len(args) <= 1` を `< 1` にしても、len(args)==1 のとき変異版は残りの1個を捨てて continue し、ループ条件 `len(args) > 0` で終わるので、break した場合と同じ commands を返す。len(args)==0 では両者とも break するので、どの入力でも結果は変わらない。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

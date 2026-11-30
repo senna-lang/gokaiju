@@ -1,0 +1,12 @@
+{
+  "id": "cobra/bash_completions.go-L608-C27-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "len(flag.Shorthand) > 0 を <= 0 にすると shorthand 付きの必須フラグの短縮形 -s が出力されず、shorthand なしに \"-\" が出力される。must_have_one_flag+=(\"-s\") が出ることを確認するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-07",
+  "gap_summary": "bash 補完スクリプトの must_have_one_flag で、必須フラグの短縮形は shorthand を持つ場合だけ列挙され、持たない場合は \"-\" を出力しないことが未検証。",
+  "behavior_api": "Command.MarkFlagRequired と Command.GenBashCompletion が生成する must_have_one_flag+= 行",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

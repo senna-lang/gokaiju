@@ -1,0 +1,3370 @@
+{
+  "benchcmp": {
+    "built_from": "<HOME>/Documents/Repos/gokaiju/bench/cmd/benchcmp",
+    "sha256": "4c7c2f3f626b6d2062c4a80be3a5158dfabf621db84d03fa9fbcbc0f470c68d3"
+  },
+  "compare_timeout_seconds": 5400,
+  "complete": true,
+  "disagreements": {
+    "go_test_neither": [],
+    "go_test_sided_with_gokaiju": [],
+    "go_test_sided_with_other": [],
+    "raw_verdict_differences": [
+      {
+        "gokaiju": "LIVED",
+        "identity": "version7.go:93:15 ARITHMETIC_BASE",
+        "other": "KILLED",
+        "trial": "avito/uuid/trial-1"
+      },
+      {
+        "gokaiju": "LIVED",
+        "identity": "version7.go:93:15 ARITHMETIC_BASE",
+        "other": "KILLED",
+        "trial": "avito/uuid/trial-2"
+      }
+    ],
+    "unstable": [
+      {
+        "go_test_verdict": "UNSTABLE",
+        "gokaiju": "LIVED",
+        "history": [],
+        "identity": "version7.go:93:15 ARITHMETIC_BASE",
+        "other": "KILLED",
+        "runs": [
+          "PASS",
+          "FAIL",
+          "FAIL"
+        ],
+        "trial": "avito/uuid/trial-1"
+      },
+      {
+        "go_test_verdict": "UNSTABLE",
+        "gokaiju": "LIVED",
+        "history": [],
+        "identity": "version7.go:93:15 ARITHMETIC_BASE",
+        "other": "KILLED",
+        "runs": [
+          "FAIL",
+          "PASS",
+          "PASS"
+        ],
+        "trial": "avito/uuid/trial-2"
+      }
+    ]
+  },
+  "expected_trials": 48,
+  "extension_runs": [
+    {
+      "benchcmp": {
+        "built_from": "<HOME>/Documents/Repos/gokaiju/bench/cmd/benchcmp",
+        "sha256": "4c7c2f3f626b6d2062c4a80be3a5158dfabf621db84d03fa9fbcbc0f470c68d3"
+      },
+      "compare_timeout_seconds": 5400,
+      "finished_utc": "2026-11-30T04:23:44.894982+00:00",
+      "generated_identity_sets": {},
+      "go_env": {
+        "GOFLAGS": "-count=1 -p=1",
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.25.7"
+      },
+      "host": {
+        "loadavg_end": [
+          2.912109375,
+          2.96044921875,
+          3.01904296875
+        ],
+        "loadavg_start": [
+          2.6357421875,
+          2.90869140625,
+          3.00244140625
+        ],
+        "uname": "Darwin <HOST> 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:09 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8112 arm64"
+      },
+      "normalize_timeout_seconds": 600,
+      "script": "bench/verdict_audit.py",
+      "sources": {
+        "cobra": {
+          "after": "ac979e9afa580b9981027d031dded232e8cd81d99f298fa1701e11423dabb19a",
+          "before": "ac979e9afa580b9981027d031dded232e8cd81d99f298fa1701e11423dabb19a",
+          "path": "<TEMP>/source-group-2/cobra",
+          "revision": "adbc8813",
+          "unchanged": true
+        },
+        "gokaiju": {
+          "after": "15713f06129cffe2ef423b00e75c763d96681363831a0a6bcabff4da2444297f",
+          "before": "15713f06129cffe2ef423b00e75c763d96681363831a0a6bcabff4da2444297f",
+          "path": "<TEMP>/source-group-1/gokaiju",
+          "revision": "fe9f8fcf",
+          "unchanged": true
+        },
+        "uuid": {
+          "after": "19d8f53c26cfcefa115b01440fe53cf54e905dfd03bca0e7afb8620717eff64f",
+          "before": "19d8f53c26cfcefa115b01440fe53cf54e905dfd03bca0e7afb8620717eff64f",
+          "path": "<TEMP>/source-group-2/uuid",
+          "revision": "2d3c2a9c",
+          "unchanged": true
+        }
+      },
+      "started_utc": "2026-11-30T04:23:35.438086+00:00",
+      "toolchain": "go1.25.7",
+      "trials_run": [
+        "avito/uuid/trial-1",
+        "avito/uuid/trial-2",
+        "avito/report/trial-1",
+        "avito/report/trial-2",
+        "avito/report/trial-3",
+        "avito/procgroup/trial-1",
+        "avito/procgroup/trial-2",
+        "avito/procgroup/trial-3",
+        "avito/sandbox/trial-1",
+        "avito/sandbox/trial-2",
+        "avito/sandbox/trial-3",
+        "avito/gobuild/trial-1",
+        "avito/gobuild/trial-2",
+        "avito/gobuild/trial-3"
+      ]
+    }
+  ],
+  "finished_utc": "2026-11-30T04:17:51.186261+00:00",
+  "generated_identity_sets": {
+    "cobra": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/fresh-cobra-r1/initial/cobra/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/fresh-cobra-r1/initial/cobra/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 388,
+          "identity_set_sha256": "4f7384fd4fd83df652fbdd4e37c140dc3d5f3c9a2e77f44ce08c7ae44ab47c70",
+          "sha256": "a9e57e5144a03c85d97e8b0d680b5620a8ebd67ba7a9d9e618e6a099b094dad1"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/fresh-cobra-r2/initial/cobra/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 388,
+          "identity_set_sha256": "4f7384fd4fd83df652fbdd4e37c140dc3d5f3c9a2e77f44ce08c7ae44ab47c70",
+          "sha256": "8dd204abdb99043a1662f97db77e4b337989d2535c1d126cb27b23b599deb164"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/fresh-cobra-r3/initial/cobra/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 388,
+          "identity_set_sha256": "4f7384fd4fd83df652fbdd4e37c140dc3d5f3c9a2e77f44ce08c7ae44ab47c70",
+          "sha256": "e8fcaadcf03362299e4204e457b3bf074a7f68a6c53815914f930598db63d1dc"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-cobra-runtime-limit/initial/cobra/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 388,
+          "identity_set_sha256": "4f7384fd4fd83df652fbdd4e37c140dc3d5f3c9a2e77f44ce08c7ae44ab47c70",
+          "sha256": "4f9bce0528f7bada1b222cff2f3226a7ca9e95a474afb4acc432c86c17eed4cc"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "gitdiff": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gitdiff-r1/initial/gokaiju/gitdiff/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gitdiff-r1/initial/gokaiju/gitdiff/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 44,
+          "identity_set_sha256": "3e7072bb5caf1e6ee3f6c952492696a5f09d101dcad1fa5ad752fadc3ac7dc8e",
+          "sha256": "eeca29583799cc5b9b091262b82c411cc453d2b9ef2504314a476c776114abf5"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gitdiff-r2/initial/gokaiju/gitdiff/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 44,
+          "identity_set_sha256": "3e7072bb5caf1e6ee3f6c952492696a5f09d101dcad1fa5ad752fadc3ac7dc8e",
+          "sha256": "058484a7cc15dc6d4fa19fc1926d4cbd717aba45418183976a0f5e91203745a7"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gitdiff-r3/initial/gokaiju/gitdiff/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 44,
+          "identity_set_sha256": "3e7072bb5caf1e6ee3f6c952492696a5f09d101dcad1fa5ad752fadc3ac7dc8e",
+          "sha256": "af746ad0b3edd94f9a23214ad2f231149db8b830c5f63222485b07120c516e29"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "gobuild": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gobuild-fixed-r1/initial/gokaiju/gobuild/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gobuild-fixed-r1/initial/gokaiju/gobuild/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 26,
+          "identity_set_sha256": "f803ed8c5016182bee8ec7f2a77297c656f7c8a5e2b146665505b32843ce74d7",
+          "sha256": "2092a141b3819690f87fc7196aae45b532967849c6b51c60201ea7e1d3233dfb"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gobuild-fixed-r2/initial/gokaiju/gobuild/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 26,
+          "identity_set_sha256": "f803ed8c5016182bee8ec7f2a77297c656f7c8a5e2b146665505b32843ce74d7",
+          "sha256": "b738d4cc1de65aecb77078115a974714337982a88ae6b2359b11a13e88d94d4e"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-gobuild-fixed-r3/initial/gokaiju/gobuild/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 26,
+          "identity_set_sha256": "f803ed8c5016182bee8ec7f2a77297c656f7c8a5e2b146665505b32843ce74d7",
+          "sha256": "71583884b67931c2993bcfc57f392d3f5a730b55d3b5771fd835ead9f288da9b"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "pipeline": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-pipeline-r1/initial/gokaiju/pipeline/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-pipeline-r1/initial/gokaiju/pipeline/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 81,
+          "identity_set_sha256": "a50e55cffcdc3d76236805352366f474a98e5484484dbd6fcf1499252a6a9687",
+          "sha256": "50eaad09d93761e72587d0e45edc6afed5eb78e9cdf992dc43ff063e16f27533"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-pipeline-r2/initial/gokaiju/pipeline/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 81,
+          "identity_set_sha256": "a50e55cffcdc3d76236805352366f474a98e5484484dbd6fcf1499252a6a9687",
+          "sha256": "2344f7c30fdffa8cbd9ea0efdee95707ae0d63f2dfd7b73870aa803c117d1ac1"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-pipeline-r3/initial/gokaiju/pipeline/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 81,
+          "identity_set_sha256": "a50e55cffcdc3d76236805352366f474a98e5484484dbd6fcf1499252a6a9687",
+          "sha256": "2d7cea6d2882483c369509c4004f060548fea3856f06fd402266bd04010cbedc"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "procgroup": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/procgroup/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/procgroup/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 5,
+          "identity_set_sha256": "d49c5f99f4caf883dbfa89e3f500dca2162fc3039f1a30dfe0673123a7494577",
+          "sha256": "15af9f68e71ba242f13fe44153f2a39902d8627f46e5ee50985a82438e11c82b"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/procgroup/ooze-run2/normalized.json": {
+          "duplicates": 0,
+          "identities": 5,
+          "identity_set_sha256": "d49c5f99f4caf883dbfa89e3f500dca2162fc3039f1a30dfe0673123a7494577",
+          "sha256": "d5ffee67dda0f8708d4c26c967d5cbc1bdea5d6e4268ab755aeeb5eae6b41b53"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/procgroup/ooze-run3/normalized.json": {
+          "duplicates": 0,
+          "identities": 5,
+          "identity_set_sha256": "d49c5f99f4caf883dbfa89e3f500dca2162fc3039f1a30dfe0673123a7494577",
+          "sha256": "e879c278ad0570b4f90a7b481485176a40c303e3fc284965993872cd5c8229d9"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "report": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/four-tool-report/initial/gokaiju/report/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/four-tool-report/initial/gokaiju/report/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "d4379779f824ef509010c622efbb5ba08b0893385c06b46e20d3c85794bb1016"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/four-tool-report/initial/gokaiju/report/ooze-run2/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "ba9eacb6b1e5c73da5b0ea47d1fb266cc62d388df02db1fa3bc0a915d38cfdd7"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/four-tool-report/initial/gokaiju/report/ooze-run3/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "01b57ebe5bcdc6614401d3da210282c870d7def7be23aa36dadf1fa7b7d0477c"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/report/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "deebb9847cb817412e0c4d794eb5c5eca526faafc5b078ec4d382e879a048e42"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/report/ooze-run2/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "8e0b79883e193ce17f13feaf1decfac40a49ba1fd597551049426cd428340d9d"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/report/ooze-run3/normalized.json": {
+          "duplicates": 0,
+          "identities": 27,
+          "identity_set_sha256": "c533282b41fe189c60f60ccfa9b0c988d9140ef35279dc1b0dc27c2464e5006b",
+          "sha256": "7fbc3316c43061ea2b930d9dadd209d17d2d0646c70c5c53f43915f45d638222"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "sandbox": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-sandbox-r1/initial/gokaiju/sandbox/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-self-interrupted/initial/gokaiju/sandbox/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 20,
+          "identity_set_sha256": "e71b30b6bbac4e6630744e50a18e33f407a6e10e1238570b921f9f8a20415444",
+          "sha256": "12a6737fbc6cc6e77f470ff2f274f139a0822fbda728651693aec08abe33f906"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-sandbox-r1/initial/gokaiju/sandbox/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 20,
+          "identity_set_sha256": "e71b30b6bbac4e6630744e50a18e33f407a6e10e1238570b921f9f8a20415444",
+          "sha256": "9c70f6b958e52d31f3e04c53d3dc7a38e7bf934fe1eafed432278fa8959c0b6e"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-sandbox-r2/initial/gokaiju/sandbox/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 20,
+          "identity_set_sha256": "e71b30b6bbac4e6630744e50a18e33f407a6e10e1238570b921f9f8a20415444",
+          "sha256": "bc70346af9b3ecb27ad7aac26482cea79bd61c043a7d1441aa60240c3e08724f"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/two-worker-sandbox-r3/initial/gokaiju/sandbox/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 20,
+          "identity_set_sha256": "e71b30b6bbac4e6630744e50a18e33f407a6e10e1238570b921f9f8a20415444",
+          "sha256": "fab588c88824bcadd1facc1875a08e016613102c1f139056224aa67d46525f17"
+        }
+      },
+      "identical_across_earlier_runs": true
+    },
+    "uuid": {
+      "chosen": "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/uuid-ooze-repaired/initial/uuid/ooze-run1/normalized.json",
+      "earlier_runs": {
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-uuid/initial/uuid/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "b2558848e9aa612356a6486609831c9b23f92313fc8f690bda71d6a6a7f3a46f"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-uuid/initial/uuid/ooze-run2/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "ca234def0631996794b6e0fd136abbdcd3e46c3265e6c62ec16105f42a27240c"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/safe-uuid/initial/uuid/ooze-run3/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "e557e6aea4606a15bb00cb371349ea04a6e8d748abe76476e1e1b85b0e7a306f"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/uuid-ooze-repaired/initial/uuid/ooze-run1/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "c6bee93eb3936d843c0c0c6bf9ff6a91bf1760e3614cc498adca90d5698eb020"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/uuid-ooze-repaired/initial/uuid/ooze-run2/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "758bf6dd7c30ac222793cca98ea5347a28f3ac5a8da8483cd21cb846f5a2b696"
+        },
+        "<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-28-apple-m2-additional/uuid-ooze-repaired/initial/uuid/ooze-run3/normalized.json": {
+          "duplicates": 0,
+          "identities": 110,
+          "identity_set_sha256": "6af5b8614d75133ae61d4057fef305c0ba530a448d37473460bdce163a425f9a",
+          "sha256": "b2e296d8b2e87d2a30165140f44f1695bd25508b4ec56b6dcf447a1f922b3bdd"
+        }
+      },
+      "identical_across_earlier_runs": true
+    }
+  },
+  "go_env": {
+    "GOFLAGS": "-count=1 -p=1",
+    "GOMAXPROCS": "2",
+    "GOTOOLCHAIN": "go1.25.7"
+  },
+  "host": {
+    "loadavg_end": [
+      4.41015625,
+      3.7314453125,
+      3.2158203125
+    ],
+    "loadavg_start": [
+      3.775390625,
+      3.5751953125,
+      3.150390625
+    ],
+    "uname": "Darwin <HOST> 25.4.0 Darwin Kernel Version 25.4.0: Thu Mar 19 19:33:09 PDT 2026; root:xnu-12377.101.15~1/RELEASE_ARM64_T8112 arm64"
+  },
+  "missing_trials": [],
+  "normalize_timeout_seconds": 600,
+  "notes": [
+    "Ooze native logs print only SURVIVED mutants. Each survivor diff was applied to the baseline and mapped with the same exact rule as the other tools (benchcmp external-normalize -tool ooze-log). KILLED identities are INFERRED as the identities an earlier Ooze run generated for the same commit and package, minus the mapped survivors; the normalizer fails unless survivors are a subset of the generated set, the generated count equals the log Total, and the killed/survived counts equal the log.",
+    "Ooze counts any unsuccessful test command as KILLED, so inferred KILLED rows include mutants whose build failed or timed out; gokaiju reports those as NOT VIABLE / TIMED OUT, which shows up under not_decided_by_both, not as disagreement.",
+    "The accepted Ooze pipeline series ran every test in an isolated tree copy; the earlier pipeline runs were contaminated, so only their identities (never their verdicts) were used.",
+    "The gokaiju reference is the single gokaiju-run1 report of each target at the same commit. Tools generate different mutant sets, so only_in_gokaiju is expected to be large; only_in_other would be a mapping problem.",
+    "Avito covers all 24 first-run trials the README timings use: the ten remeasured replacements (cobra 1-3, uuid 3, pipeline 1-3, gitdiff 1-3; provenance from trials.json with the raw sha256) and the fourteen original runs (uuid 1-2, report/procgroup/sandbox/gobuild 1-3; the archived summaries record no raw sha256, so provenance is binary_sha256, seconds, native_total, exit and the native/mapped status histograms against the run summary and the archived README summary).",
+    "Arbitration is benchcmp compare's: go test -count=1 -failfast three times per disputed KILLED/LIVED mutant through an overlay, fresh history per trial, GOTOOLCHAIN=go1.25.7 GOFLAGS=\"-count=1 -p=1\" GOMAXPROCS=2, in a disposable copy of the pinned source."
+  ],
+  "script": "bench/verdict_audit.py",
+  "sources": {
+    "cobra": {
+      "after": "ac979e9afa580b9981027d031dded232e8cd81d99f298fa1701e11423dabb19a",
+      "before": "ac979e9afa580b9981027d031dded232e8cd81d99f298fa1701e11423dabb19a",
+      "path": "<TEMP>/source-group-2/cobra",
+      "revision": "adbc8813",
+      "unchanged": true
+    },
+    "gokaiju": {
+      "after": "15713f06129cffe2ef423b00e75c763d96681363831a0a6bcabff4da2444297f",
+      "before": "15713f06129cffe2ef423b00e75c763d96681363831a0a6bcabff4da2444297f",
+      "path": "<TEMP>/source-group-1/gokaiju",
+      "revision": "fe9f8fcf",
+      "unchanged": true
+    },
+    "uuid": {
+      "after": "19d8f53c26cfcefa115b01440fe53cf54e905dfd03bca0e7afb8620717eff64f",
+      "before": "19d8f53c26cfcefa115b01440fe53cf54e905dfd03bca0e7afb8620717eff64f",
+      "path": "<TEMP>/source-group-2/uuid",
+      "revision": "2d3c2a9c",
+      "unchanged": true
+    }
+  },
+  "started_utc": "2026-11-30T04:17:29.110821+00:00",
+  "targets": {
+    "avito/cobra": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 303,
+          "LIVED": 59,
+          "NOT COVERED": 22,
+          "NOT VIABLE": 56,
+          "TIMED OUT": 1
+        },
+        "total": 441
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 2,
+        "NOT VIABLE|KILLED": 56
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          141,
+          141,
+          141
+        ],
+        "matched_decided": [
+          83,
+          83,
+          83
+        ],
+        "native_total": [
+          141,
+          141,
+          141
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          58,
+          58,
+          58
+        ],
+        "only_in_gokaiju": [
+          300,
+          300,
+          300
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 423,
+        "matched_decided": 249,
+        "native_total": 423,
+        "neither": 0,
+        "not_decided_by_both": 174,
+        "only_in_gokaiju": 900,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "cobra",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/gitdiff": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 49,
+          "LIVED": 1
+        },
+        "total": 50
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          12,
+          12,
+          12
+        ],
+        "matched_decided": [
+          12,
+          12,
+          12
+        ],
+        "native_total": [
+          12,
+          12,
+          12
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          38,
+          38,
+          38
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 36,
+        "matched_decided": 36,
+        "native_total": 36,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 114,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "gitdiff",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/gobuild": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 23,
+          "LIVED": 2,
+          "NOT COVERED": 1,
+          "NOT VIABLE": 2
+        },
+        "total": 28
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 1,
+        "NOT VIABLE|KILLED": 2
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          6,
+          6,
+          6
+        ],
+        "matched_decided": [
+          3,
+          3,
+          3
+        ],
+        "native_total": [
+          6,
+          6,
+          6
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          3,
+          3,
+          3
+        ],
+        "only_in_gokaiju": [
+          22,
+          22,
+          22
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 18,
+        "matched_decided": 9,
+        "native_total": 18,
+        "neither": 0,
+        "not_decided_by_both": 9,
+        "only_in_gokaiju": 66,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "gobuild",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/pipeline": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 67,
+          "LIVED": 5,
+          "NOT COVERED": 4,
+          "NOT VIABLE": 1,
+          "TIMED OUT": 5
+        },
+        "total": 82
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT VIABLE|KILLED": 1
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          8,
+          8,
+          8
+        ],
+        "matched_decided": [
+          7,
+          7,
+          7
+        ],
+        "native_total": [
+          8,
+          8,
+          8
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          1,
+          1,
+          1
+        ],
+        "only_in_gokaiju": [
+          74,
+          74,
+          74
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 24,
+        "matched_decided": 21,
+        "native_total": 24,
+        "neither": 0,
+        "not_decided_by_both": 3,
+        "only_in_gokaiju": 222,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "pipeline",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/procgroup": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 6,
+          "LIVED": 1
+        },
+        "total": 7
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          2,
+          2,
+          2
+        ],
+        "matched_decided": [
+          2,
+          2,
+          2
+        ],
+        "native_total": [
+          2,
+          2,
+          2
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          5,
+          5,
+          5
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 6,
+        "matched_decided": 6,
+        "native_total": 6,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 15,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "procgroup",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/report": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 33,
+          "LIVED": 4
+        },
+        "total": 37
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          17,
+          17,
+          17
+        ],
+        "matched_decided": [
+          17,
+          17,
+          17
+        ],
+        "native_total": [
+          17,
+          17,
+          17
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          20,
+          20,
+          20
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 51,
+        "matched_decided": 51,
+        "native_total": 51,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 60,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "report",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/sandbox": {
+      "compare_exits": [
+        1,
+        1,
+        1
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 18,
+          "LIVED": 2,
+          "NOT VIABLE": 4,
+          "TIMED OUT": 4
+        },
+        "total": 28
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT VIABLE|KILLED": 4,
+        "TIMED OUT|KILLED": 3
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          7,
+          7,
+          7
+        ],
+        "matched_decided": [
+          0,
+          0,
+          0
+        ],
+        "native_total": [
+          7,
+          7,
+          7
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          7,
+          7,
+          7
+        ],
+        "only_in_gokaiju": [
+          21,
+          21,
+          21
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "empty_comparison": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 21,
+        "matched_decided": 0,
+        "native_total": 21,
+        "neither": 0,
+        "not_decided_by_both": 21,
+        "only_in_gokaiju": 63,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "sandbox",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "avito/uuid": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": [],
+        "raw_verdict_differences": [
+          "version7.go:93:15 ARITHMETIC_BASE gokaiju=LIVED other=KILLED"
+        ],
+        "unstable": [
+          "version7.go:93:15 ARITHMETIC_BASE"
+        ]
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 85,
+          "LIVED": 16,
+          "NOT COVERED": 8,
+          "NOT VIABLE": 3,
+          "TIMED OUT": 3
+        },
+        "total": 115
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 3,
+        "NOT VIABLE|KILLED": 3,
+        "TIMED OUT|KILLED": 2
+      },
+      "per_trial": {
+        "arbitrated": [
+          1,
+          1,
+          0
+        ],
+        "mapped": [
+          46,
+          46,
+          46
+        ],
+        "matched_decided": [
+          38,
+          38,
+          38
+        ],
+        "native_total": [
+          46,
+          46,
+          46
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          8,
+          8,
+          8
+        ],
+        "only_in_gokaiju": [
+          69,
+          69,
+          69
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          1,
+          1,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          1,
+          1,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 2,
+        "mapped": 138,
+        "matched_decided": 114,
+        "native_total": 138,
+        "neither": 0,
+        "not_decided_by_both": 24,
+        "only_in_gokaiju": 207,
+        "only_in_other": 0,
+        "raw_differences": 2,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 2
+      },
+      "target": "uuid",
+      "tool": "avito",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/cobra": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 303,
+          "LIVED": 59,
+          "NOT COVERED": 22,
+          "NOT VIABLE": 56,
+          "TIMED OUT": 1
+        },
+        "total": 441
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 22,
+        "NOT VIABLE|KILLED": 8
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          388,
+          388,
+          388
+        ],
+        "matched_decided": [
+          358,
+          358,
+          358
+        ],
+        "native_total": [
+          388,
+          388,
+          388
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          30,
+          30,
+          30
+        ],
+        "only_in_gokaiju": [
+          53,
+          53,
+          53
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 1164,
+        "matched_decided": 1074,
+        "native_total": 1164,
+        "neither": 0,
+        "not_decided_by_both": 90,
+        "only_in_gokaiju": 159,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "cobra",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/gitdiff": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 49,
+          "LIVED": 1
+        },
+        "total": 50
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          44,
+          44,
+          44
+        ],
+        "matched_decided": [
+          44,
+          44,
+          44
+        ],
+        "native_total": [
+          44,
+          44,
+          44
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          6,
+          6,
+          6
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 132,
+        "matched_decided": 132,
+        "native_total": 132,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 18,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "gitdiff",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/gobuild": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 23,
+          "LIVED": 2,
+          "NOT COVERED": 1,
+          "NOT VIABLE": 2
+        },
+        "total": 28
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 1
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          26,
+          26,
+          26
+        ],
+        "matched_decided": [
+          25,
+          25,
+          25
+        ],
+        "native_total": [
+          26,
+          26,
+          26
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          1,
+          1,
+          1
+        ],
+        "only_in_gokaiju": [
+          2,
+          2,
+          2
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 78,
+        "matched_decided": 75,
+        "native_total": 78,
+        "neither": 0,
+        "not_decided_by_both": 3,
+        "only_in_gokaiju": 6,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "gobuild",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/pipeline": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 67,
+          "LIVED": 5,
+          "NOT COVERED": 4,
+          "NOT VIABLE": 1,
+          "TIMED OUT": 5
+        },
+        "total": 82
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 4,
+        "TIMED OUT|KILLED": 5
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          81,
+          81,
+          81
+        ],
+        "matched_decided": [
+          72,
+          72,
+          72
+        ],
+        "native_total": [
+          81,
+          81,
+          81
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          9,
+          9,
+          9
+        ],
+        "only_in_gokaiju": [
+          1,
+          1,
+          1
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 243,
+        "matched_decided": 216,
+        "native_total": 243,
+        "neither": 0,
+        "not_decided_by_both": 27,
+        "only_in_gokaiju": 3,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "pipeline",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/procgroup": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 6,
+          "LIVED": 1
+        },
+        "total": 7
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          5,
+          5,
+          5
+        ],
+        "matched_decided": [
+          5,
+          5,
+          5
+        ],
+        "native_total": [
+          5,
+          5,
+          5
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          2,
+          2,
+          2
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 15,
+        "matched_decided": 15,
+        "native_total": 15,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 6,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "procgroup",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/report": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 33,
+          "LIVED": 4
+        },
+        "total": 37
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {},
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          27,
+          27,
+          27
+        ],
+        "matched_decided": [
+          27,
+          27,
+          27
+        ],
+        "native_total": [
+          27,
+          27,
+          27
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          0,
+          0,
+          0
+        ],
+        "only_in_gokaiju": [
+          10,
+          10,
+          10
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 81,
+        "matched_decided": 81,
+        "native_total": 81,
+        "neither": 0,
+        "not_decided_by_both": 0,
+        "only_in_gokaiju": 30,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "report",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/sandbox": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 18,
+          "LIVED": 2,
+          "NOT VIABLE": 4,
+          "TIMED OUT": 4
+        },
+        "total": 28
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "TIMED OUT|KILLED": 4
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          20,
+          20,
+          20
+        ],
+        "matched_decided": [
+          16,
+          16,
+          16
+        ],
+        "native_total": [
+          20,
+          20,
+          20
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          4,
+          4,
+          4
+        ],
+        "only_in_gokaiju": [
+          8,
+          8,
+          8
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 60,
+        "matched_decided": 48,
+        "native_total": 60,
+        "neither": 0,
+        "not_decided_by_both": 12,
+        "only_in_gokaiju": 24,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "sandbox",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    },
+    "ooze/uuid": {
+      "compare_exits": [
+        0,
+        0,
+        0
+      ],
+      "crosscheck_failures": [],
+      "distinct_identities_over_trials": {
+        "only_in_other": []
+      },
+      "gokaiju_reference": {
+        "statuses": {
+          "KILLED": 85,
+          "LIVED": 16,
+          "NOT COVERED": 8,
+          "NOT VIABLE": 3,
+          "TIMED OUT": 3
+        },
+        "total": 115
+      },
+      "normalize_exits": [
+        0,
+        0,
+        0
+      ],
+      "not_decided_by_both_status_pairs_max_per_trial": {
+        "NOT COVERED|LIVED": 7,
+        "NOT VIABLE|KILLED": 1,
+        "TIMED OUT|KILLED": 3
+      },
+      "per_trial": {
+        "arbitrated": [
+          0,
+          0,
+          0
+        ],
+        "mapped": [
+          110,
+          110,
+          110
+        ],
+        "matched_decided": [
+          99,
+          99,
+          99
+        ],
+        "native_total": [
+          110,
+          110,
+          110
+        ],
+        "neither": [
+          0,
+          0,
+          0
+        ],
+        "not_decided_by_both": [
+          11,
+          11,
+          11
+        ],
+        "only_in_gokaiju": [
+          5,
+          5,
+          5
+        ],
+        "only_in_other": [
+          0,
+          0,
+          0
+        ],
+        "raw_differences": [
+          0,
+          0,
+          0
+        ],
+        "sided_gokaiju": [
+          0,
+          0,
+          0
+        ],
+        "sided_other": [
+          0,
+          0,
+          0
+        ],
+        "unmapped": [
+          0,
+          0,
+          0
+        ],
+        "unstable": [
+          0,
+          0,
+          0
+        ]
+      },
+      "statuses": {
+        "compared": 3
+      },
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 330,
+        "matched_decided": 297,
+        "native_total": 330,
+        "neither": 0,
+        "not_decided_by_both": 33,
+        "only_in_gokaiju": 15,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "target": "uuid",
+      "tool": "ooze",
+      "trials_compared": 3,
+      "trials_present": 3,
+      "unmapped_reasons_sum_over_trials": {}
+    }
+  },
+  "toolchain": "go1.25.7",
+  "tools": {
+    "avito": {
+      "sum_over_trials": {
+        "arbitrated": 2,
+        "mapped": 717,
+        "matched_decided": 486,
+        "native_total": 717,
+        "neither": 0,
+        "not_decided_by_both": 231,
+        "only_in_gokaiju": 1647,
+        "only_in_other": 0,
+        "raw_differences": 2,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 2
+      },
+      "trials_compared": 24,
+      "trials_present": 24
+    },
+    "ooze": {
+      "sum_over_trials": {
+        "arbitrated": 0,
+        "mapped": 2103,
+        "matched_decided": 1938,
+        "native_total": 2103,
+        "neither": 0,
+        "not_decided_by_both": 165,
+        "only_in_gokaiju": 261,
+        "only_in_other": 0,
+        "raw_differences": 0,
+        "sided_gokaiju": 0,
+        "sided_other": 0,
+        "unmapped": 0,
+        "unstable": 0
+      },
+      "trials_compared": 24,
+      "trials_present": 24
+    }
+  },
+  "trials": [
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 388,
+      "matched_decided": 358,
+      "native_total": 388,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 30,
+      "only_in_gokaiju": 53,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 388,
+      "matched_decided": 358,
+      "native_total": 388,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 30,
+      "only_in_gokaiju": 53,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 388,
+      "matched_decided": 358,
+      "native_total": 388,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 30,
+      "only_in_gokaiju": 53,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 110,
+      "matched_decided": 99,
+      "native_total": 110,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 11,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 110,
+      "matched_decided": 99,
+      "native_total": 110,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 11,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 110,
+      "matched_decided": 99,
+      "native_total": 110,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 11,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 27,
+      "matched_decided": 27,
+      "native_total": 27,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 10,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 27,
+      "matched_decided": 27,
+      "native_total": 27,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 10,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 27,
+      "matched_decided": 27,
+      "native_total": 27,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 10,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 5,
+      "matched_decided": 5,
+      "native_total": 5,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 5,
+      "matched_decided": 5,
+      "native_total": 5,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 5,
+      "matched_decided": 5,
+      "native_total": 5,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 20,
+      "matched_decided": 16,
+      "native_total": 20,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 4,
+      "only_in_gokaiju": 8,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "sandbox",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 20,
+      "matched_decided": 16,
+      "native_total": 20,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 4,
+      "only_in_gokaiju": 8,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "sandbox",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 20,
+      "matched_decided": 16,
+      "native_total": 20,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 4,
+      "only_in_gokaiju": 8,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "sandbox",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 26,
+      "matched_decided": 25,
+      "native_total": 26,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 26,
+      "matched_decided": 25,
+      "native_total": 26,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 26,
+      "matched_decided": 25,
+      "native_total": 26,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 2,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 81,
+      "matched_decided": 72,
+      "native_total": 81,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 9,
+      "only_in_gokaiju": 1,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 81,
+      "matched_decided": 72,
+      "native_total": 81,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 9,
+      "only_in_gokaiju": 1,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 81,
+      "matched_decided": 72,
+      "native_total": 81,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 9,
+      "only_in_gokaiju": 1,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 44,
+      "matched_decided": 44,
+      "native_total": 44,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 6,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "ooze",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 44,
+      "matched_decided": 44,
+      "native_total": 44,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 6,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "ooze",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 44,
+      "matched_decided": 44,
+      "native_total": 44,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 6,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "ooze",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 141,
+      "matched_decided": 83,
+      "native_total": 141,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 58,
+      "only_in_gokaiju": 300,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 141,
+      "matched_decided": 83,
+      "native_total": 141,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 58,
+      "only_in_gokaiju": 300,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 141,
+      "matched_decided": 83,
+      "native_total": 141,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 58,
+      "only_in_gokaiju": 300,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "cobra",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 1,
+      "compare_exit": 0,
+      "mapped": 46,
+      "matched_decided": 38,
+      "native_total": 46,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 8,
+      "only_in_gokaiju": 69,
+      "only_in_other": 0,
+      "raw_differences": 1,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 1
+    },
+    {
+      "arbitrated": 1,
+      "compare_exit": 0,
+      "mapped": 46,
+      "matched_decided": 38,
+      "native_total": 46,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 8,
+      "only_in_gokaiju": 69,
+      "only_in_other": 0,
+      "raw_differences": 1,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 1
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 46,
+      "matched_decided": 38,
+      "native_total": 46,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 8,
+      "only_in_gokaiju": 69,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "uuid",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 17,
+      "matched_decided": 17,
+      "native_total": 17,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 20,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 17,
+      "matched_decided": 17,
+      "native_total": 17,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 20,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 17,
+      "matched_decided": 17,
+      "native_total": 17,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 20,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "report",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 2,
+      "matched_decided": 2,
+      "native_total": 2,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 2,
+      "matched_decided": 2,
+      "native_total": 2,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 2,
+      "matched_decided": 2,
+      "native_total": 2,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 5,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "procgroup",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 1,
+      "mapped": 7,
+      "matched_decided": 0,
+      "native_total": 7,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 7,
+      "only_in_gokaiju": 21,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "empty_comparison",
+      "target": "sandbox",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 1,
+      "mapped": 7,
+      "matched_decided": 0,
+      "native_total": 7,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 7,
+      "only_in_gokaiju": 21,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "empty_comparison",
+      "target": "sandbox",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 1,
+      "mapped": 7,
+      "matched_decided": 0,
+      "native_total": 7,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 7,
+      "only_in_gokaiju": 21,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "empty_comparison",
+      "target": "sandbox",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 6,
+      "matched_decided": 3,
+      "native_total": 6,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 3,
+      "only_in_gokaiju": 22,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 6,
+      "matched_decided": 3,
+      "native_total": 6,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 3,
+      "only_in_gokaiju": 22,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 6,
+      "matched_decided": 3,
+      "native_total": 6,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 3,
+      "only_in_gokaiju": 22,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gobuild",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 8,
+      "matched_decided": 7,
+      "native_total": 8,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 74,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 8,
+      "matched_decided": 7,
+      "native_total": 8,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 74,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 8,
+      "matched_decided": 7,
+      "native_total": 8,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 1,
+      "only_in_gokaiju": 74,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "pipeline",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 12,
+      "matched_decided": 12,
+      "native_total": 12,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 38,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "avito",
+      "trial": 1,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 12,
+      "matched_decided": 12,
+      "native_total": 12,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 38,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "avito",
+      "trial": 2,
+      "unmapped": 0,
+      "unstable": 0
+    },
+    {
+      "arbitrated": 0,
+      "compare_exit": 0,
+      "mapped": 12,
+      "matched_decided": 12,
+      "native_total": 12,
+      "neither": 0,
+      "normalize_exit": 0,
+      "not_decided_by_both": 0,
+      "only_in_gokaiju": 38,
+      "only_in_other": 0,
+      "raw_differences": 0,
+      "sided_gokaiju": 0,
+      "sided_other": 0,
+      "status": "compared",
+      "target": "gitdiff",
+      "tool": "avito",
+      "trial": 3,
+      "unmapped": 0,
+      "unstable": 0
+    }
+  ],
+  "trials_not_compared": {},
+  "trials_present": 48,
+  "trials_with_empty_comparison": {
+    "avito/sandbox/trial-1": 1,
+    "avito/sandbox/trial-2": 1,
+    "avito/sandbox/trial-3": 1
+  },
+  "trials_with_problems": {}
+}

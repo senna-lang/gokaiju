@@ -1,0 +1,63 @@
+{
+  "file": "version1.go",
+  "line": 37,
+  "column": 12,
+  "type": "CONDITIONALS_NEGATION",
+  "original_operator": "==",
+  "replacement_operator": "!=",
+  "test_file": "survivor_node_in_uuid_test.go",
+  "test_sha256": "bb26e685bc8808f7b9799f9e1cf06add891d84af75207efc371899ead48bfeee",
+  "run_regex": "^TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/version1.go-L37-C12-CONDITIONALS_NEGATION/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.707448959,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/version1.go-L37-C12-CONDITIONALS_NEGATION/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.720331875,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorTimeBasedUUIDsCarryConfiguredNodeID"
+}

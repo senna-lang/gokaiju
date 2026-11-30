@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1630-C39-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`len(c.Deprecated) != 0` を `== 0` に反転すると、非推奨でない普通の非実行コマンドが『追加ヘルプトピック』と判定されなくなり、非推奨コマンドが判定される。IsAdditionalHelpTopicCommand・HasHelpSubCommands と『Additional help topics:』表示を確認するテストがなかった。",
+  "gap_id": "cobra-cmdB-04",
+  "gap_summary": "実行不可・非推奨でない・非表示でないコマンドが追加ヘルプトピックと判定され、非推奨/非表示/実行可能なコマンドは除外されること（『Additional help topics:』の表示）を確認するテストがない。",
+  "behavior_api": "Command.IsAdditionalHelpTopicCommand / Command.HasHelpSubCommands / Command.UsageString",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

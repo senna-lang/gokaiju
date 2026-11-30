@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1350-C15-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`usageLen > max` を `<=` にすると、Use が空文字列でない限り commandsMaxUseLen が更新されず0のままになり、UsagePadding() が常に最小値25を返して25文字より長い Use の長さに追従しなくなる。長い Use を持つ子の UsagePadding() を確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-03",
+  "gap_summary": "UsagePadding() が、親のない根では最小値25、親がある場合は兄弟の最長 Use の長さ（ただし最小25）を返すことを確認するテストがない。",
+  "behavior_api": "Command.UsagePadding()（AddCommand で長い Use を持つ子を追加した後の戻り値）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

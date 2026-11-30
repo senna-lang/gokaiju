@@ -1,0 +1,63 @@
+{
+  "file": "node_net.go",
+  "line": 28,
+  "column": 28,
+  "type": "CONDITIONALS_BOUNDARY",
+  "original_operator": "\u003e=",
+  "replacement_operator": "\u003e",
+  "test_file": "survivor_node_test.go",
+  "test_sha256": "f7d60a5473e7242c6b1665192b09e195fdcd9aa69bfbd17505b2f8ad5845842c",
+  "run_regex": "^TestSurvivorSetNodeInterfaceAdoptsHardwareAddress$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/node_net.go-L28-C28-CONDITIONALS_BOUNDARY/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorSetNodeInterfaceAdoptsHardwareAddress$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.382423375,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorSetNodeInterfaceAdoptsHardwareAddress"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/uuid/node_net.go-L28-C28-CONDITIONALS_BOUNDARY/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorSetNodeInterfaceAdoptsHardwareAddress$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 0.706026583,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorSetNodeInterfaceAdoptsHardwareAddress"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorSetNodeInterfaceAdoptsHardwareAddress"
+}

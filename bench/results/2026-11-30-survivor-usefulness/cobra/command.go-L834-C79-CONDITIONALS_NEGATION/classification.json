@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L834-C79-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`len(arg) == 2` を `!= 2` にすると、TraverseChildren で `-f x sub` の `-f` が値を取る短縮フラグとして扱われず、`x` がサブコマンド候補になって走査が止まり、sub でなく親が実行される。Execute で `-f x sub` を渡し、sub が実行されて親の --file が x になることを確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-05",
+  "gap_summary": "TraverseChildren 有効時に、親の短縮フラグと空白区切りの値（-f x）を読み飛ばしてサブコマンドへ進むことを確認するテストがない。",
+  "behavior_api": "Command.Execute（TraverseChildren=true）でのサブコマンド実行と親フラグ値",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

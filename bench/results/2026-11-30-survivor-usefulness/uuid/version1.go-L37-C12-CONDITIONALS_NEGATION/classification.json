@@ -1,0 +1,12 @@
+{
+  "id": "uuid/version1.go-L37-C12-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "nodeID == zeroID が != に反転すると、設定済みのNode IDがインターフェースのMACで上書きされる（未設定時は0のまま使う）。SetNodeID後のNewUUIDのNodeIDを確認するテストが元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-06",
+  "gap_summary": "SetNodeID で設定したNode IDが NewUUID / NewV6 / NewV6WithTime のUUIDに入り、生成後も NodeID()/NodeInterface() が上書きされないことを確認するテストが既存になかった。",
+  "behavior_api": "NewUUID/NewV6/NewV6WithTime の結果の UUID.NodeID()、およびパッケージの NodeID()/NodeInterface()",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "uuid/version7.go-L96-C19-ARITHMETIC_BASE",
+  "category": "unstable",
+  "reason": "milli<<12 + seq を - seq にすると、戻り値が変わるのは直前呼び出しと同じミリ秒でseqが2以上のときだけで、サブミリ秒の時計値に依存する。同じ未変更の既存テストが、固定時計では小数部0nsで変異PASS・512nsで変異FAILとなり（bench/results/2026-11-28-apple-m2-additional/uuid-single-mutant-clock/summary.json）、時計を注入できる公開APIもないため、決定的なテストを書けない。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": []
+}

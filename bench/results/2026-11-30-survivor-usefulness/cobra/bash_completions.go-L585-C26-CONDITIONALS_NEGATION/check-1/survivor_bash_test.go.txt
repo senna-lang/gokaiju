@@ -1,0 +1,135 @@
+package cobra
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+// survivorBashFunc returns the body of the generated bash function `name`
+// from a script produced by GenBashCompletion.
+func survivorBashFunc(t *testing.T, script, name string) string {
+	t.Helper()
+	header := "\n" + name + "()\n{\n"
+	start := strings.Index(script, header)
+	if start < 0 {
+		t.Fatalf("generated script has no function %s", name)
+	}
+	start++
+	end := strings.Index(script[start:], "\n}\n")
+	if end < 0 {
+		t.Fatalf("function %s is not terminated", name)
+	}
+	return script[start : start+end]
+}
+
+func survivorBashScript(t *testing.T, root *Command) string {
+	t.Helper()
+	var buf bytes.Buffer
+	if err := root.GenBashCompletion(&buf); err != nil {
+		t.Fatalf("GenBashCompletion: %v", err)
+	}
+	return buf.String()
+}
+
+func survivorExpectLine(t *testing.T, body, line string) {
+	t.Helper()
+	if !strings.Contains(body, "\n    "+line+"\n") {
+		t.Errorf("generated bash completion is missing line %q in:\n%s", line, body)
+	}
+}
+
+func survivorForbidLine(t *testing.T, body, line string) {
+	t.Helper()
+	if strings.Contains(body, "\n    "+line+"\n") {
+		t.Errorf("generated bash completion must not contain line %q in:\n%s", line, body)
+	}
+}
+
+// A flag that takes a value is offered as `--name=` (and as a separate
+// two-word flag); a flag that takes no value (bool) is offered as `--name`.
+func TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot(t *testing.T) {
+	root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+	root.Flags().String("name", "", "takes a value")
+	root.Flags().Bool("verbose", false, "takes no value")
+
+	body := survivorBashFunc(t, survivorBashScript(t, root), "_survivor_root_command")
+
+	survivorExpectLine(t, body, `flags+=("--name=")`)
+	survivorExpectLine(t, body, `two_word_flags+=("--name")`)
+	survivorForbidLine(t, body, `flags+=("--name")`)
+
+	survivorExpectLine(t, body, `flags+=("--verbose")`)
+	survivorForbidLine(t, body, `flags+=("--verbose=")`)
+	survivorForbidLine(t, body, `two_word_flags+=("--verbose")`)
+}
+
+// Local non-persistent flags without a shorthand must not produce a bogus
+// short entry "-"; flags with a shorthand list it.
+func TestSurvivorBashCompletionLocalNonPersistentFlagWithoutShorthandHasNoShortEntry(t *testing.T) {
+	root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+	root.Flags().String("long", "", "no shorthand")
+	root.Flags().StringP("short", "s", "", "with shorthand")
+
+	body := survivorBashFunc(t, survivorBashScript(t, root), "_survivor_root_command")
+
+	survivorExpectLine(t, body, `local_nonpersistent_flags+=("--long")`)
+	survivorExpectLine(t, body, `local_nonpersistent_flags+=("-s")`)
+	survivorForbidLine(t, body, `local_nonpersistent_flags+=("-")`)
+}
+
+// Flags defined on the command itself get a short entry only when they have a shorthand.
+func TestSurvivorBashCompletionOwnFlagsWithoutShorthandHaveNoShortEntry(t *testing.T) {
+	root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+	root.Flags().String("long", "", "value flag, no shorthand")
+	root.Flags().Bool("plain", false, "bool flag, no shorthand")
+	root.Flags().StringP("short", "s", "", "value flag with shorthand")
+	root.Flags().BoolP("quiet", "q", false, "bool flag with shorthand")
+
+	body := survivorBashFunc(t, survivorBashScript(t, root), "_survivor_root_command")
+
+	survivorExpectLine(t, body, `two_word_flags+=("-s")`)
+	survivorExpectLine(t, body, `flags+=("-q")`)
+	survivorForbidLine(t, body, `flags+=("-")`)
+	survivorForbidLine(t, body, `two_word_flags+=("-")`)
+}
+
+// A subcommand's completion function lists the parent's persistent flags,
+// with a short entry only for those that have a shorthand.
+func TestSurvivorBashCompletionInheritedFlagsListShorthandsOnlyWhenDefined(t *testing.T) {
+	root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+	root.PersistentFlags().String("long", "", "value flag, no shorthand")
+	root.PersistentFlags().Bool("plain", false, "bool flag, no shorthand")
+	root.PersistentFlags().StringP("short", "s", "", "value flag with shorthand")
+	root.PersistentFlags().BoolP("quiet", "q", false, "bool flag with shorthand")
+	root.AddCommand(&Command{Use: "child", Run: func(*Command, []string) {}})
+
+	body := survivorBashFunc(t, survivorBashScript(t, root), "_survivor_child")
+
+	survivorExpectLine(t, body, `flags+=("--long=")`)
+	survivorExpectLine(t, body, `flags+=("--plain")`)
+	survivorExpectLine(t, body, `two_word_flags+=("-s")`)
+	survivorExpectLine(t, body, `flags+=("-q")`)
+	survivorForbidLine(t, body, `flags+=("-")`)
+	survivorForbidLine(t, body, `two_word_flags+=("-")`)
+}
+
+// Required flags are listed in must_have_one_flag, with the short form only
+// when the flag has a shorthand.
+func TestSurvivorBashCompletionRequiredFlagsListShorthandsOnlyWhenDefined(t *testing.T) {
+	root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+	root.Flags().String("long", "", "required, no shorthand")
+	root.Flags().StringP("short", "s", "", "required, with shorthand")
+	for _, name := range []string{"long", "short"} {
+		if err := root.MarkFlagRequired(name); err != nil {
+			t.Fatalf("MarkFlagRequired(%q): %v", name, err)
+		}
+	}
+
+	body := survivorBashFunc(t, survivorBashScript(t, root), "_survivor_root_command")
+
+	survivorExpectLine(t, body, `must_have_one_flag+=("--long=")`)
+	survivorExpectLine(t, body, `must_have_one_flag+=("--short=")`)
+	survivorExpectLine(t, body, `must_have_one_flag+=("-s")`)
+	survivorForbidLine(t, body, `must_have_one_flag+=("-")`)
+}

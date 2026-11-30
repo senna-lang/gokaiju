@@ -154,7 +154,8 @@ func (p *Pool) Stats() Stats {
 // the copy is lent again if its tree is exactly as it was when it was made, and
 // discarded if not or if it cannot be listed. The reference is never retaken:
 // a file that a run kept is not accepted as the new normal.
-func (p *Pool) Return(c *Copy) {
+// It returns whether the copy was clean and reusable.
+func (p *Pool) Return(c *Copy) bool {
 	began := time.Now()
 	now, err := Take(c.Dir)
 	same := err == nil && c.snap.Equal(now)
@@ -167,6 +168,7 @@ func (p *Pool) Return(c *Copy) {
 	} else {
 		p.Discard(c)
 	}
+	return same
 }
 
 // putBack lends c again, or removes it when the pool is closed.

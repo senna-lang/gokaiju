@@ -1,0 +1,36 @@
+package cobra
+
+import (
+	"io"
+	"strings"
+	"testing"
+)
+
+// MarkFlagsOneRequired: a group is satisfied as soon as at least one of its
+// flags is set, so setting exactly one flag must be accepted.
+func TestSurvivorOneRequiredGroupAcceptsExactlyOneFlagSet(t *testing.T) {
+	newCmd := func() *Command {
+		cmd := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+		cmd.SetOut(io.Discard)
+		cmd.SetErr(io.Discard)
+		cmd.Flags().String("a", "", "")
+		cmd.Flags().String("b", "", "")
+		cmd.MarkFlagsOneRequired("a", "b")
+		return cmd
+	}
+
+	for _, args := range [][]string{{"--a", "x"}, {"--b", "x"}, {"--a", "x", "--b", "y"}} {
+		cmd := newCmd()
+		cmd.SetArgs(args)
+		if err := cmd.Execute(); err != nil {
+			t.Errorf("args %v satisfy the one-required group, got error: %v", args, err)
+		}
+	}
+
+	cmd := newCmd()
+	cmd.SetArgs([]string{})
+	err := cmd.Execute()
+	if err == nil || !strings.Contains(err.Error(), "at least one of the flags in the group [a b] is required") {
+		t.Errorf("no flag set must violate the one-required group, got: %v", err)
+	}
+}

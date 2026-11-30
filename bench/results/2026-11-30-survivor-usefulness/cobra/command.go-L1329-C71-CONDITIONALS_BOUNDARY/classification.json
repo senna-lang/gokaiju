@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L1329-C71-CONDITIONALS_BOUNDARY",
+  "category": "low_value",
+  "reason": "`Less` を `<=` にしても、名前が異なる兄弟では並びは変わらない。同名の兄弟コマンドが複数あるときだけ、少数要素の挿入ソートで順序が逆になる（check-1: first,second,third が third,second,first になった）。同名コマンドの並びは仕様でなく、sort.Sort は安定ソートでもないので、固定する価値は低い。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

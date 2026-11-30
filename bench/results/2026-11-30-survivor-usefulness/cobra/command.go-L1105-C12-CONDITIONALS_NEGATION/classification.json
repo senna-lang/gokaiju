@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1105-C12-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`c.args == nil` を `!=` にすると、SetArgs を呼ばない Execute が os.Args[1:] を読まなくなり、サブコマンドを指定しても根が実行される。os.Args を差し替えて SetArgs なしで Execute するテストが検出する。",
+  "gap_id": "cobra-cmdA-08",
+  "gap_summary": "SetArgs を呼ばない場合に Execute が os.Args[1:] を引数として使うことを確認するテストがない。",
+  "behavior_api": "Command.Execute（SetArgs なし、os.Args[1:] を既定の引数とする）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

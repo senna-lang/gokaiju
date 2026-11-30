@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L751-C20-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "`len(arg) >= 3` を `> 3` にすると、長さ3の `--x` のような一文字名の長いフラグが isFlagArg で false になり、フラグ値の補完（checkIfFlagCompletion）が効かなくなる。名前と短縮形がともに `x` のフラグで `__complete --x ''` の出力を確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-04",
+  "gap_summary": "一文字名の長いフラグ（--x）の値補完（__complete --x ''）を確認するテストがない。",
+  "behavior_api": "Command.Execute による隠しコマンド __complete の出力（RegisterFlagCompletionFunc で登録した補完候補と directive）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

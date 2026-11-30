@@ -1,0 +1,63 @@
+{
+  "file": "args.go",
+  "line": 52,
+  "column": 24,
+  "type": "CONDITIONALS_BOUNDARY",
+  "original_operator": "\u003e",
+  "replacement_operator": "\u003e=",
+  "test_file": "survivor_args_test.go",
+  "test_sha256": "58637a81c6e7be97af9d11afab16b9a97f6219fb62722360cd5a1e069ba60967",
+  "run_regex": "^TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/args.go-L52-C24-CONDITIONALS_BOUNDARY/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 1.608149125,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/args.go-L52-C24-CONDITIONALS_BOUNDARY/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 1.17692075,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorOnlyValidArgsWithoutValidArgsAcceptsAnyArgs"
+}

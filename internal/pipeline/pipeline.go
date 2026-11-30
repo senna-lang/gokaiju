@@ -46,6 +46,7 @@ import (
 	"github.com/senna-lang/gokaiju/internal/gobuild"
 	"github.com/senna-lang/gokaiju/internal/mutant"
 	"github.com/senna-lang/gokaiju/internal/report"
+	"github.com/senna-lang/gokaiju/internal/resultcache"
 	"github.com/senna-lang/gokaiju/internal/runner"
 	"github.com/senna-lang/gokaiju/internal/sandbox"
 	"github.com/senna-lang/gokaiju/internal/schemata"
@@ -62,6 +63,15 @@ type Options struct {
 	// added or changed since the current branch left it take part (see
 	// gitdiff.Changed), uncommitted changes and untracked files included.
 	Diff string
+	// Cache opts into complete-package result reuse. CacheDir alone is invalid.
+	Cache          bool
+	CacheDir       string
+	Implementation string
+	// CacheWarning is called at most once for a storage/identity failure.
+	CacheWarning func()
+	// ReportPath, when nonempty, is written before cache candidates publish.
+	// It is an output location, never part of the result fingerprint.
+	ReportPath string
 }
 
 // Outcome is the result of a run.
@@ -83,6 +93,19 @@ type Outcome struct {
 	// Found is the number of mutants in the packages; with Options.Diff the
 	// report has only those of them that lie on changed lines.
 	Found int
+	Cache CacheStats
+}
+
+type CacheStats struct {
+	Hits     int
+	Reused   int
+	Packages []CachePackage
+}
+
+type CachePackage struct {
+	Package string
+	State   string
+	Reason  string
 }
 
 // Run mutation-tests the packages matched by patterns (see resolvePatterns).
@@ -92,6 +115,12 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 	start := time.Now()
 	if opts.Workers <= 0 {
 		opts.Workers = runtime.NumCPU()
+	}
+	if opts.TimeoutCoefficient <= 0 {
+		opts.TimeoutCoefficient = 10
+	}
+	if opts.CacheDir != "" && !opts.Cache {
+		return nil, errors.New("--cache-dir requires --cache")
 	}
 
 	tmp, err := os.MkdirTemp("", "gokaiju-*")
@@ -123,6 +152,24 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 		pool: sandbox.NewPool(pkgs[0].ModuleDir, filepath.Join(tmp, "sandbox"), opts.Workers),
 	}
 	defer run.pool.Close()
+	if opts.Cache {
+		root, e := resultcache.ResolveRoot(opts.CacheDir, pkgs[0].ModuleDir)
+		if errors.Is(e, resultcache.ErrInsideModule) {
+			return nil, e
+		}
+		if e != nil {
+			run.warnCache()
+			run.cacheUnavailable = "cache root unavailable"
+		} else {
+			run.cache = &resultcache.Store{Root: root}
+		}
+		if run.opts.Implementation == "" {
+			run.opts.Implementation, e = resultcache.Implementation()
+			if e != nil {
+				run.warnCache()
+			}
+		}
+	}
 	if opts.Diff != "" {
 		run.changed, err = gitdiff.Changed(ctx, pkgs[0].ModuleDir, opts.Diff)
 		if err != nil {
@@ -146,14 +193,28 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 		}
 		mutants = append(mutants, pp.plan.Mutants...)
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	result := report.Build(pkgs[0].Module, pkgs[0].ModuleDir, mutants, time.Since(start))
+	if opts.ReportPath != "" {
+		if err := result.WriteFile(opts.ReportPath); err != nil {
+			return nil, fmt.Errorf("write report: %w", err)
+		}
+	}
+	cacheStats := run.publish(ctx, prepared)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	return &Outcome{
-		Report:            report.Build(pkgs[0].Module, pkgs[0].ModuleDir, mutants, time.Since(start)),
+		Report:            result,
 		EmbeddedBuilds:    int(run.embeddedBuilds.Load()),
 		FallbackBuilds:    int(run.fallbackBuilds.Load()),
 		EmbeddedBuildRuns: int(run.embeddedRuns.Load()),
 		Sandbox:           run.pool.Stats(),
 		Found:             run.found,
+		Cache:             cacheStats,
 	}, nil
 }
 
@@ -211,9 +272,12 @@ type runState struct {
 	// chose among them.
 	found int
 
-	embeddedBuilds atomic.Int64
-	fallbackBuilds atomic.Int64
-	embeddedRuns   atomic.Int64
+	embeddedBuilds   atomic.Int64
+	fallbackBuilds   atomic.Int64
+	embeddedRuns     atomic.Int64
+	cache            *resultcache.Store
+	cacheWarned      bool
+	cacheUnavailable string
 }
 
 // preparedPackage is a package ready for its mutants to be executed.
@@ -223,8 +287,12 @@ type preparedPackage struct {
 	// workDir holds the per-mutant build directories.
 	workDir string
 	// bin and prof are set only when the package has tests and mutants to run.
-	bin  runner.Binary
-	prof *runner.Profile
+	bin        runner.Binary
+	prof       *runner.Profile
+	cacheHit   bool
+	identity   resultcache.Identity
+	inputs     *resultcache.Collector
+	cacheState CachePackage
 }
 
 // runnable reports whether the package has a test binary to run mutants with.
@@ -242,7 +310,7 @@ func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir s
 			return err == nil && r.changed.Has(filepath.ToSlash(rel), m.Line)
 		})
 	}
-	pp := &preparedPackage{pkg: pkg, plan: plan, workDir: workDir}
+	pp := &preparedPackage{pkg: pkg, plan: plan, workDir: workDir, cacheState: CachePackage{Package: pkg.ImportPath, State: "bypass", Reason: "no runnable mutations"}}
 	if !hasWork(plan) {
 		return pp, nil
 	}
@@ -253,6 +321,7 @@ func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir s
 	}
 	if binPath == "" {
 		// No test files: nothing can reach any mutant.
+		pp.cacheState.Reason = "no test binary"
 		return pp, nil
 	}
 	r.embeddedBuilds.Add(1)
@@ -262,11 +331,21 @@ func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir s
 		return nil, err
 	}
 	bin.MarksTests = plan.MarksTests()
+	pp.bin = bin
+	if r.cache != nil {
+		if r.lookup(ctx, pp) {
+			return pp, nil
+		}
+		if pp.inputs != nil {
+			bin.Inputs = pp.inputs
+			pp.bin = bin
+		}
+	}
 	prof, err := runner.Measure(ctx, bin, r.runner)
 	if err != nil {
 		var failed *runner.BaselineError
 		if errors.As(err, &failed) {
-			return nil, r.tellBaselineFailures(ctx, pkg, workDir, failed)
+			return nil, r.tellBaselineFailures(ctx, pkg, workDir, failed, pp.inputs)
 		}
 		return nil, err
 	}
@@ -390,7 +469,7 @@ func (r *runState) explainBuildFailure(ctx context.Context, pkg *schemata.Packag
 // suite is run once more in a binary built without any mutant. If it fails
 // there too, the baseline fails (returned as is, exit status 2). If it
 // passes, the tests are fine and the instrumented binary is what fails.
-func (r *runState) tellBaselineFailures(ctx context.Context, pkg *schemata.Package, workDir string, failed *runner.BaselineError) error {
+func (r *runState) tellBaselineFailures(ctx context.Context, pkg *schemata.Package, workDir string, failed *runner.BaselineError, inputs *resultcache.Collector) error {
 	res, err := buildWithoutMutants(ctx, pkg, workDir)
 	if err != nil {
 		return err
@@ -402,6 +481,7 @@ func (r *runState) tellBaselineFailures(ctx context.Context, pkg *schemata.Packa
 	if err != nil {
 		return err
 	}
+	bin.Inputs = inputs
 	switch err := runner.Baseline(ctx, bin, r.runner); {
 	case err == nil:
 		detail := failed.Output
@@ -418,6 +498,9 @@ func (r *runState) tellBaselineFailures(ctx context.Context, pkg *schemata.Packa
 
 // execute decides every mutant of pp that is not decided yet.
 func (r *runState) execute(parent context.Context, pp *preparedPackage) error {
+	if pp.cacheHit {
+		return nil
+	}
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 
@@ -510,6 +593,7 @@ func (r *runState) decide(ctx context.Context, pp *preparedPackage, m *mutant.Mu
 	if err != nil {
 		return "", err
 	}
+	bin.Inputs = pp.inputs
 	return r.test(ctx, bin, 0, siteOf(m), tests, pp.prof)
 }
 

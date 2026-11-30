@@ -1,0 +1,12 @@
+{
+  "id": "cobra/args.go-L119-C35-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "len(args) > max を >= max にすると max 個ちょうどの引数が誤って拒否される。RangeArgs(1,3) に3個を渡して受理されることを確認するテストで元コードは成功、変異コードは 'received 3' で失敗した。",
+  "gap_id": "cobra-misc-02",
+  "gap_summary": "RangeArgs(min,max) が下限・上限ちょうどの個数を受理する（閉区間である）ことが未検証。",
+  "behavior_api": "RangeArgs(min,max) が返す PositionalArgs",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "target_revision": "2d3c2a9cc518326daf99a383f07c4d3c44317e4d",
+  "mutation": {
+    "file": "version7.go",
+    "line": 96,
+    "column": 19,
+    "type": "ARITHMETIC_BASE",
+    "original": "now := milli<<12 + seq",
+    "mutated": "now := milli<<12 - seq"
+  },
+  "upstream_test": "TestVersion7Monotonicity",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-timeout=20s",
+    "-run",
+    "^TestVersion7Monotonicity$",
+    "."
+  ],
+  "toolchain": "go1.25.7",
+  "GOMAXPROCS": 1,
+  "GOFLAGS": "-count=1 -p=1",
+  "clock_mode": "constant; production timeNow testing seam; upstream test files unchanged",
+  "clock_injections": [
+    "timeNow = func() time.Time { return time.Unix(1700000000, 0) }",
+    "timeNow = func() time.Time { return time.Unix(1700000000, 512) }"
+  ],
+  "results": [
+    {
+      "case": "original-fraction0",
+      "passes": 2,
+      "failures": 0,
+      "aborts": 0
+    },
+    {
+      "case": "mutant-fraction0",
+      "passes": 2,
+      "failures": 0,
+      "aborts": 0
+    },
+    {
+      "case": "mutant-fraction512",
+      "passes": 0,
+      "failures": 2,
+      "aborts": 0
+    },
+    {
+      "case": "original-fraction512",
+      "passes": 2,
+      "failures": 0,
+      "aborts": 0
+    }
+  ],
+  "upstream_test_sha256": {
+    "uuid_test.go": "6d23625e6a86f809d76fcabfdddffd16fc438e60c610f71bdb1a2c0ccc7f942e",
+    "version6_test.go": "32ae7065267bd8827123c8801511cac781aa4cf45dee47953e07890e7c4b1109",
+    "seq_test.go": "6ad9e9722a9add93984ce7e1d2eeb8dcd72c32134f06bb4b0b7c7ef293338585",
+    "sql_test.go": "f89320ca4dd3a7aeb5c69e9216d44c990cc86ab023fed2435c4b09ebec7af78f",
+    "json_test.go": "6f7aa3003d72ed5899d269941ae2ad0df0494a66f4b38d5f61fc79aafb9e5b91",
+    "time_test.go": "4aadacc3d9ed4b0a281e4bc0aaa030192cb01073e06533dcfb63540078c1b002",
+    "null_test.go": "34e2e5bffa6a6dce2599573e25c576ef476b34fc091eb929da7cc269bc0eccff"
+  },
+  "upstream_tests_unchanged": true,
+  "gokaiju_avito_ooze_used": false,
+  "real_clock_evidence": {
+    "history": "../safe-uuid/arbitration-history.json",
+    "earlier_passes": "../safe-uuid/initial/uuid/compare-avito-run2.log",
+    "later_mixed": "../safe-uuid/initial/uuid/compare-ooze-run2.log",
+    "later_outcomes": [
+      "PASS",
+      "PASS",
+      "FAIL"
+    ],
+    "final_history_outcomes": [
+      "PASS",
+      "FAIL"
+    ]
+  },
+  "classification": "UNSTABLE_CLOCK_DEPENDENT",
+  "interpretation": "Clock input changes the unchanged upstream test verdict for this actual source mutation without any mutation engine. The existing real-clock history also contains PASS and FAIL for the same mutation/context. Three passing arbitrations did not establish a stable oracle; do not attribute this discrepancy to a gokaiju execution bug on that evidence.",
+  "limits": [
+    "Only the named upstream test was run under synthetic clocks; this is not a full-suite performance measurement.",
+    "Exact clock values of the original gokaiju and Avito invocations were not recorded, so their individual execution paths are not reconstructed.",
+    "Random UUID suffixes were not fixed; the observed backward timestamp precedes those bits and determines the assertion failure."
+  ],
+  "trace_fraction512": {
+    "first_return": {
+      "millisecond": 1700000000000,
+      "sequence": 2
+    },
+    "second_return_mutated": {
+      "millisecond": 1699999999999,
+      "sequence": 4095
+    },
+    "second_return_original": {
+      "millisecond": 1700000000000,
+      "sequence": 3
+    }
+  },
+  "safety": {
+    "peak_runtime_mib": 148.82104778289795,
+    "peak_load1": 3.3046875,
+    "cleanup": {
+      "path": "<TEMP>/gokaiju-additional",
+      "identity": [
+        16777232,
+        378818288
+      ],
+      "parent": "/private/tmp",
+      "parent_identity": [
+        16777232,
+        367144638
+      ],
+      "bytes_before": 79549803,
+      "bytes_removed": 79549803,
+      "removed": true,
+      "remaining_owned_processes": [],
+      "descendants_proven_gone": true
+    }
+  },
+  "production_code_changed": false
+}

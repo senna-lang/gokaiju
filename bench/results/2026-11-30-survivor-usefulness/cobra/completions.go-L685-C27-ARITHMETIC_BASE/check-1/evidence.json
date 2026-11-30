@@ -1,0 +1,69 @@
+{
+  "file": "completions.go",
+  "line": 685,
+  "column": 27,
+  "type": "ARITHMETIC_BASE",
+  "original_operator": "+",
+  "replacement_operator": "-",
+  "test_file": "survivor_completions_test.go",
+  "test_sha256": "cb83764cc9aff1303e3d292927d975bb62dfe3a95136b716267019e531ec67b8",
+  "run_regex": "^TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/completions.go-L685-C27-ARITHMETIC_BASE/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.459032083,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag_with_empty_value",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/shorthand_flag"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/completions.go-L685-C27-ARITHMETIC_BASE/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 1.115160458,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag_with_empty_value",
+      "TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/shorthand_flag"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText, TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag, TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/long_flag_with_empty_value, TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText/shorthand_flag"
+}

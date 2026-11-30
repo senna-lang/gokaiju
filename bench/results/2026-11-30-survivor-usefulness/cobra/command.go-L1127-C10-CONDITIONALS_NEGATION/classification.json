@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1127-C10-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`cmd != nil` を `== nil` にすると、Traverse が親フラグの解析エラーで cmd=nil を返したとき c が nil になり、ExecuteC が nil デリファレンスで panic する。TraverseChildren の親フラグが不正なとき、Execute がエラーと根コマンドを返し「Run 'root --help' for usage.」を出力することを確認するテストが検出する。",
+  "gap_id": "cobra-cmdA-09",
+  "gap_summary": "TraverseChildren で親フラグの解析に失敗したとき、ExecuteC が panic せずにエラーを返し、根コマンドに対する案内を出力することを確認するテストがない（既存は Traverse を直接呼ぶだけ）。",
+  "behavior_api": "Command.ExecuteC の戻り値（コマンドとエラー）とエラー出力（TraverseChildren=true）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

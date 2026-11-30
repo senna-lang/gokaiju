@@ -1,0 +1,26 @@
+package uuid
+
+import (
+	"testing"
+	"time"
+)
+
+// A version 7 UUID begins with the 48-bit Unix timestamp in milliseconds of the
+// moment it was generated (RFC 9562), so it must track the wall clock.
+func TestSurvivorVersion7TimestampTracksWallClock(t *testing.T) {
+	const slackMs = 1000 // tolerates scheduling delay and the monotonic bump
+	for i := 0; i < 100; i++ {
+		before := time.Now().UnixMilli()
+		u, err := NewV7()
+		after := time.Now().UnixMilli()
+		if err != nil {
+			t.Fatalf("NewV7: %v", err)
+		}
+		ms := int64(u[0])<<40 | int64(u[1])<<32 | int64(u[2])<<24 |
+			int64(u[3])<<16 | int64(u[4])<<8 | int64(u[5])
+		if ms < before-slackMs || ms > after+slackMs {
+			t.Fatalf("NewV7 #%d embeds unix ms %d (%s), want within %dms of wall clock [%d, %d]",
+				i, ms, time.UnixMilli(ms).UTC(), slackMs, before, after)
+		}
+	}
+}

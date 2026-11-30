@@ -1,0 +1,12 @@
+{
+  "id": "uuid/node_net.go-L23-C10-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "net.Interfaces のエラー判定が反転すると、成功した初回呼び出しが \"\", nil を返し（キャッシュは残る）、既存テストは初回が \"xyzzy\" の失敗ケースのため気づかない。キャッシュを空にして初回で実在名を指定するテストが元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-01",
+  "gap_summary": "SetNodeInterface が実在するインターフェースの6バイトMACアドレスをNode IDとして採用すること（名前指定・\"\"指定の両方）を確認するテストが既存になく、interface列挙・キャッシュ・アドレス長判定・採用判定の誤りがすべて素通りしていた。ホストに6バイトMAC付きのインターフェースがない場合はテストはskipする。",
+  "behavior_api": "SetNodeInterface(name)/NodeInterface()/NodeID() の戻り値（既存インターフェース名で true、NodeInterface()がその名前、NodeID()がそのMAC。\"\"指定では \"random\" にならない）",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

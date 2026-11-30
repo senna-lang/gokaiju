@@ -1,0 +1,12 @@
+{
+  "id": "cobra/flag_groups.go-L177-C15-CONDITIONALS_BOUNDARY",
+  "category": "test_gap",
+  "reason": "len(set) >= 1 を > 1 にするとフラグがちょうど1個指定された場合に 'at least one of the flags in the group ... is required' で失敗する。--a のみ・--b のみ・両方で成功し、無指定では失敗することを確認するテストで元コードは成功、変異コードは失敗した。",
+  "gap_id": "cobra-misc-11",
+  "gap_summary": "MarkFlagsOneRequired のグループで、ちょうど1個のフラグが指定された場合に検証を通過する（2個以上を要求しない）ことが未検証。",
+  "behavior_api": "Command.MarkFlagsOneRequired と Command.Execute",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

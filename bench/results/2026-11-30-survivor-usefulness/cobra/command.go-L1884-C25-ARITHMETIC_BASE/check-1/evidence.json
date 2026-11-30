@@ -1,0 +1,63 @@
+{
+  "file": "command.go",
+  "line": 1884,
+  "column": 25,
+  "type": "ARITHMETIC_BASE",
+  "original_operator": "-",
+  "replacement_operator": "+",
+  "test_file": "survivor_cmd_b_test.go",
+  "test_sha256": "245199acb6884c278ccfc41dc70ce8a811d3130478e7588c79d48e4959dbdcb7",
+  "run_regex": "^TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/command.go-L1884-C25-ARITHMETIC_BASE/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 0.501562083,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/command.go-L1884-C25-ARITHMETIC_BASE/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 1.095975666,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorParseFlagsDoesNotRepeatEarlierWarnings"
+}

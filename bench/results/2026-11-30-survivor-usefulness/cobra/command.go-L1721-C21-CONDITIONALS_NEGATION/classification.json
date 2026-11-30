@@ -1,0 +1,12 @@
+{
+  "id": "cobra/command.go-L1721-C21-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "`flagErrorBuf == nil` を `!= nil` に反転すると、LocalFlags を初めて呼んだ時に Flags() が使っているバッファとは別のバッファへ差し替わる。LocalFlags を実行前に呼んだコマンドで非推奨フラグの警告が表示されなくなるが既存テストは検出しなかった。",
+  "gap_id": "cobra-cmdB-05",
+  "gap_summary": "LocalFlags()/InheritedFlags() を実行前に呼んでも、非推奨フラグ使用時の警告が通常どおり出力されること（フラグ警告バッファが差し替わらないこと）を確認するテストがない。",
+  "behavior_api": "Command.LocalFlags と Command.Execute の非推奨フラグ警告出力",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "uuid/time.go-L110-C12-CONDITIONALS_NEGATION",
+  "category": "test_gap",
+  "reason": "oldSeq != clockSeq が == に反転すると、シーケンス変更時に最終時刻が消されず、設定した200ではなく201になる。カスタム時刻で決定的に確認でき、元コードPASS・変異FAILをharnessで確認した。",
+  "gap_id": "uuid-05",
+  "gap_summary": "SetClockSequence で新しいシーケンスを設定したあと、以前のシーケンスで使った時刻より前の時刻でも、設定した値がそのままUUIDに入ることを確認するテストが既存になかった。",
+  "behavior_api": "SetClockSequence(200) の後に過去時刻で NewV6WithTime したUUIDの ClockSequence() が200であること",
+  "evidence": "check-1",
+  "attempts": [
+    "check-1"
+  ]
+}

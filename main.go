@@ -1,6 +1,6 @@
 // Command gokaiju is a mutation testing tool for Go.
 //
-//	gokaiju [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
+//	gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
 //	gokaiju --version
 //
 // It mutates the five gremlins operators, runs the tests of each package
@@ -31,6 +31,7 @@ import (
 
 	"github.com/senna-lang/gokaiju/internal/pipeline"
 	"github.com/senna-lang/gokaiju/internal/report"
+	"github.com/senna-lang/gokaiju/internal/resultcache"
 	"github.com/senna-lang/gokaiju/internal/runner"
 )
 
@@ -53,7 +54,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("gokaiju", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: gokaiju [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...")
+		fmt.Fprintln(stderr, "usage: gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...")
 		fmt.Fprintln(stderr, "       gokaiju --version")
 		fs.PrintDefaults()
 	}
@@ -62,10 +63,22 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	output := fs.String("o", "", "write the gremlins-compatible JSON report to this file")
 	diff := fs.String("diff", "", "only mutate lines added or changed since this git reference (for example origin/main)")
 	showVersion := fs.Bool("version", false, "print the version and exit")
+	cache := fs.Bool("cache", false, "reuse complete package results with matching tracked inputs")
+	cacheDir := fs.String("cache-dir", "", "cache root outside the target module (requires --cache)")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return exitOK
 		}
+		return exitError
+	}
+	cacheDirSet := false
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "cache-dir" {
+			cacheDirSet = true
+		}
+	})
+	if cacheDirSet && !*cache {
+		fmt.Fprintln(stderr, "gokaiju: --cache-dir requires --cache")
 		return exitError
 	}
 	if *showVersion {
@@ -86,7 +99,23 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 
-	out, err := pipeline.Run(ctx, fs.Args(), pipeline.Options{Workers: *workers, TimeoutCoefficient: *coefficient, Diff: *diff})
+	opts := pipeline.Options{Workers: *workers, TimeoutCoefficient: *coefficient, Diff: *diff, Cache: *cache, CacheDir: *cacheDir, ReportPath: *output}
+	cacheWarned := false
+	opts.CacheWarning = func() {
+		if !cacheWarned {
+			cacheWarned = true
+			fmt.Fprintln(stderr, "gokaiju: result cache unavailable; continuing without affected cache entries")
+		}
+	}
+	if *cache {
+		var identityErr error
+		opts.Implementation, identityErr = resultcache.Implementation()
+		if identityErr != nil {
+			opts.Implementation = "unavailable"
+			opts.CacheWarning()
+		}
+	}
+	out, err := pipeline.Run(ctx, fs.Args(), opts)
 	switch {
 	case errors.Is(err, runner.ErrBaselineFails):
 		fmt.Fprintf(stderr, "gokaiju: %v\n", err)
@@ -99,18 +128,22 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 
-	if *output != "" {
-		if err := out.Report.WriteFile(*output); err != nil {
-			fmt.Fprintf(stderr, "gokaiju: write report: %v\n", err)
-			return exitError
-		}
-	}
 	if *diff != "" {
 		chosen := 0
 		for _, f := range out.Report.Files {
 			chosen += len(f.Mutations)
 		}
 		fmt.Fprintf(stdout, "diff %s: %d of %d mutants\n", *diff, chosen, out.Found)
+	}
+	if *cache {
+		fmt.Fprintf(stdout, "cache: %d hit packages, %d reused mutants\n", out.Cache.Hits, out.Cache.Reused)
+		for _, p := range out.Cache.Packages {
+			if p.Reason == "" {
+				fmt.Fprintf(stdout, "cache %s: %s\n", p.Package, p.State)
+			} else {
+				fmt.Fprintf(stdout, "cache %s: %s (%s)\n", p.Package, p.State, p.Reason)
+			}
+		}
 	}
 	report.Summary(stdout, out.Report, out.EmbeddedBuilds, out.FallbackBuilds)
 	return exitOK

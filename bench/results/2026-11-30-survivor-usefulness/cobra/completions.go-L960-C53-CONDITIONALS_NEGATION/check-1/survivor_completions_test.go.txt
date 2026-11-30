@@ -1,0 +1,103 @@
+package cobra
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func survivorComplete(t *testing.T, root *Command, args ...string) (stdout, stderr string) {
+	t.Helper()
+	var out, errOut bytes.Buffer
+	root.SetOut(&out)
+	root.SetErr(&errOut)
+	root.SetArgs(append([]string{ShellCompRequestCmd}, args...))
+	if err := root.Execute(); err != nil {
+		t.Fatalf("Execute(__complete %v): %v", args, err)
+	}
+	return out.String(), errOut.String()
+}
+
+// The __complete command reports directive values outside the defined bit
+// flags as an error; the first undefined value is the one right after the
+// highest defined flag (ShellCompDirectiveKeepOrder), while the highest
+// defined flag itself is still reported by name.
+func TestSurvivorCompleteReportsFirstUndefinedDirectiveAsError(t *testing.T) {
+	newRoot := func(directive ShellCompDirective) *Command {
+		return &Command{
+			Use: "survivor",
+			Run: func(*Command, []string) {},
+			ValidArgsFunction: func(*Command, []string, string) ([]Completion, ShellCompDirective) {
+				return []Completion{"a"}, directive
+			},
+		}
+	}
+
+	_, stderr := survivorComplete(t, newRoot(ShellCompDirectiveKeepOrder), "")
+	if !strings.Contains(stderr, "Completion ended with directive: ShellCompDirectiveKeepOrder") {
+		t.Errorf("highest defined directive must be reported by name, got stderr: %q", stderr)
+	}
+
+	undefined := ShellCompDirectiveKeepOrder << 1
+	stdout, stderr := survivorComplete(t, newRoot(undefined), "")
+	if !strings.Contains(stdout, ":64\n") {
+		t.Errorf("the directive value must still be printed for the shell script, got stdout: %q", stdout)
+	}
+	if !strings.Contains(stderr, "ERROR: unexpected ShellCompDirective value: 64") {
+		t.Errorf("undefined directive 64 must be reported as an error, got stderr: %q", stderr)
+	}
+}
+
+// Completing a flag value written as --flag=value hands only the text after
+// the equals sign to the flag's completion function.
+func TestSurvivorFlagValueCompletionAfterEqualsReceivesOnlyValueText(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		arg  string
+		want string
+	}{
+		{"long flag", "--color=gr", "gr"},
+		{"long flag with empty value", "--color=", ""},
+		{"shorthand flag", "-c=gr", "gr"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := &Command{Use: "survivor", Run: func(*Command, []string) {}}
+			root.Flags().StringP("color", "c", "", "")
+
+			var received []string
+			err := root.RegisterFlagCompletionFunc("color", func(_ *Command, _ []string, toComplete string) ([]Completion, ShellCompDirective) {
+				received = append(received, toComplete)
+				return []Completion{"green", "red"}, ShellCompDirectiveNoFileComp
+			})
+			if err != nil {
+				t.Fatalf("RegisterFlagCompletionFunc: %v", err)
+			}
+
+			survivorComplete(t, root, tc.arg)
+
+			if len(received) != 1 || received[0] != tc.want {
+				t.Errorf("completion function received toComplete %q, want exactly [%q]", received, tc.want)
+			}
+		})
+	}
+}
+
+// CompDebug appends the message to the file named by BASH_COMP_DEBUG_FILE.
+func TestSurvivorCompDebugWritesToConfiguredFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "comp-debug.log")
+	t.Setenv("BASH_COMP_DEBUG_FILE", path)
+
+	CompDebug("first message", false)
+	CompDebug("second message", false)
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("CompDebug must create the debug file named by BASH_COMP_DEBUG_FILE: %v", err)
+	}
+	got := string(data)
+	if !strings.Contains(got, "[Debug] first message") || !strings.Contains(got, "[Debug] second message") {
+		t.Errorf("debug file does not contain both messages: %q", got)
+	}
+}

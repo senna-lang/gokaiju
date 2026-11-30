@@ -1,0 +1,63 @@
+{
+  "file": "bash_completions.go",
+  "line": 511,
+  "column": 27,
+  "type": "CONDITIONALS_NEGATION",
+  "original_operator": "==",
+  "replacement_operator": "!=",
+  "test_file": "survivor_bash_test.go",
+  "test_sha256": "ce411fa07431ad9f3ce4a3f0978dee7460b11384d94d2e2666371173b18f989c",
+  "run_regex": "^TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot$",
+  "pkg": ".",
+  "go_version": "go version go1.25.7 darwin/arm64",
+  "goflags": "-p=1",
+  "gotoolchain": "go1.25.7",
+  "original": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/bash_completions.go-L511-C27-CONDITIONALS_NEGATION/check-1/overlay-original.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 1.235260459,
+    "log": "original.log",
+    "passed_tests": [
+      "TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot"
+    ],
+    "failed_tests": [],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "mutant": {
+    "command": [
+      "go",
+      "test",
+      "-overlay=<HOME>/Documents/Repos/gokaiju/bench/results/2026-11-30-survivor-usefulness/cobra/bash_completions.go-L511-C27-CONDITIONALS_NEGATION/check-1/overlay-mutant.json",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot$",
+      "-timeout",
+      "2m0s",
+      "."
+    ],
+    "exit": 1,
+    "seconds": 1.0757315,
+    "log": "mutant.log",
+    "passed_tests": [],
+    "failed_tests": [
+      "TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot"
+    ],
+    "build_failed": false,
+    "timed_out": false
+  },
+  "demonstrated": true,
+  "reason": "passes on the original source, fails on the mutant: TestSurvivorBashCompletionValueFlagsGetEqualsSuffixAndBoolFlagsDoNot"
+}

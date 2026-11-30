@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L1105-C48-CONDITIONALS_NEGATION",
+  "category": "low_value",
+  "reason": "`!= \"cobra.test\"` を `==` にすると、os.Args[0] が cobra.test のときだけ os.Args[1:] を使うようになり、振る舞いは変わる（check-1: os.Args[0]=cobra.test のとき引数を無視することを検出できた）。ただしこれは cobra 自身のテストバイナリで go test のフラグを解釈させないための回避策（#155）で、利用者に見える振る舞いではないため、固定する価値は低い。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "cobra/command.go-L1350-C15-CONDITIONALS_BOUNDARY",
+  "category": "equivalent",
+  "reason": "`usageLen > max` を `>=` にしても、等しいときの代入は同じ値を書き戻すだけで no-op なので、どの入力でも commandsMaxUseLen は変わらない。UsagePadding のテストは変異版でも通った（check-1）。",
+  "gap_id": null,
+  "evidence": null,
+  "attempts": [
+    "check-1"
+  ]
+}
