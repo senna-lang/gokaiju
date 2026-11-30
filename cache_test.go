@@ -365,9 +365,14 @@ func TestCacheCLIUsageAndNoCacheIO(t *testing.T) {
 		t.Fatalf("symlink-inside root accepted: %s", out.stdout)
 	}
 	// An unusable default root must be completely irrelevant without --cache.
+	// Keep Go's own build cache usable when XDG_CACHE_HOME points at a file.
+	goCache, err := exec.Command("go", "env", "GOCACHE").Output()
+	if err != nil {
+		t.Fatalf("resolve Go build cache: %v", err)
+	}
 	bad := filepath.Join(t.TempDir(), "file")
 	cachePut(t, bad, "not a directory")
-	out, _ = cacheRun(t, f, false, []string{"XDG_CACHE_HOME=" + bad})
+	out, _ = cacheRun(t, f, false, []string{"GOCACHE=" + strings.TrimSpace(string(goCache)), "XDG_CACHE_HOME=" + bad})
 	cacheAssertSuccess(t, out)
 	if strings.Contains(out.stderr, "cache") {
 		t.Fatal("no-cache tried storage", out.stderr)
