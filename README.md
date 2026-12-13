@@ -111,7 +111,7 @@ Move `gokaiju` to a directory on your `PATH`. Each archive includes the MIT lice
 ## Usage
 
 ```sh
-gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
+gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [--timings] [-o report.json] <package>...
 gokaiju --version
 ```
 
@@ -122,6 +122,15 @@ gokaiju --version
 - `--diff REF`: only the mutants on lines added or changed since the git reference `REF` (`origin/main`, for example). See "Only the lines you changed" below.
 - `--cache`: reuse complete package results when the build, mutation plan, execution settings and tracked runtime inputs match.
 - `--cache-dir DIR`: choose a cache root outside the target module; requires `--cache`.
+- `--timings`: after a successful run, print one timings line to standard error. The summary, the JSON report and the verdicts stay the same.
+
+With `--timings`, that line is:
+
+```
+timings: other=0.010000s build=1.200000s list=0.050000s suite=0.300000s solo=0.800000s mutants=4.000000s total=6.360000s
+```
+
+Every key is always present. Values are non-overlapping wall time, summed across packages, in seconds with six decimal places. `build` is the embedded build, including retries. `list` is test listing. `suite` is the unmutated full suite. `solo` is tests profiled alone, counted as one parallel block. `mutants` is every mutant decision, including fallback builds and confirmation. `other` is the rest (loading packages, `--diff`, analysis, cache lookups and anything else outside those phases). `total` is the same interval as `elapsed_time` in the JSON report. Without `--timings` the line is not printed.
 
 The summary goes to standard output; its last line tells how many test binaries were built:
 
@@ -255,7 +264,9 @@ The JSON has the shape of gremlins' report (`go_module`, `files[].mutations[].{t
 ## Development
 
 ```sh
-go build ./... && go vet ./... && go test ./...
+go build ./... && go vet ./... && go test -count=1 ./...
 ```
 
-`testdata/<name>/` are small modules of their own (so they are not part of `go test ./...` of this repository). Each documents, next to the code, why every mutant is detected or not, and `want.json` fixes the expected position, operator and status of each mutant. `e2e_test.go` builds the command and checks them.
+`-count=1` is required. The `go test` result cache can still hit when only production code changed, because a subprocess build is not a package dependency of the test.
+
+`testdata/<name>/` are small modules of their own (so they are not part of `go test ./...` of this repository). Each documents, next to the code, why every mutant is detected or not, and `want.json` fixes the expected position, operator and status of each mutant. `e2e/e2e_test.go` builds the command and checks them.

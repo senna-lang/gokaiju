@@ -1,4 +1,4 @@
-package main
+package e2e
 
 import (
 	"bytes"
@@ -352,7 +352,7 @@ func TestCacheCLIUsageAndNoCacheIO(t *testing.T) {
 	f := newCacheFixture(t)
 	for _, extra := range [][]string{{"--cache-dir", f.cache}, {"--cache", "--cache-dir", filepath.Join(f.module, "cache")}} {
 		out, _ := cacheRun(t, f, false, nil, extra...)
-		if out.code != exitError {
+		if out.code != 1 {
 			t.Fatalf("usage error exited %d: %s", out.code, out.stdout)
 		}
 	}
@@ -361,7 +361,7 @@ func TestCacheCLIUsageAndNoCacheIO(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, _ := cacheRun(t, f, false, nil, "--cache", "--cache-dir", filepath.Join(link, "new-cache"))
-	if out.code != exitError {
+	if out.code != 1 {
 		t.Fatalf("symlink-inside root accepted: %s", out.stdout)
 	}
 	// An unusable default root must be completely irrelevant without --cache.
@@ -409,7 +409,7 @@ func TestCacheCLIBaselineFailurePublishesNothing(t *testing.T) {
 	f := newCacheFixture(t)
 	replaceInFile(t, filepath.Join(f.module, "b", "b_test.go"), "!= 5", "!= 6")
 	out, _ := cacheRun(t, f, true, nil)
-	if out.code != exitBaseline || len(cacheEntries(t, f.cache)) != 0 {
+	if out.code != 2 || len(cacheEntries(t, f.cache)) != 0 {
 		t.Fatalf("failed baseline published cache or wrong exit: %d, %s", out.code, out.stderr)
 	}
 }
@@ -443,7 +443,7 @@ func TestCacheCLIInterruptedRunPublishesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	err := cmd.Wait()
-	if ctx.Err() != nil || exitCode(t, err) != exitError {
+	if ctx.Err() != nil || exitCode(t, err) != 1 {
 		t.Fatal("interruption did not complete cleanly", output.String())
 	}
 	if len(cacheEntries(t, f.cache)) != 0 {
@@ -518,7 +518,7 @@ func TestCacheCLIReportFailureDoesNotPublish(t *testing.T) {
 	for _, cached := range []bool{false, true} {
 		f := newCacheFixture(t)
 		out, _ := cacheRun(t, f, cached, nil, "-o", t.TempDir())
-		if out.code != exitError || out.stdout != "" || !strings.Contains(out.stderr, "gokaiju: write report:") {
+		if out.code != 1 || out.stdout != "" || !strings.Contains(out.stderr, "gokaiju: write report:") {
 			t.Fatalf("report failure changed behavior: %#v", out)
 		}
 		if len(cacheEntries(t, f.cache)) != 0 {
@@ -539,7 +539,7 @@ func TestCacheCLIReportFailureDoesNotPublish(t *testing.T) {
 	}
 	cachePut(t, filepath.Join(f.module, "a", "testdata", "input"), "loose")
 	out, _ = cacheRun(t, f, true, nil, "-o", t.TempDir())
-	if out.code != exitError {
+	if out.code != 1 {
 		t.Fatal("report failure succeeded")
 	}
 	for path, want := range before {

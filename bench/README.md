@@ -548,3 +548,65 @@ private repository URLs with placeholders. The public repository has a fresh
 history; the recorded development revisions are not public checkout references.
 The target list in `targets.sh` uses the corresponding public source snapshot.
 Raw traces are not included. Some excluded timings are listed for provenance.
+
+## PR diff CI benchmark
+
+`bench/ci-diff.sh` times a one-line `--diff HEAD` run, the shape of a small PR
+check, against `go test -count=1` on the same package. It does not compare
+other tools and does not write `bench/results/`.
+
+```
+bash bench/ci-diff.sh                  # cobra, uuid, and gokaiju/report
+bash bench/ci-diff.sh cobra            # one of cobra, uuid, gokaiju
+bash bench/ci-diff.sh uuid
+bash bench/ci-diff.sh gokaiju
+RUNS=3 WORKERS=2 bash bench/ci-diff.sh uuid
+```
+
+Pins come from `bench/targets.sh`. Each target is a fresh temporary clone at
+that commit, outside this checkout (`/tmp`, deleted on exit). The pin is
+fetched with `git fetch --depth 1` of that commit and nothing wider: a `file:`
+URI of this repository when `git cat-file` already has the commit, otherwise
+the pin URL. There is no second fetch. The developer checkout and git index
+are not modified.
+
+One inline comment, `// ci-diff`, is appended to a line whose operators are
+killed in the published runs, so `--diff HEAD` selects those operators and no
+others:
+
+| CLI | Pin | Edited line |
+| --- | --- | --- |
+| `cobra` | `cobra` | `args.go:35` |
+| `uuid` | `uuid` | `marshal.go:19` |
+| `gokaiju` | `gokaiju/report` | `internal/report/report.go:104` |
+
+Clone, the comment, building gokaiju from this tree, and one untimed
+`go test -count=1` (module download) are setup. They are not in the medians.
+Each of `RUNS` (default 3) then runs, on the edited tree:
+
+```
+go test -count=1 <package>
+gokaiju --timings --diff HEAD --workers N -o report.json <package>
+```
+
+`WORKERS` defaults to 2. Target commands (`go test` and gokaiju on the clone)
+run with `GOWORK=off` and `TARGET_GOTOOLCHAIN` (default `go1.25.7`). Target
+`GOFLAGS` is fixed to `-count=1` so the workload stays comparable; inherited
+`GOFLAGS` (including `go env -w` and flags such as `-run` or `-skip`) and Git
+path variables are intentionally ignored. The gokaiju binary is built with the
+host toolchain.
+
+A selection of 0 mutants, more than 8, or any mutant not on the edited line
+fails the target. Verdict drift is any coordinate (`file:line:column type`)
+whose status is not the same in every run; it is printed and fails the run.
+
+Raw logs (`baseline-runN.log`, `gokaiju-runN.stdout`, `gokaiju-runN.stderr`),
+JSON reports, and `summary.txt` / `summary.json` are kept under
+`bench/work/ci-diff/<UTC>/` (git-ignored). The summary gives per-run times and
+medians of the baseline wall time, the gokaiju wall time, the ratio of those
+medians (`median(gokaiju wall) / median(baseline wall)`, not the median of the
+per-run ratios), and each `--timings` phase (`other`, `build`, `list`,
+`suite`, `solo`, `mutants`, `total`). Setup and the gokaiju binary build are
+labeled excluded. Exit 0
+when every selected target passes, 1 on a failed command, a bad selection, or
+drift, 2 on a bad command line.

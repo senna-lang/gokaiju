@@ -102,6 +102,28 @@ type Options struct {
 	// directory goes first in the PATH of every run, as `go test` does, so a
 	// test that starts `go` starts that one. Empty leaves PATH alone.
 	GoRoot string
+	// MeasureTimes, when non-nil, is updated by a successful Measure with the
+	// monotonic wall time of listing, of the unmutated suite, and of the solo
+	// block (one parallel wait, not the sum of the tests). Test and Baseline
+	// do not touch it: confirmation runs belong to the caller's execution block.
+	MeasureTimes *MeasureTimes
+}
+
+// MeasureTimes sums Measure's phase wall times across sequential calls.
+// It is not safe for concurrent Measure calls.
+type MeasureTimes struct {
+	List  time.Duration
+	Suite time.Duration
+	Solo  time.Duration
+}
+
+func (t *MeasureTimes) add(list, suite, solo time.Duration) {
+	if t == nil {
+		return
+	}
+	t.List += list
+	t.Suite += suite
+	t.Solo += solo
 }
 
 const (
@@ -223,6 +245,7 @@ func route(tests []string, full map[int]struct{}, id int) ([]string, bool) {
 func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	opts = opts.withDefaults()
 
+	listAt := time.Now()
 	listing, err := execute(ctx, bin, request{
 		args:    []string{"-test.list=.*"},
 		limit:   baselineTimeout,
@@ -236,8 +259,10 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 		return nil, err
 	}
 	names := parseList(listing.text)
+	listTook := time.Since(listAt)
 
 	ran := newRanTests()
+	suiteAt := time.Now()
 	full, err := execute(ctx, bin, request{
 		args:    runArgs(nil),
 		limit:   baselineTimeout,
@@ -252,8 +277,10 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	if err := baselineError(ctx, "running the suite", full, baselineTimeout); err != nil {
 		return nil, err
 	}
+	suiteTook := time.Since(suiteAt)
 
 	singleLimit := opts.limit(full.elapsed)
+	soloAt := time.Now()
 	solo := make([]result, len(names))
 	soloOK := make([]bool, len(names))
 	var (
@@ -287,6 +314,7 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 		}()
 	}
 	wg.Wait()
+	soloTook := time.Since(soloAt)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -319,6 +347,7 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 			p.probeTests[id] = append(p.probeTests[id], name)
 		}
 	}
+	opts.MeasureTimes.add(listTook, suiteTook, soloTook)
 	return p, nil
 }
 

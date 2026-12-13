@@ -94,6 +94,25 @@ type Outcome struct {
 	// report has only those of them that lie on changed lines.
 	Found int
 	Cache CacheStats
+	// Timings is the monotonic wall time of this run. Total is the duration
+	// recorded as the report's elapsed time. The other fields are
+	// non-overlapping totals summed across packages; Other is the residual
+	// (load, diff, analysis, cache and everything else outside those phases).
+	Timings Timings
+}
+
+// Timings is monotonic, non-overlapping wall time. Build is the embedded
+// build, retries included. List is test listing. Suite is the unmutated full
+// suite. Solo is individual test profiling, one parallel block per package.
+// Mutants is every mutant decision, fallback builds and confirmation included.
+type Timings struct {
+	Other   time.Duration
+	Build   time.Duration
+	List    time.Duration
+	Suite   time.Duration
+	Solo    time.Duration
+	Mutants time.Duration
+	Total   time.Duration
 }
 
 type CacheStats struct {
@@ -110,7 +129,8 @@ type CachePackage struct {
 
 // Run mutation-tests the packages matched by patterns (see resolvePatterns).
 // An error wrapping runner.ErrBaselineFails means the tests of a package fail
-// without any mutant.
+// without any mutant. On success, Outcome.Timings.Total is the same duration
+// passed to report.Build as the elapsed time.
 func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error) {
 	start := time.Now()
 	if opts.Workers <= 0 {
@@ -145,11 +165,13 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 	if err != nil {
 		return nil, err
 	}
+	phases := &runner.MeasureTimes{}
 	run := &runState{
 		opts:   opts,
-		runner: runner.Options{Workers: opts.Workers, TimeoutCoefficient: opts.TimeoutCoefficient, GoRoot: goRoot},
+		runner: runner.Options{Workers: opts.Workers, TimeoutCoefficient: opts.TimeoutCoefficient, GoRoot: goRoot, MeasureTimes: phases},
 		// All packages belong to one module (see loadPackages).
-		pool: sandbox.NewPool(pkgs[0].ModuleDir, filepath.Join(tmp, "sandbox"), opts.Workers),
+		pool:   sandbox.NewPool(pkgs[0].ModuleDir, filepath.Join(tmp, "sandbox"), opts.Workers),
+		phases: phases,
 	}
 	defer run.pool.Close()
 	if opts.Cache {
@@ -196,7 +218,10 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	result := report.Build(pkgs[0].Module, pkgs[0].ModuleDir, mutants, time.Since(start))
+	// Same instant the report records. Phase clocks already stopped, so Other
+	// is the residual of this interval.
+	elapsed := time.Since(start)
+	result := report.Build(pkgs[0].Module, pkgs[0].ModuleDir, mutants, elapsed)
 	if opts.ReportPath != "" {
 		if err := result.WriteFile(opts.ReportPath); err != nil {
 			return nil, fmt.Errorf("write report: %w", err)
@@ -215,7 +240,22 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 		Sandbox:           run.pool.Stats(),
 		Found:             run.found,
 		Cache:             cacheStats,
+		Timings:           phaseTimings(elapsed, run.buildTime, run.phases, run.mutantsTime),
 	}, nil
+}
+
+// phaseTimings builds the non-overlapping totals. other is the residual of
+// total, which is the report's elapsed time, not a separately stopped clock.
+func phaseTimings(total time.Duration, build time.Duration, phases *runner.MeasureTimes, mutants time.Duration) Timings {
+	return Timings{
+		Other:   total - build - phases.List - phases.Suite - phases.Solo - mutants,
+		Build:   build,
+		List:    phases.List,
+		Suite:   phases.Suite,
+		Solo:    phases.Solo,
+		Mutants: mutants,
+		Total:   total,
+	}
 }
 
 // useGoTmpDir makes dir and sets GOTMPDIR to it, replacing a value the user
@@ -278,6 +318,11 @@ type runState struct {
 	cache            *resultcache.Store
 	cacheWarned      bool
 	cacheUnavailable string
+	// phases is also runner.Options.MeasureTimes. buildTime and mutantsTime
+	// are written only on the goroutine that runs prepare and execute.
+	phases      *runner.MeasureTimes
+	buildTime   time.Duration
+	mutantsTime time.Duration
 }
 
 // preparedPackage is a package ready for its mutants to be executed.
@@ -315,10 +360,13 @@ func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir s
 		return pp, nil
 	}
 
+	buildAt := time.Now()
 	binPath, err := r.buildEmbedded(ctx, plan, workDir)
 	if err != nil {
 		return nil, err
 	}
+	// The whole call, including a retry after mutants move to Fallback.
+	r.buildTime += time.Since(buildAt)
 	if binPath == "" {
 		// No test files: nothing can reach any mutant.
 		pp.cacheState.Reason = "no test binary"
@@ -501,6 +549,10 @@ func (r *runState) execute(parent context.Context, pp *preparedPackage) error {
 	if pp.cacheHit {
 		return nil
 	}
+	// One parallel block per package: fallback builds and confirmation runs
+	// are inside it, so their wall time is not added again.
+	decideAt := time.Now()
+	defer func() { r.mutantsTime += time.Since(decideAt) }()
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 

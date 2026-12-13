@@ -111,7 +111,7 @@ tar -xzf gokaiju_0.2.0_darwin_arm64.tar.gz
 ## 使い方
 
 ```sh
-gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
+gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [--timings] [-o report.json] <package>...
 gokaiju --version
 ```
 
@@ -122,6 +122,15 @@ gokaiju --version
 - `--diff REF`: git の参照 `REF`（`origin/main` など）から追加・変更した行にある変異体だけを調べます。詳しくは下の「変更した行だけを調べる」にあります。
 - `--cache`: ビルド入力・変異一覧・実行設定・追跡した実行時入力が一致するパッケージの結果を再利用します。
 - `--cache-dir DIR`: 保存先を検査対象モジュールの外に指定します。`--cache` との併用が必要です。
+- `--timings`: 成功した実行のあと、標準エラーに所要時間を 1 行出します。要約、JSON レポート、判定は変わりません。
+
+`--timings` を付けると、その行は次の形です。
+
+```
+timings: other=0.010000s build=1.200000s list=0.050000s suite=0.300000s solo=0.800000s mutants=4.000000s total=6.360000s
+```
+
+キーは常に揃います。値は重ならない実時間をパッケージごとに合計したもので、秒の小数 6 桁です。`build` は埋め込みビルドで、コンパイラに拒まれてやり直した回も含みます。`list` はテスト一覧の取得です。`suite` は変異体を入れないテスト全体の 1 回です。`solo` はテストを 1 つずつ測る時間で、並列に流したまとまりを 1 区間として数えます。`mutants` は変異体の判定すべてで、個別ビルドと生き残りの確認を含みます。`other` は残りです。パッケージの読み込み、`--diff`、解析、結果キャッシュの照合など、上の区間に入らない時間がここに入ります。`total` は JSON レポートの `elapsed_time` と同じ区間です。`--timings` がなければこの行は出ません。
 
 要約は標準出力に出ます。最後の行は、ビルドしたテストバイナリの数です。
 
@@ -275,7 +284,9 @@ JSON は gremlins のレポートと同じ形です（`go_module`、`files[].mut
 ## 開発
 
 ```sh
-go build ./... && go vet ./... && go test ./...
+go build ./... && go vet ./... && go test -count=1 ./...
 ```
 
-`testdata/<name>/` は、それぞれ独立した小さなモジュールです（そのため、このリポジトリの `go test ./...` には含まれません）。各変異体がなぜ検出されるのか、されないのかをコードの横に書いてあり、`want.json` が各変異体の位置・演算子・状態の期待値を固定しています。`e2e_test.go` がコマンドをビルドして、これらを確認します。
+`-count=1` が必要です。本番コードだけを変えても、`go test` の結果キャッシュが当たることがあります。子プロセスのビルドは、テストのパッケージ依存に入らないためです。
+
+`testdata/<name>/` は、それぞれ独立した小さなモジュールです（そのため、このリポジトリの `go test ./...` には含まれません）。各変異体がなぜ検出されるのか、されないのかをコードの横に書いてあり、`want.json` が各変異体の位置・演算子・状態の期待値を固定しています。`e2e/e2e_test.go` がコマンドをビルドして、これらを確認します。

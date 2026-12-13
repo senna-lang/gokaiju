@@ -5,8 +5,12 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 )
+
+type outcome struct {
+	stdout, stderr string
+	code           int
+}
 
 func runDocsTest(args ...string) outcome {
 	var stdout, stderr strings.Builder
@@ -72,12 +76,5 @@ func TestDocsHelp(t *testing.T) {
 	out = runDocsTest("--help")
 	if out.code != 0 || !strings.Contains(out.stderr, "gokaiju docs list") {
 		t.Errorf("--help: %+v", out)
-	}
-}
-
-func TestRedBaselineHint(t *testing.T) {
-	out := gokaiju(t, 60*time.Second, "./testdata/redbaseline")
-	if out.code != 2 || !strings.Contains(out.stderr, "go test -count=1 .") || !strings.Contains(out.stderr, "gokaiju docs show troubleshooting") {
-		t.Errorf("baseline failure: exit %d, stderr %q", out.code, out.stderr)
 	}
 }
