@@ -11,6 +11,11 @@ Four things make it fast:
 - **Cheap copies.** Tests run in a copy of the module; copies are made with the file system's clone (reflink) and reused as long as they are left clean.
 - **The test binary is run directly.** No `go test` is started per mutant.
 
+**Using gokaiju:** [Choose what to scan](docs/workflow.md) · [Interpret a mutation report](docs/report.md) · [Diagnose a failed or empty scan](docs/troubleshooting.md).
+
+Without a checkout, run `gokaiju docs list` to discover the guides included in your installed version, then `gokaiju docs show workflow` to read one offline.
+To scan a package directory named `docs`, pass `./docs` instead of the reserved command name.
+
 ## What is mutation testing
 
 Change one operator in the code (the changed version is a *mutant*) and see whether the tests notice. If a test fails, the change is detected (`KILLED`). If they all pass, nothing checks that spot (`LIVED`). It finds what coverage cannot: lines that are executed but never verified.

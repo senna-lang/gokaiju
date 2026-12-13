@@ -2,6 +2,8 @@
 //
 //	gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...
 //	gokaiju --version
+//	gokaiju docs list
+//	gokaiju docs show TOPIC
 //
 // It mutates the five gremlins operators, runs the tests of each package
 // against every mutant and prints a summary to standard output. With -o it
@@ -51,11 +53,15 @@ func main() {
 
 // run is main without the process: it returns the exit status.
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "docs" {
+		return runDocs(args[1:], stdout, stderr)
+	}
 	fs := flag.NewFlagSet("gokaiju", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "usage: gokaiju [--cache] [--cache-dir DIR] [--workers N] [--timeout-coefficient X] [--diff REF] [-o report.json] <package>...")
 		fmt.Fprintln(stderr, "       gokaiju --version")
+		fmt.Fprintln(stderr, "       gokaiju docs list   (list offline guides)")
 		fs.PrintDefaults()
 	}
 	workers := fs.Int("workers", runtime.NumCPU(), "number of mutants run at the same time")
@@ -119,6 +125,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	switch {
 	case errors.Is(err, runner.ErrBaselineFails):
 		fmt.Fprintf(stderr, "gokaiju: %v\n", err)
+		fmt.Fprintln(stderr, "From the affected package directory, run `go test -count=1 .` to see the failure. For help, run `gokaiju docs show troubleshooting`.")
 		return exitBaseline
 	case ctx.Err() != nil:
 		fmt.Fprintln(stderr, "gokaiju: interrupted")
