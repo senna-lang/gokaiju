@@ -513,6 +513,47 @@ func subsetLog(t *testing.T, path string) []string {
 	return lines
 }
 
+// assertAttempts checks the run counts against the process log and that work
+// time is recorded only for a kind that ran. Durations are not fixed.
+func assertAttempts(t *testing.T, rec *AttemptRecorder, first, confirm, retry, check int64) {
+	t.Helper()
+	got := []AttemptStat{rec.First(), rec.Confirm(), rec.Retry(), rec.Check()}
+	want := []int64{first, confirm, retry, check}
+	names := []string{"first", "confirm", "retry", "check"}
+	for i, st := range got {
+		if st.Runs != want[i] {
+			t.Errorf("%s runs = %d, want %d", names[i], st.Runs, want[i])
+		}
+		if (st.Runs == 0) != (st.Work == 0) {
+			t.Errorf("%s runs = %d, work = %s; want work only when a run was counted", names[i], st.Runs, st.Work)
+		}
+	}
+	if fb := rec.Fallback(); fb.Runs != 0 || fb.Work != 0 {
+		t.Errorf("fallback = %+v, want zero", fb)
+	}
+}
+
+// Fixed durations are summed per kind. Another kind's add does not land in
+// the first bucket, and untouched kinds stay zero. This does not read the clock.
+func TestAttemptRecorderSumsFixedDurationsPerKind(t *testing.T) {
+	rec := &AttemptRecorder{}
+	rec.add(kindFirst, 3*time.Millisecond)
+	rec.add(kindFirst, 7*time.Millisecond)
+	rec.add(kindCheck, 11*time.Millisecond)
+
+	if got := rec.First(); got.Runs != 2 || got.Work != 10*time.Millisecond {
+		t.Errorf("first = %+v, want 2 runs summing to 10ms", got)
+	}
+	if got := rec.Check(); got.Runs != 1 || got.Work != 11*time.Millisecond {
+		t.Errorf("check = %+v, want 1 run of 11ms", got)
+	}
+	for _, got := range []AttemptStat{rec.Confirm(), rec.Retry(), rec.Fallback()} {
+		if got.Runs != 0 || got.Work != 0 {
+			t.Errorf("untouched kind = %+v, want zero", got)
+		}
+	}
+}
+
 // subsetSetup measures the subset fixture with its run log switched on.
 func subsetSetup(t *testing.T) (Binary, *Profile, string) {
 	t.Helper()
@@ -544,7 +585,8 @@ func TestNarrowedSetThatFailsWithoutAMutantIsNotTrusted(t *testing.T) {
 		t.Fatalf("Route(1) = %v, %v; want [TestA TestB]", tests, covered)
 	}
 
-	got, err := Test(context.Background(), bin, 1, Site{}, tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 1, Site{}, tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived (the narrowed failure was not the mutant's)", got, err)
 	}
@@ -552,6 +594,7 @@ func TestNarrowedSetThatFailsWithoutAMutantIsNotTrusted(t *testing.T) {
 	if got := subsetLog(t, log); !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q\nwant   %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 0, 1, 1)
 }
 
 // A narrowed set that passes without a mutant is trusted when it fails with
@@ -564,8 +607,10 @@ func TestNarrowedSetThatPassesWithoutAMutantIsTrustedAndCheckedOnce(t *testing.T
 		t.Fatalf("Route(3) = %v, want [TestA TestC]", tests)
 	}
 	run := "-test.run=^(TestA|TestC)$"
+	rec := &AttemptRecorder{}
+	opts := Options{Attempts: rec}
 	for range 2 {
-		got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, Options{})
+		got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, opts)
 		if err != nil || got != mutant.Killed {
 			t.Fatalf("verdict = %s, %v; want Killed", got, err)
 		}
@@ -577,6 +622,7 @@ func TestNarrowedSetThatPassesWithoutAMutantIsTrustedAndCheckedOnce(t *testing.T
 	if got := subsetLog(t, log); !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q\nwant   %q", got, want)
 	}
+	assertAttempts(t, rec, 2, 0, 0, 1)
 }
 
 // A set of one test needs no check: Measure ran it alone without a mutant and
@@ -588,25 +634,29 @@ func TestSingleTestSetIsNotCheckedWithoutAMutant(t *testing.T) {
 	if !reflect.DeepEqual(tests, []string{"TestA"}) {
 		t.Fatalf("Route(2) = %v, want [TestA]", tests)
 	}
-	got, err := Test(context.Background(), bin, 2, Site{}, tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 2, Site{}, tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Killed {
 		t.Fatalf("verdict = %s, %v; want Killed", got, err)
 	}
 	if got, want := subsetLog(t, log), []string{"2 " + allArgs + " -test.run=^(TestA)$"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q, want only the mutant's run %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 0, 0, 0)
 }
 
 // Sets are checked once even when many mutants ask at the same time.
 func TestSetCheckIsSharedByConcurrentMutants(t *testing.T) {
 	bin, prof, log := subsetSetup(t)
 	tests, _ := prof.Route(3)
+	rec := &AttemptRecorder{}
+	opts := Options{Attempts: rec}
 	var wg sync.WaitGroup
 	for range 6 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, Options{}); err != nil || got != mutant.Killed {
+			if got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, opts); err != nil || got != mutant.Killed {
 				t.Errorf("verdict = %s, %v; want Killed", got, err)
 			}
 		}()
@@ -621,6 +671,7 @@ func TestSetCheckIsSharedByConcurrentMutants(t *testing.T) {
 	if checks != 1 {
 		t.Errorf("the set was checked %d times, want once", checks)
 	}
+	assertAttempts(t, rec, 6, 0, 0, 1)
 }
 
 // When the tests that reach a mutant are all the tests, narrowing is pointless:
@@ -631,13 +682,15 @@ func TestWholeSuiteIsNotRunNarrowedFirst(t *testing.T) {
 	if !covered || len(tests) != len(prof.Tests()) {
 		t.Fatalf("Route(4) = %v, %v; want every test", tests, covered)
 	}
-	got, err := Test(context.Background(), bin, 4, Site{}, tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 4, Site{}, tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived", got, err)
 	}
 	if got, want := subsetLog(t, log), []string{"4 " + allArgs}; !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q, want %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 0, 0, 0)
 }
 
 // A test that fails the ordinary way leaves its directory as it was, so the
@@ -1169,7 +1222,8 @@ func TestSurvivorIsConfirmedByTheTestsThatReachItsSite(t *testing.T) {
 	if !reflect.DeepEqual(tests, []string{"TestPrep"}) {
 		t.Fatalf("Route(1) = %v, want [TestPrep]", tests)
 	}
-	got, err := Test(context.Background(), bin, 1, MutantSite(1), tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 1, MutantSite(1), tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Killed {
 		t.Fatalf("verdict = %s, %v; want Killed by TestNeeds", got, err)
 	}
@@ -1181,6 +1235,7 @@ func TestSurvivorIsConfirmedByTheTestsThatReachItsSite(t *testing.T) {
 	if got := logLines(t, log); !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q\nwant   %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 1, 0, 1)
 }
 
 // A confirmation set that is the set already run is not run twice. In the
@@ -1192,13 +1247,15 @@ func TestSurvivorWhoseConfirmationIsTheSetAlreadyRunIsNotRunAgain(t *testing.T) 
 	if !reflect.DeepEqual(tests, []string{"TestOther"}) {
 		t.Fatalf("Route(3) = %v, want [TestOther]", tests)
 	}
-	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived", got, err)
 	}
 	if got, want := logLines(t, log), []string{"3 " + markedRun("TestOther")}; !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q, want only %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 0, 0, 0)
 }
 
 // Without per-test reach the survivor is confirmed by the whole suite, as
@@ -1207,7 +1264,8 @@ func TestSurvivorIsConfirmedByTheWholeSuiteWithoutPerTestReach(t *testing.T) {
 	t.Setenv("MARKED_FLAT", "1")
 	bin, prof, log := markedSetup(t, false)
 	tests, _ := prof.Route(3)
-	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived", got, err)
 	}
@@ -1215,6 +1273,7 @@ func TestSurvivorIsConfirmedByTheWholeSuiteWithoutPerTestReach(t *testing.T) {
 	if got := logLines(t, log); !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q\nwant   %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 1, 0, 0)
 }
 
 // A confirmation set that fails without a mutant is not used: the tests that
@@ -1223,7 +1282,8 @@ func TestSurvivorIsConfirmedByTheWholeSuiteWithoutPerTestReach(t *testing.T) {
 func TestConfirmationThatFailsWithoutAMutantFallsBackToTheWholeSuite(t *testing.T) {
 	bin, prof, log := markedSetup(t, true)
 	tests, _ := prof.Route(3)
-	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{})
+	rec := &AttemptRecorder{}
+	got, err := Test(context.Background(), bin, 3, MutantSite(3), tests, prof, Options{Attempts: rec})
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived", got, err)
 	}
@@ -1236,6 +1296,7 @@ func TestConfirmationThatFailsWithoutAMutantFallsBackToTheWholeSuite(t *testing.
 	if got := logLines(t, log); !reflect.DeepEqual(got, want) {
 		t.Errorf("runs = %q\nwant   %q", got, want)
 	}
+	assertAttempts(t, rec, 1, 1, 1, 1)
 }
 
 // Baseline reports a suite that fails without any instrumentation variable.

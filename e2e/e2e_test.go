@@ -12,7 +12,7 @@
 // Each fixture documents, next to the code, why every mutant is detected or
 // not; want.json holds those verdicts (position, operator, status), so a
 // mismatch means gokaiju changed behaviour, not that a value moved.
-package main
+package e2e
 
 import (
 	"bytes"
@@ -36,14 +36,39 @@ import (
 
 var gokaijuBin string
 
+// TestMain builds the command once, outside the repository, and runs every
+// test from the repository root, where testdata/ lives.
 func TestMain(m *testing.M) {
+	wd, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+	root := wd
+	for {
+		if _, err := os.Stat(filepath.Join(root, "go.mod")); err == nil {
+			break
+		}
+		parent := filepath.Dir(root)
+		if parent == root {
+			fmt.Fprintf(os.Stderr, "gokaiju e2e: go.mod not found above %s\n", wd)
+			os.Exit(1)
+		}
+		root = parent
+	}
 	dir, err := os.MkdirTemp("", "gokaiju-e2e-*")
 	if err != nil {
 		panic(err)
 	}
 	gokaijuBin = filepath.Join(dir, "gokaiju")
-	if out, err := exec.Command("go", "build", "-o", gokaijuBin, ".").CombinedOutput(); err != nil {
+	cmd := exec.Command("go", "build", "-o", gokaijuBin, ".")
+	cmd.Dir = root
+	if out, err := cmd.CombinedOutput(); err != nil {
 		os.Stderr.Write(out)
+		os.RemoveAll(dir)
+		os.Exit(1)
+	}
+	if err := os.Chdir(root); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.RemoveAll(dir)
 		os.Exit(1)
 	}
@@ -539,6 +564,13 @@ func TestRedBaseline(t *testing.T) {
 	}
 	if _, err := os.Stat(reportPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("report file exists after a baseline failure (stat error: %v)", err)
+	}
+}
+
+func TestRedBaselineHint(t *testing.T) {
+	out := gokaiju(t, 60*time.Second, "./testdata/redbaseline")
+	if out.code != 2 || !strings.Contains(out.stderr, "go test -count=1 .") || !strings.Contains(out.stderr, "gokaiju docs show troubleshooting") {
+		t.Errorf("baseline failure: exit %d, stderr %q", out.code, out.stderr)
 	}
 }
 
