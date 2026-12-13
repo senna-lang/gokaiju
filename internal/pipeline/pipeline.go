@@ -72,6 +72,10 @@ type Options struct {
 	// ReportPath, when nonempty, is written before cache candidates publish.
 	// It is an output location, never part of the result fingerprint.
 	ReportPath string
+	// AttemptTimings opts into per-package attempt accounting on Outcome.
+	// It does not change which mutants run, and it is not part of the cache
+	// identity or the report.
+	AttemptTimings bool
 }
 
 // Outcome is the result of a run.
@@ -99,6 +103,24 @@ type Outcome struct {
 	// non-overlapping totals summed across packages; Other is the residual
 	// (load, diff, analysis, cache and everything else outside those phases).
 	Timings Timings
+	// PackageTimings is set only when AttemptTimings is set: one row per
+	// package that had selected mutations, in package order. A cache hit is a
+	// zero row. Packages with no selected mutations are omitted. These
+	// durations are not added to Timings or the report.
+	PackageTimings []PackageTiming
+}
+
+// PackageTiming is one selected package's mutant-execution accounting.
+// MutantsWall is the same execution-block wall delta added to Timings.Mutants
+// for that package, or zero on a cache hit.
+type PackageTiming struct {
+	Package       string
+	MutantsWall   time.Duration
+	First         runner.AttemptStat
+	Confirm       runner.AttemptStat
+	Retry         runner.AttemptStat
+	Check         runner.AttemptStat
+	FallbackBuild runner.AttemptStat
 }
 
 // Timings is monotonic, non-overlapping wall time. Build is the embedded
@@ -241,7 +263,30 @@ func Run(ctx context.Context, patterns []string, opts Options) (*Outcome, error)
 		Found:             run.found,
 		Cache:             cacheStats,
 		Timings:           phaseTimings(elapsed, run.buildTime, run.phases, run.mutantsTime),
+		PackageTimings:    packageTimings(prepared),
 	}, nil
+}
+
+// packageTimings reads the recorders attached while preparing. A package
+// without one had no selected mutations and is omitted. Cache hits keep a
+// recorder but never enter the execution block, so the row is zero.
+func packageTimings(prepared []*preparedPackage) []PackageTiming {
+	var rows []PackageTiming
+	for _, pp := range prepared {
+		if pp.attempts == nil {
+			continue
+		}
+		rows = append(rows, PackageTiming{
+			Package:       pp.pkg.ImportPath,
+			MutantsWall:   pp.mutantsWall,
+			First:         pp.attempts.First(),
+			Confirm:       pp.attempts.Confirm(),
+			Retry:         pp.attempts.Retry(),
+			Check:         pp.attempts.Check(),
+			FallbackBuild: pp.attempts.Fallback(),
+		})
+	}
+	return rows
 }
 
 // phaseTimings builds the non-overlapping totals. other is the residual of
@@ -338,6 +383,11 @@ type preparedPackage struct {
 	identity   resultcache.Identity
 	inputs     *resultcache.Collector
 	cacheState CachePackage
+	// attempts is non-nil when AttemptTimings is set and the package has
+	// selected mutants, including a package whose mutants are all rejected.
+	// mutantsWall is the execution-block delta, zero on a cache hit.
+	attempts    *runner.AttemptRecorder
+	mutantsWall time.Duration
 }
 
 // runnable reports whether the package has a test binary to run mutants with.
@@ -356,6 +406,11 @@ func (r *runState) prepare(ctx context.Context, pkg *schemata.Package, workDir s
 		})
 	}
 	pp := &preparedPackage{pkg: pkg, plan: plan, workDir: workDir, cacheState: CachePackage{Package: pkg.ImportPath, State: "bypass", Reason: "no runnable mutations"}}
+	// Attach before the hasWork return: a plan of only rejected mutants is
+	// selected and must still appear as a package row, without a build.
+	if r.opts.AttemptTimings && len(plan.Mutants) > 0 {
+		pp.attempts = &runner.AttemptRecorder{}
+	}
 	if !hasWork(plan) {
 		return pp, nil
 	}
@@ -552,7 +607,11 @@ func (r *runState) execute(parent context.Context, pp *preparedPackage) error {
 	// One parallel block per package: fallback builds and confirmation runs
 	// are inside it, so their wall time is not added again.
 	decideAt := time.Now()
-	defer func() { r.mutantsTime += time.Since(decideAt) }()
+	defer func() {
+		d := time.Since(decideAt)
+		r.mutantsTime += d
+		pp.mutantsWall = d
+	}()
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 
@@ -614,7 +673,7 @@ func (r *runState) decide(ctx context.Context, pp *preparedPackage, m *mutant.Mu
 		return mutant.NotCovered, nil
 	}
 	if m.Mode == mutant.Embedded {
-		return r.test(ctx, pp.bin, m.ID, siteOf(m), tests, pp.prof)
+		return r.test(ctx, pp.bin, m.ID, siteOf(m), tests, pp.prof, pp.attempts)
 	}
 
 	dir, err := os.MkdirTemp(pp.workDir, fmt.Sprintf("mutant%d-", m.ID))
@@ -631,7 +690,14 @@ func (r *runState) decide(ctx context.Context, pp *preparedPackage, m *mutant.Mu
 	if err != nil {
 		return "", err
 	}
+	var buildAt time.Time
+	if pp.attempts != nil {
+		buildAt = time.Now()
+	}
 	res, err := gobuild.TestBinary(ctx, pp.pkg.Dir, overlay, nil, dir, out)
+	if pp.attempts != nil {
+		pp.attempts.AddFallback(time.Since(buildAt))
+	}
 	if err != nil {
 		return "", fmt.Errorf("build mutant %d (%s:%d:%d): %w", m.ID, m.File, m.Line, m.Column, err)
 	}
@@ -646,13 +712,15 @@ func (r *runState) decide(ctx context.Context, pp *preparedPackage, m *mutant.Mu
 		return "", err
 	}
 	bin.Inputs = pp.inputs
-	return r.test(ctx, bin, 0, siteOf(m), tests, pp.prof)
+	return r.test(ctx, bin, 0, siteOf(m), tests, pp.prof, pp.attempts)
 }
 
 // test runs one binary and discards the verdict of a cancelled run, which the
 // runner reports as TimedOut.
-func (r *runState) test(ctx context.Context, bin runner.Binary, activeID int, site runner.Site, tests []string, prof *runner.Profile) (mutant.Status, error) {
-	status, err := runner.Test(ctx, bin, activeID, site, tests, prof, r.runner)
+func (r *runState) test(ctx context.Context, bin runner.Binary, activeID int, site runner.Site, tests []string, prof *runner.Profile, attempts *runner.AttemptRecorder) (mutant.Status, error) {
+	opts := r.runner
+	opts.Attempts = attempts
+	status, err := runner.Test(ctx, bin, activeID, site, tests, prof, opts)
 	if cerr := ctx.Err(); cerr != nil {
 		return "", cerr
 	}

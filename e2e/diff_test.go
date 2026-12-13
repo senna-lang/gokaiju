@@ -313,17 +313,110 @@ func parseTimingsLine(t *testing.T, stderr string) map[string]float64 {
 	return found[0]
 }
 
+// packageTimingRe is one --timings package row. Counts are captured so the
+// test parses them; a string match alone would not.
+var packageTimingRe = regexp.MustCompile(
+	`^timings package="((?:[^"\\]|\\.)*)" mutants_wall=(\d+\.\d{6})s ` +
+		`first_runs=(\d+) first_work=(\d+\.\d{6})s ` +
+		`confirm_runs=(\d+) confirm_work=(\d+\.\d{6})s ` +
+		`retry_runs=(\d+) retry_work=(\d+\.\d{6})s ` +
+		`check_runs=(\d+) check_work=(\d+\.\d{6})s ` +
+		`fallback_builds=(\d+) fallback_build_work=(\d+\.\d{6})s$`)
+
+type packageTiming struct {
+	pkg               string
+	mutantsWall       float64
+	firstRuns         int64
+	firstWork         float64
+	confirmRuns       int64
+	retryRuns         int64
+	checkRuns         int64
+	fallbackBuilds    int64
+	fallbackBuildWork float64
+}
+
+func parsePackageTimings(t *testing.T, stderr string) []packageTiming {
+	t.Helper()
+	var rows []packageTiming
+	for _, line := range strings.Split(stderr, "\n") {
+		if !strings.HasPrefix(line, "timings package=") {
+			continue
+		}
+		m := packageTimingRe.FindStringSubmatch(line)
+		if m == nil {
+			t.Fatalf("package timings line: %q", line)
+		}
+		pkg, err := strconv.Unquote(`"` + m[1] + `"`)
+		if err != nil {
+			t.Fatalf("package timings package: %v", err)
+		}
+		wall, err := strconv.ParseFloat(m[2], 64)
+		if err != nil {
+			t.Fatalf("package timings mutants_wall: %v", err)
+		}
+		firstRuns, err := strconv.ParseInt(m[3], 10, 64)
+		if err != nil {
+			t.Fatalf("package timings first_runs: %v", err)
+		}
+		firstWork, err := strconv.ParseFloat(m[4], 64)
+		if err != nil {
+			t.Fatalf("package timings first_work: %v", err)
+		}
+		confirmRuns, err := strconv.ParseInt(m[5], 10, 64)
+		if err != nil {
+			t.Fatalf("package timings confirm_runs: %v", err)
+		}
+		retryRuns, err := strconv.ParseInt(m[7], 10, 64)
+		if err != nil {
+			t.Fatalf("package timings retry_runs: %v", err)
+		}
+		checkRuns, err := strconv.ParseInt(m[9], 10, 64)
+		if err != nil {
+			t.Fatalf("package timings check_runs: %v", err)
+		}
+		fallbackBuilds, err := strconv.ParseInt(m[11], 10, 64)
+		if err != nil {
+			t.Fatalf("package timings fallback_builds: %v", err)
+		}
+		fallbackWork, err := strconv.ParseFloat(m[12], 64)
+		if err != nil {
+			t.Fatalf("package timings fallback_build_work: %v", err)
+		}
+		rows = append(rows, packageTiming{
+			pkg: pkg, mutantsWall: wall,
+			firstRuns: firstRuns, firstWork: firstWork,
+			confirmRuns: confirmRuns, retryRuns: retryRuns, checkRuns: checkRuns,
+			fallbackBuilds: fallbackBuilds, fallbackBuildWork: fallbackWork,
+		})
+	}
+	return rows
+}
+
+func assertNoPackageTimings(t *testing.T, stderr string) {
+	t.Helper()
+	if strings.Contains(stderr, "timings package=") {
+		t.Errorf("package timings line:\n%s", stderr)
+	}
+}
+
 // --timings is opt-in. On a nonempty fixture the line has every phase to six
 // decimals, the subprocess phases are positive, the phases sum to total within
 // rounding, total matches the report elapsed time, and the builds line and
-// verdicts match the run without it. An empty --diff does not build, list, or
-// run the suite or solo tests. A failed scan prints no timings line.
+// verdicts match the run without it. That run also prints one package row for
+// the fixture, with a positive first-run count and elapsed work, and that
+// row's mutants wall equals the aggregate mutants phase. const records exactly
+// two fallback builds. An empty --diff does not build, list, or run the suite
+// or solo tests, and prints no package row. A diff that selects only a mutant
+// already known not to compile does not build, and still prints one package
+// row with zero attempt counts. A failed scan prints no timings line and no
+// package row.
 func TestTimingsOptIn(t *testing.T) {
 	plain, plainReport := mutate(t, "basic")
 	timed, timedReport := mutate(t, "basic", "--timings")
 	if strings.Contains(plain.stderr, "timings:") {
 		t.Errorf("timings line without --timings:\n%s", plain.stderr)
 	}
+	assertNoPackageTimings(t, plain.stderr)
 	if lastLine(plain.stdout) != lastLine(timed.stdout) {
 		t.Errorf("last builds line = %q with --timings, %q without", lastLine(timed.stdout), lastLine(plain.stdout))
 	}
@@ -349,6 +442,79 @@ func TestTimingsOptIn(t *testing.T) {
 	if d := math.Abs(phases["total"] - timedReport.ElapsedTime); d > 1e-6 {
 		t.Errorf("timings total %.6f, elapsed_time %v", phases["total"], timedReport.ElapsedTime)
 	}
+	rows := parsePackageTimings(t, timed.stderr)
+	if len(rows) != 1 {
+		t.Fatalf("basic package timings rows = %d, want 1\n%s", len(rows), timed.stderr)
+	}
+	if rows[0].pkg != "example.com/gokaiju/basic" {
+		t.Errorf("package timings package = %q, want example.com/gokaiju/basic", rows[0].pkg)
+	}
+	if rows[0].firstRuns <= 0 {
+		t.Errorf("basic first_runs = %d, want > 0", rows[0].firstRuns)
+	}
+	if rows[0].firstWork <= 0 {
+		t.Errorf("basic first_work = %.6f, want > 0", rows[0].firstWork)
+	}
+	if d := math.Abs(rows[0].mutantsWall - phases["mutants"]); d > 1e-6 {
+		t.Errorf("basic mutants_wall %.6f, aggregate mutants %.6f", rows[0].mutantsWall, phases["mutants"])
+	}
+	if strings.Contains(timed.stdout, "timings package=") || strings.Contains(timed.stdout, "timings:") {
+		t.Errorf("timings on stdout:\n%s", timed.stdout)
+	}
+
+	// const mutants cannot be embedded, so each is a separate build.
+	constOut, _ := mutate(t, "const", "--timings")
+	parseTimingsLine(t, constOut.stderr)
+	constRows := parsePackageTimings(t, constOut.stderr)
+	if len(constRows) != 1 {
+		t.Fatalf("const package timings rows = %d, want 1\n%s", len(constRows), constOut.stderr)
+	}
+	if constRows[0].pkg != "example.com/gokaiju/const" {
+		t.Errorf("package timings package = %q, want example.com/gokaiju/const", constRows[0].pkg)
+	}
+	if constRows[0].fallbackBuilds != 2 {
+		t.Errorf("const fallback_builds = %d, want 2", constRows[0].fallbackBuilds)
+	}
+	if constRows[0].fallbackBuildWork <= 0 {
+		t.Errorf("const fallback_build_work = %.6f, want > 0", constRows[0].fallbackBuildWork)
+	}
+
+	// Join's string subtraction is rejected before any build. A comment on
+	// that line is the only diff, so --diff selects that one mutant.
+	nvDir := committed(t, "notviable")
+	replaceInFile(t, filepath.Join(nvDir, "notviable.go"),
+		"func Join(a, b string) string { return a + b }",
+		"func Join(a, b string) string { return a + b } // selected")
+	nvOut, nvReport := runOn(t, nvDir, "--timings", "--diff", "HEAD")
+	if nvOut.code != 0 {
+		t.Fatalf("notviable diff exit %d\nstdout:\n%s\nstderr:\n%s", nvOut.code, nvOut.stdout, nvOut.stderr)
+	}
+	if nvReport.MutantsTotal != 1 || nvReport.MutantsNotViable != 1 || len(nvReport.Files) != 1 || len(nvReport.Files[0].Mutations) != 1 {
+		t.Fatalf("notviable diff report: total %d, not viable %d, files %d", nvReport.MutantsTotal, nvReport.MutantsNotViable, len(nvReport.Files))
+	}
+	if nvReport.Files[0].Mutations[0].Status != string(mutant.NotViable) {
+		t.Errorf("notviable diff status = %s, want NOT VIABLE", nvReport.Files[0].Mutations[0].Status)
+	}
+	if !hasLine(nvOut.stdout, "builds: 0 embedded + 0 fallback") {
+		t.Errorf("notviable diff built something:\n%s", nvOut.stdout)
+	}
+	nvPhases := parseTimingsLine(t, nvOut.stderr)
+	for _, key := range []string{"build", "list", "suite", "solo"} {
+		if nvPhases[key] != 0 {
+			t.Errorf("notviable diff timings %s = %.6f, want 0", key, nvPhases[key])
+		}
+	}
+	nvRows := parsePackageTimings(t, nvOut.stderr)
+	if len(nvRows) != 1 {
+		t.Fatalf("notviable package timings rows = %d, want 1\n%s", len(nvRows), nvOut.stderr)
+	}
+	if nvRows[0].pkg != "example.com/gokaiju/notviable" {
+		t.Errorf("package timings package = %q, want example.com/gokaiju/notviable", nvRows[0].pkg)
+	}
+	if nvRows[0].firstRuns != 0 || nvRows[0].confirmRuns != 0 || nvRows[0].retryRuns != 0 || nvRows[0].checkRuns != 0 || nvRows[0].fallbackBuilds != 0 {
+		t.Errorf("notviable attempt counts = first %d confirm %d retry %d check %d fallback %d, want all zero",
+			nvRows[0].firstRuns, nvRows[0].confirmRuns, nvRows[0].retryRuns, nvRows[0].checkRuns, nvRows[0].fallbackBuilds)
+	}
 
 	dir := committed(t, "redbaseline")
 	out, got := runOn(t, dir, "--timings", "--diff", "HEAD")
@@ -364,6 +530,7 @@ func TestTimingsOptIn(t *testing.T) {
 			t.Errorf("empty diff timings %s = %.6f, want 0", key, empty[key])
 		}
 	}
+	assertNoPackageTimings(t, out.stderr)
 
 	// The same module without --diff: its tests fail, and no timings line is printed.
 	failed, _ := runOn(t, dir, "--timings")
@@ -373,4 +540,5 @@ func TestTimingsOptIn(t *testing.T) {
 	if strings.Contains(failed.stderr, "timings:") {
 		t.Errorf("failed scan printed timings:\n%s", failed.stderr)
 	}
+	assertNoPackageTimings(t, failed.stderr)
 }

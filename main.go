@@ -10,8 +10,9 @@
 // also writes a gremlins-compatible JSON report. The last line of the summary
 // is "builds: <a> embedded + <b> fallback".
 //
-// With --timings a successful run also prints one line to standard error, and
-// nothing else changes (stdout, the report and the verdicts included):
+// With --timings a successful run also prints timings to standard error, and
+// nothing else changes (stdout, the report and the verdicts included). The
+// first line is unchanged:
 //
 //	timings: other=<s> build=<s> list=<s> suite=<s> solo=<s> mutants=<s> total=<s>
 //
@@ -20,6 +21,16 @@
 // build, retries included), list (test listing), suite (the unmutated full
 // run), solo (tests profiled alone, one parallel block) and mutants (every
 // decision, fallback builds and confirmation included).
+//
+// One further line follows for each package that had selected mutants:
+//
+//	timings package=<q> mutants_wall=<s> first_runs=<n> first_work=<s> confirm_runs=<n> confirm_work=<s> retry_runs=<n> retry_work=<s> check_runs=<n> check_work=<s> fallback_builds=<n> fallback_build_work=<s>
+//
+// work is the sum of elapsed attempts, sandbox included, and can exceed
+// mutants_wall when attempts run in parallel. confirm is the second execution
+// after a passing first run. retry follows an invalid subset. check is one
+// real unmutated run. fallback is a separate build. A cache hit is zeros. A
+// package with no selected mutants has no line.
 //
 // With --diff only the mutants on lines added or changed since the git
 // reference REF take part; the line "diff REF: <n> of <m> mutants" comes before
@@ -118,7 +129,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return exitError
 	}
 
-	opts := pipeline.Options{Workers: *workers, TimeoutCoefficient: *coefficient, Diff: *diff, Cache: *cache, CacheDir: *cacheDir, ReportPath: *output}
+	opts := pipeline.Options{Workers: *workers, TimeoutCoefficient: *coefficient, Diff: *diff, Cache: *cache, CacheDir: *cacheDir, ReportPath: *output, AttemptTimings: *timings}
 	cacheWarned := false
 	opts.CacheWarning = func() {
 		if !cacheWarned {
@@ -168,6 +179,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	report.Summary(stdout, out.Report, out.EmbeddedBuilds, out.FallbackBuilds)
 	if *timings {
 		fmt.Fprintln(stderr, timingsLine(out.Timings))
+		for _, row := range out.PackageTimings {
+			fmt.Fprintln(stderr, packageTimingLine(row))
+		}
 	}
 	return exitOK
 }
@@ -181,6 +195,17 @@ func timingsLine(t pipeline.Timings) string {
 
 func seconds(d time.Duration) string {
 	return fmt.Sprintf("%.6fs", d.Seconds())
+}
+
+// packageTimingLine is one --timings row. The aggregate line stays timingsLine.
+func packageTimingLine(p pipeline.PackageTiming) string {
+	return fmt.Sprintf("timings package=%q mutants_wall=%s first_runs=%d first_work=%s confirm_runs=%d confirm_work=%s retry_runs=%d retry_work=%s check_runs=%d check_work=%s fallback_builds=%d fallback_build_work=%s",
+		p.Package, seconds(p.MutantsWall),
+		p.First.Runs, seconds(p.First.Work),
+		p.Confirm.Runs, seconds(p.Confirm.Work),
+		p.Retry.Runs, seconds(p.Retry.Work),
+		p.Check.Runs, seconds(p.Check.Work),
+		p.FallbackBuild.Runs, seconds(p.FallbackBuild.Work))
 }
 
 // version is the module version the binary was built from, as the go command
