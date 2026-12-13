@@ -38,6 +38,18 @@ CLI = {'cobra': 'cobra', 'uuid': 'uuid', 'gokaiju': 'gokaiju/report'}
 # A one-line edit is a handful of operators. A package-sized diff is not.
 SMALL_MAX = 8
 COMMENT = ' // ci-diff'
+# compare sizes. small is the existing one-line EDITS entry. Other sizes are
+# every operator line of these files in
+# bench/results/2026-11-26-apple-m2/<target>/gokaiju-run1.json.
+COMPARE_FILES = {
+    ('cobra', 'small'): ('args.go',),
+    ('uuid', 'small'): ('marshal.go',),
+    ('cobra', 'medium'): ('args.go',),
+    ('uuid', 'medium'): ('node.go', 'node_net.go', 'null.go'),
+    ('cobra', 'large'): ('args.go', 'cobra.go', 'bash_completions.go'),
+    ('uuid', 'large'): ('uuid.go', 'time.go', 'version7.go'),
+}
+COMPARE_RANGES = {'small': (1, 10), 'medium': (11, 50), 'large': (51, 200)}
 PHASES = ('other', 'build', 'list', 'suite', 'solo', 'mutants', 'total')
 TIMINGS_RE = re.compile(
     r'^timings: other=(\d+\.\d{6})s build=(\d+\.\d{6})s list=(\d+\.\d{6})s '
@@ -421,6 +433,265 @@ def measure(spec, ctx):
     return record
 
 
+def published_selection(root, target, size):
+    path = root / 'bench' / 'results' / '2026-11-26-apple-m2' / target / 'gokaiju-run1.json'
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        raise Failure('published coordinates: %s' % exc)
+    files = COMPARE_FILES[(target, size)]
+    only_file, only_line = EDITS[target] if size == 'small' else (None, None)
+    by_file = {name: set() for name in files}
+    keys = []
+    for item in data.get('files') or []:
+        name = item.get('file_name')
+        if name not in by_file:
+            continue
+        for mut in item.get('mutations') or []:
+            line = mut.get('line')
+            if only_line is not None and (name != only_file or line != only_line):
+                continue
+            by_file[name].add(line)
+            keys.append((name, line, mut.get('column'), mut.get('type')))
+    if size == 'small' and (set(by_file) != {only_file} or by_file.get(only_file) != {only_line}):
+        raise Failure('small edit is not the existing one line %s:%s' % (only_file, only_line))
+    if any(not by_file[name] for name in files):
+        raise Failure('published coordinates missing a chosen file')
+    if len(keys) != len(set(keys)):
+        raise Failure('duplicate published coordinate')
+    lo, hi = COMPARE_RANGES[size]
+    if not lo <= len(keys) <= hi:
+        raise Failure('published selection %d outside %d..%d' % (len(keys), lo, hi))
+    return by_file, keys
+
+
+def verify_comment_edit(dest, hooks, by_file):
+    names = git(hooks, ['-C', str(dest), 'diff', '--name-only', 'HEAD']).stdout.decode().split()
+    others = git(
+        hooks, ['-C', str(dest), 'ls-files', '--others', '--exclude-standard', '-z']
+    ).stdout.split(b'\0')
+    others = [name.decode() for name in others if name]
+    want_files = sorted(by_file)
+    if sorted(names) != want_files or others:
+        raise Failure('changed files %s untracked %s, want %s' % (sorted(names), others, want_files))
+    diff = git(hooks, ['-C', str(dest), 'diff', '-U0', 'HEAD']).stdout.decode('utf-8', 'replace')
+    got = []
+    current = None
+    for line in diff.splitlines():
+        if line.startswith('diff --git '):
+            parts = line.split(' b/', 1)
+            current = parts[1] if len(parts) == 2 else None
+            continue
+        match = re.match(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@', line)
+        if match and current:
+            start = int(match.group(1))
+            count = int(match.group(2) or '1')
+            got.extend((current, start + i) for i in range(count))
+    expect = sorted((name, line_no) for name, lines in by_file.items() for line_no in lines)
+    if sorted(got) != expect:
+        raise Failure('line set got %s want %s' % (sorted(got), expect))
+
+
+def package_counts(stderr):
+    found = []
+    rx = re.compile(
+        r'^timings package="(?:[^"\\]|\\.)*" mutants_wall=\d+\.\d{6}s '
+        r'first_runs=(\d+) first_work=\d+\.\d{6}s '
+        r'confirm_runs=\d+ confirm_work=\d+\.\d{6}s '
+        r'retry_runs=\d+ retry_work=\d+\.\d{6}s '
+        r'check_runs=(\d+) check_work=\d+\.\d{6}s '
+        r'fallback_builds=\d+ fallback_build_work=\d+\.\d{6}s$'
+    )
+    for line in stderr.decode('utf-8', 'replace').splitlines():
+        match = rx.match(line.strip())
+        if match:
+            found.append((int(match.group(2)), int(match.group(1))))
+    if len(found) != 1:
+        raise Failure('want one package timings line, got %d' % len(found))
+    return found[0]
+
+
+def pair_drift(baseline_runs, probe_runs):
+    if not baseline_runs:
+        return []
+    first = baseline_runs[0]
+    keys = set(first)
+    for coords in baseline_runs[1:] + probe_runs:
+        keys.update(coords)
+    drift = []
+    ordered = sorted(keys, key=lambda k: (str(k[0]), k[1] or 0, k[2] or 0, str(k[3])))
+    for key in ordered:
+        base = [coords.get(key, 'MISSING') for coords in baseline_runs]
+        probe = [coords.get(key, 'MISSING') for coords in probe_runs]
+        first_status = first.get(key, 'MISSING')
+        if any(status != first_status for status in base + probe):
+            drift.append({
+                'coordinate': coord_text(key),
+                'first_baseline': first_status,
+                'baseline': base,
+                'probe': probe,
+            })
+    return drift
+
+
+def compare(argv):
+    # Paired A/B of `go build .` vs `go build -tags=fastestprobe .`. Result
+    # cache stays off (no --cache). Tool build and go-test warmup are excluded.
+    target = argv[3] if len(argv) > 3 else ''
+    size = argv[4] if len(argv) > 4 else ''
+    payload = {
+        'target': target,
+        'size': size,
+        'selected': None,
+        'runs': None,
+        'baseline_wall_s': [],
+        'probe_wall_s': [],
+        'baseline_mutants_s': [],
+        'probe_mutants_s': [],
+        'check_runs': {'baseline': [], 'probe': []},
+        'first_runs': {'baseline': [], 'probe': []},
+        'histogram': {},
+        'drift': [],
+    }
+    errors = []
+    out = None
+    tmp = None
+    extra = {}
+    baseline_coords = []
+    probe_coords = []
+    try:
+        root = Path(argv[1]).resolve()
+        stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + os.urandom(3).hex()
+        out = root / 'bench' / 'work' / 'ci-diff' / stamp
+        out.mkdir(parents=True)
+        if len(argv) != 5 or (target, size) not in COMPARE_FILES:
+            raise Failure('invalid selection %r %r' % (target, size))
+        runs = positive_int('RUNS', 3)
+        workers = positive_int('WORKERS', 2)
+        payload['runs'] = runs
+        pins = load_pins(root)
+        pin = pins[target]
+        by_file, keys = published_selection(root, target, size)
+        want = set(keys)
+        payload['selected'] = len(keys)
+        tmp = Path(tempfile.mkdtemp(prefix='gokaiju-ci-diff-', dir='/tmp'))
+        hooks = tmp / 'hooks'
+        hooks.mkdir()
+        bins = {}
+        # Comparison builds only: pin toolchain/GOWORK, drop inherited GOFLAGS
+        # (e.g. -tags=fastestprobe) so baseline is not built with the probe tag.
+        build_env = target_env()
+        build_env['GOFLAGS'] = ''
+        for label, tags in (('baseline', ['-tags=']), ('probe', ['-tags=fastestprobe'])):
+            bin_path = tmp / 'bin' / label
+            bin_path.parent.mkdir(exist_ok=True)
+            log('building %s (excluded)' % label)
+            started = time.monotonic()
+            built = subprocess.run(
+                ['go', 'build'] + tags + ['-o', str(bin_path), '.'],
+                cwd=str(root), env=build_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            extra['build_%s_s' % label] = time.monotonic() - started
+            (out / ('build-%s.log' % label)).write_bytes(built.stdout + built.stderr)
+            if built.returncode != 0:
+                raise Failure('go build %s failed' % (tags[0] if tags else '.'))
+            bins[label] = bin_path
+        env = target_env()
+        (out / 'env.txt').write_text(
+            'invocation: bash bench/ci-diff.sh compare %s %s\nruns: %d\nworkers: %d\n'
+            'TARGET_GOTOOLCHAIN: %s\nGOWORK: %s\nGOFLAGS: %s\ncache: off\n'
+            'baseline_sha256: %s\nprobe_sha256: %s\n' % (
+                target, size, runs, workers, env['GOTOOLCHAIN'], env['GOWORK'], env['GOFLAGS'],
+                hashlib.sha256(bins['baseline'].read_bytes()).hexdigest(),
+                hashlib.sha256(bins['probe'].read_bytes()).hexdigest()))
+        dest = tmp / 'src' / target
+        clone_pin(dest, pin['url'], pin['commit'], root, hooks)
+
+        def reset_edit():
+            git(hooks, ['-C', str(dest), 'checkout', '--quiet', '--', '.'])
+            git(hooks, ['-C', str(dest), 'clean', '-fdq'])
+            for rel, lines in by_file.items():
+                for line_no in sorted(lines):
+                    apply_comment(dest, rel, line_no)
+            verify_comment_edit(dest, hooks, by_file)
+
+        reset_edit()
+        log('%s warmup go test (excluded)' % target)
+        warm_s, warm = timed(['go', 'test', '-count=1', pin['package']], dest, env)
+        (out / 'warmup.log').write_bytes(warm.stdout + warm.stderr)
+        extra['warmup_s'] = warm_s
+        if warm.returncode != 0:
+            raise Failure('warmup go test failed (exit %d)' % warm.returncode)
+        lo, hi = COMPARE_RANGES[size]
+
+        def one(label, run_i):
+            reset_edit()
+            report = out / ('%s-run%d.json' % (label, run_i))
+            log('%s %s run %d/%d' % (target, label, run_i, runs))
+            cmd = [
+                str(bins[label]), '--timings', '--diff', 'HEAD', '--workers', str(workers),
+                '-o', str(report), pin['package'],
+            ]
+            wall, proc = timed(cmd, dest, env)
+            (out / ('%s-run%d.stdout' % (label, run_i))).write_bytes(proc.stdout)
+            (out / ('%s-run%d.stderr' % (label, run_i))).write_bytes(proc.stderr)
+            if proc.returncode != 0:
+                raise Failure('%s run %d failed (exit %d)' % (label, run_i, proc.returncode))
+            if not report.is_file():
+                raise Failure('%s run %d missing report' % (label, run_i))
+            chosen, _found = parse_diff(proc.stdout)
+            timings = parse_timings(proc.stderr)
+            coords, elapsed = coordinates(report)
+            check_timings(timings, elapsed)
+            checks, firsts = package_counts(proc.stderr)
+            if chosen != len(coords) or set(coords) != want or not lo <= len(coords) <= hi:
+                raise Failure('%s run %d selection %d, published %d' % (label, run_i, len(coords), len(want)))
+            return wall, timings['mutants'], checks, firsts, coords
+
+        for run_i in range(1, runs + 1):
+            order = ('baseline', 'probe') if run_i % 2 else ('probe', 'baseline')
+            for label in order:
+                wall, mutants_s, checks, firsts, coords = one(label, run_i)
+                payload[label + '_wall_s'].append(wall)
+                payload[label + '_mutants_s'].append(mutants_s)
+                payload['check_runs'][label].append(checks)
+                payload['first_runs'][label].append(firsts)
+                (baseline_coords if label == 'baseline' else probe_coords).append(coords)
+    except Failure as exc:
+        errors.append(str(exc))
+    except Exception as exc:
+        errors.append('%s: %s' % (type(exc).__name__, exc))
+    if baseline_coords:
+        payload['histogram']['baseline'] = {}
+        for status in baseline_coords[0].values():
+            payload['histogram']['baseline'][status] = payload['histogram']['baseline'].get(status, 0) + 1
+    if probe_coords:
+        payload['histogram']['probe'] = {}
+        for status in probe_coords[0].values():
+            payload['histogram']['probe'][status] = payload['histogram']['probe'].get(status, 0) + 1
+    payload['drift'] = pair_drift(baseline_coords, probe_coords)
+    if payload['drift']:
+        errors.append('verdict drift')
+    if errors:
+        payload['error'] = '; '.join(errors)
+    sys.stdout.write('PAIR=' + json.dumps(payload, separators=(',', ':'), sort_keys=True) + '\n')
+    sys.stdout.flush()
+    if out is not None:
+        disk = dict(payload)
+        disk.update(extra)
+        disk['results'] = str(out)
+        try:
+            (out / 'summary.json').write_text(json.dumps(disk, indent=2, sort_keys=True) + '\n')
+        except OSError as exc:
+            log('summary: %s' % exc)
+    if tmp is not None:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if errors:
+        log('FAIL compare: %s' % payload.get('error'))
+    else:
+        log('results: %s' % out)
+    return 1 if errors else 0
+
+
 def usage():
     return (
         'usage: bash bench/ci-diff.sh [cobra|uuid|gokaiju]\n'
@@ -433,6 +704,8 @@ def usage():
 
 
 def main(argv):
+    if len(argv) > 2 and argv[2] == 'compare':
+        return compare(argv)
     if any(arg in ('-h', '--help') for arg in argv[2:]):
         sys.stderr.write(usage())
         return 2

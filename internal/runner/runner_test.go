@@ -586,7 +586,8 @@ func TestNarrowedSetThatFailsWithoutAMutantIsNotTrusted(t *testing.T) {
 	}
 
 	rec := &AttemptRecorder{}
-	got, err := Test(context.Background(), bin, 1, Site{}, tests, prof, Options{Attempts: rec})
+	// fastest false: this log is the unprobed decision, including under -tags=fastestprobe.
+	got, err := decide(context.Background(), bin, 1, Site{}, tests, prof, Options{Attempts: rec}, false)
 	if err != nil || got != mutant.Lived {
 		t.Fatalf("verdict = %s, %v; want Lived (the narrowed failure was not the mutant's)", got, err)
 	}
@@ -610,7 +611,8 @@ func TestNarrowedSetThatPassesWithoutAMutantIsTrustedAndCheckedOnce(t *testing.T
 	rec := &AttemptRecorder{}
 	opts := Options{Attempts: rec}
 	for range 2 {
-		got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, opts)
+		// fastest false: this log is the unprobed decision, including under -tags=fastestprobe.
+		got, err := decide(context.Background(), bin, 3, Site{}, tests, prof, opts, false)
 		if err != nil || got != mutant.Killed {
 			t.Fatalf("verdict = %s, %v; want Killed", got, err)
 		}
@@ -656,7 +658,8 @@ func TestSetCheckIsSharedByConcurrentMutants(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if got, err := Test(context.Background(), bin, 3, Site{}, tests, prof, opts); err != nil || got != mutant.Killed {
+			// fastest false: the shared check is counted on the unprobed path, including under -tags=fastestprobe.
+			if got, err := decide(context.Background(), bin, 3, Site{}, tests, prof, opts, false); err != nil || got != mutant.Killed {
 				t.Errorf("verdict = %s, %v; want Killed", got, err)
 			}
 		}()

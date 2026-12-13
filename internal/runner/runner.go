@@ -436,7 +436,18 @@ func Baseline(ctx context.Context, bin Binary, opts Options) error {
 // The error is for a run that could not take place at all (no copy of the
 // module could be made, the binary could not be started). No verdict is
 // guessed for it: counting it as Killed would report a mutant nobody detected.
+//
+// Built with -tags=fastestprobe, a proper multi-test narrowed set may be
+// screened by its fastest measured test before this decision (see
+// screenFastest). The default build does not, and the decision is unchanged.
 func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []string, prof *Profile, opts Options) (mutant.Status, error) {
+	return decide(ctx, bin, activeID, site, tests, prof, opts, fastestProbe)
+}
+
+// decide is Test. fastest is the experiment switch: the default build passes
+// the compile-time constant fastestProbe, which is false, and probe tests pass
+// true without turning that constant on.
+func decide(ctx context.Context, bin Binary, activeID int, site Site, tests []string, prof *Profile, opts Options, fastest bool) (mutant.Status, error) {
 	opts = opts.withDefaults()
 	if prof == nil {
 		prof = &Profile{}
@@ -472,6 +483,13 @@ func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []stri
 	}
 
 	if tests = prof.worthNarrowing(tests); len(tests) > 0 {
+		// Default builds pass fastest false, so this does not run and does not
+		// drop tests from the set the decision below uses.
+		if fastest {
+			if status, done, err := screenFastest(ctx, bin, activeID, tests, prof, opts); err != nil || done {
+				return status, err
+			}
+		}
 		status, final, err := narrowed(tests)
 		if err != nil || final {
 			return status, err
@@ -499,6 +517,65 @@ func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []stri
 		kind = kindConfirm
 	}
 	return wholeSuite(run)
+}
+
+// screenFastest runs the fastest measured test in tests once, as one narrowed
+// mutant attempt under the same timeout and sandbox as any other, in the
+// kindFirst bucket. It runs only for a multi-test set whose every name was
+// measured alone. worthNarrowing has already refused a set that is the whole
+// suite; a single test and a set with a missing time are refused here.
+//
+// A normal nonzero exit is Killed and the decision stops. holds is not asked,
+// so an order-sensitive target can be killed here and lived by the full set.
+// A pass or a timeout is not a verdict: the caller runs tests unchanged.
+// Cancellation stops with TimedOut, as a cancelled narrowed run does. An error
+// from the attempt is returned as it is.
+func screenFastest(ctx context.Context, bin Binary, activeID int, tests []string, prof *Profile, opts Options) (mutant.Status, bool, error) {
+	name, ok := fastestMeasured(tests, prof.times)
+	if !ok {
+		return "", false, nil
+	}
+	// Same limit a narrowed run of this one test would get.
+	limit := opts.limit(prof.timeOf([]string{name}))
+	out, err := attempt(ctx, bin, activeID, runArgs([]string{name}), limit, prof, opts, kindFirst)
+	if err != nil {
+		return "", false, err
+	}
+	switch out {
+	case canceled:
+		return mutant.TimedOut, true, nil
+	case exitedNonZero:
+		return mutant.Killed, true, nil
+	default:
+		// exitedZero and timedOut: not a decision. tests is not rewritten.
+		return "", false, nil
+	}
+}
+
+// fastestMeasured is the name in tests with the smallest solo time. An equal
+// time keeps the earlier name, which is listing order when tests came from a
+// route. It reports false unless tests has two or more names and every one of
+// them is in times (it passed alone and was measured). It does not sort or
+// write tests or times.
+func fastestMeasured(tests []string, times map[string]time.Duration) (string, bool) {
+	if len(tests) < 2 {
+		return "", false
+	}
+	best := tests[0]
+	bestTime, ok := times[best]
+	if !ok {
+		return "", false
+	}
+	for _, name := range tests[1:] {
+		d, measured := times[name]
+		if !measured {
+			return "", false
+		}
+		if d < bestTime {
+			best, bestTime = name, d
+		}
+	}
+	return best, true
 }
 
 // wholeSuite runs the whole suite and returns its verdict.

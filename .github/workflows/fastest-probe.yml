@@ -1,0 +1,86 @@
+name: Fastest solo probe experiment
+
+on:
+  push:
+    branches: [bench/ci-fastest-probe]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  TARGET_GOTOOLCHAIN: local
+  GOWORK: 'off'
+  RUNS: '3'
+  WORKERS: '2'
+
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [cobra, uuid]
+        size: [small, medium, large]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.0'
+      - name: Compare fixed edits on one runner
+        env:
+          TARGET: ${{ matrix.target }}
+          SIZE: ${{ matrix.size }}
+        run: bash bench/ci-diff.sh compare "$TARGET" "$SIZE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}-${{ matrix.size }}
+          path: bench/work/ci-diff/
+          retention-days: 7
+          if-no-files-found: error
+
+  fixed-self:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, probe]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: target
+          ref: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.0'
+          cache-dependency-path: target/go.sum
+      - name: Build tool
+        working-directory: tool
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          tags=''
+          if [[ $VARIANT == probe ]]; then tags=fastestprobe; fi
+          go build -tags="$tags" -o "$RUNNER_TEMP/gokaiju" .
+      - name: Measure same twenty mutations
+        shell: bash
+        working-directory: target
+        env:
+          BASE: 3825322d1704756aa82eb059a68eb3e3b6eefca3
+        run: |
+          test "$(git rev-parse HEAD)" = 2f1f54e401d4ab53e352944e893de27688d5e4c4
+          test -z "$(git status --porcelain)"
+          report="$RUNNER_TEMP/report.json"
+          "$RUNNER_TEMP/gokaiju" --diff "$BASE" --timings --workers "$WORKERS" -o "$report" ./...
+          jq -ce '[.files[] | .file_name as $f | .mutations[] | [$f,.line,.column,.type,.status]] | if length == 20 then sort else error("wrong workload") end' "$report" | sed 's/^/VERDICTS=/'
