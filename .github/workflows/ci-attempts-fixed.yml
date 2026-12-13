@@ -1,0 +1,58 @@
+name: fixed mutation attempt benchmark
+
+on:
+  push:
+    branches: [bench/ci-attempts-2f1f54e]
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: baseline
+            source: target
+          - variant: instrumented
+            source: tool
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      BASE_SHA: 3825322d1704756aa82eb059a68eb3e3b6eefca3
+      TARGET_SHA: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+          fetch-depth: 0
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: matrix.variant == 'instrumented'
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.25.0'
+          cache-dependency-path: target/go.sum
+      - name: Build ${{ matrix.variant }} gokaiju
+        working-directory: ${{ matrix.source }}
+        run: go build -o "$RUNNER_TEMP/gokaiju-fixed" .
+      - name: Measure fixed twenty mutations
+        working-directory: target
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          test "$(git merge-base HEAD "$BASE_SHA")" = "$BASE_SHA"
+          test -z "$(git status --porcelain)"
+          report="$RUNNER_TEMP/gokaiju-fixed.json"
+          "$RUNNER_TEMP/gokaiju-fixed" --diff "$BASE_SHA" --workers 2 --timings -o "$report" ./...
+          jq -ce '
+            [.files[] | .file_name as $file | .mutations[] | [$file,.line,.column,.type,.status]]
+            | if length == 20 then sort else error("expected exactly 20 coordinates") end
+          ' "$report" | sed 's/^/VERDICTS=/'
