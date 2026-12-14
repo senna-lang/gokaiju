@@ -288,6 +288,11 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	soloAt := time.Now()
 	solo := make([]result, len(names))
 	soloOK := make([]bool, len(names))
+	mode := soloProfileModeFromEnv()
+	var traces []soloTrace
+	if mode != soloProfileOff {
+		traces = make([]soloTrace, len(names))
+	}
 	var (
 		wg       sync.WaitGroup
 		mu       sync.Mutex
@@ -295,17 +300,35 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 		slots    = make(chan struct{}, opts.Workers)
 	)
 	for i, name := range names {
+		var tr *soloTrace
+		if traces != nil {
+			traces[i].pkg = bin.Rel
+			traces[i].name = name
+			tr = &traces[i]
+		}
 		slots <- struct{}{}
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			defer func() { <-slots }()
+			var workAt time.Time
+			if tr != nil {
+				workAt = time.Now()
+			}
 			r, err := execute(ctx, bin, request{
 				args:   runArgs([]string{name}),
 				limit:  singleLimit,
 				cover:  true,
 				goRoot: opts.GoRoot,
+				onLine: soloEventsOnLine(mode, tr),
+				trace:  tr,
 			})
+			if tr != nil {
+				tr.work = time.Since(workAt)
+				if err == nil {
+					tr.outcome = r.outcome
+				}
+			}
 			if err != nil {
 				mu.Lock()
 				if firstErr == nil {
@@ -326,6 +349,9 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	if firstErr != nil {
 		return nil, firstErr
 	}
+	// A start failure leaves outcome and process at zero. Emit only after
+	// cancellation and firstErr are clear, so that row is never reported.
+	emitSoloProfiles(traces)
 
 	p := &Profile{
 		bin:         bin,
@@ -670,6 +696,9 @@ type request struct {
 	// onLine, if not nil, is called with each line the binary writes to its
 	// standard output.
 	onLine func(line []byte)
+	// trace, if not nil, receives the solo-profile timings of this run.
+	// Nil takes no extra clocks.
+	trace *soloTrace
 }
 
 // result is what execute learned from one run.
@@ -689,7 +718,7 @@ type result struct {
 // execute performs req. The returned error means the run could not be set up
 // or started, not that the tests failed.
 func execute(ctx context.Context, bin Binary, req request) (result, error) {
-	inv := invocation{args: req.args, active: req.active, limit: req.limit, plain: req.plain, goRoot: req.goRoot, testLimits: req.testLimits, onLine: req.onLine}
+	inv := invocation{args: req.args, active: req.active, limit: req.limit, plain: req.plain, goRoot: req.goRoot, testLimits: req.testLimits, onLine: req.onLine, trace: req.trace}
 
 	var coverPath string
 	if req.cover {

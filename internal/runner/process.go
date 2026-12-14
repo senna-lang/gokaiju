@@ -45,6 +45,7 @@ import (
 
 	"github.com/senna-lang/gokaiju/internal/mutant"
 	"github.com/senna-lang/gokaiju/internal/procgroup"
+	"github.com/senna-lang/gokaiju/internal/sandbox"
 )
 
 // outcome is how one invocation of the test binary ended.
@@ -77,6 +78,9 @@ type invocation struct {
 	// onLine, if not nil, is called with each line of standard output.
 	onLine      func(line []byte)
 	observation *processObservation
+	// trace, if not nil, records sandbox, spawn, process, and cleanup timings.
+	// Nil takes no extra clocks.
+	trace *soloTrace
 }
 
 type processObservation struct {
@@ -101,7 +105,9 @@ func (inv invocation) environ(dir string) []string {
 	path := ""
 	for _, kv := range os.Environ() {
 		switch {
-		case strings.HasPrefix(kv, mutant.EnvActive+"="), strings.HasPrefix(kv, mutant.EnvCover+"="), strings.HasPrefix(kv, "PWD="):
+		case strings.HasPrefix(kv, mutant.EnvActive+"="), strings.HasPrefix(kv, mutant.EnvCover+"="), strings.HasPrefix(kv, "PWD="), strings.HasPrefix(kv, "GK_SOLO_PROFILE="):
+			// GK_SOLO_PROFILE is runner-owned. The parent reads it once per
+			// Measure; plain and instrumented children both run without it.
 		case strings.HasPrefix(kv, "PATH="):
 			path = strings.TrimPrefix(kv, "PATH=")
 		default:
@@ -148,7 +154,15 @@ func run(ctx context.Context, bin Binary, inv invocation) (outcome, time.Duratio
 	if bin.Pool == nil {
 		return exitedNonZero, 0, errors.New("binary has no sandbox pool")
 	}
-	c, err := bin.Pool.Acquire(ctx)
+	var c *sandbox.Copy
+	var err error
+	if inv.trace != nil {
+		at := time.Now()
+		c, err = bin.Pool.Acquire(ctx)
+		inv.trace.acquire = time.Since(at)
+	} else {
+		c, err = bin.Pool.Acquire(ctx)
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return canceled, 0, nil
@@ -184,12 +198,25 @@ func run(ctx context.Context, bin Binary, inv invocation) (outcome, time.Duratio
 	// still writing: its copy is thrown away without a look.
 	// A group that is not gone yet may still write, so the copy is not looked at.
 	if err == nil && settled && (out == exitedZero || out == exitedNonZero) {
-		clean := bin.Pool.Return(c)
+		var clean bool
+		if inv.trace != nil {
+			at := time.Now()
+			clean = bin.Pool.Return(c)
+			inv.trace.release = time.Since(at)
+		} else {
+			clean = bin.Pool.Return(c)
+		}
 		if !clean && bin.Inputs != nil {
 			bin.Inputs.Bypass("sandbox inputs changed")
 		}
 	} else {
-		bin.Pool.Discard(c)
+		if inv.trace != nil {
+			at := time.Now()
+			bin.Pool.Discard(c)
+			inv.trace.release = time.Since(at)
+		} else {
+			bin.Pool.Discard(c)
+		}
 		if bin.Inputs != nil {
 			bin.Inputs.Bypass("stopped or unsettled sandbox")
 		}
@@ -254,10 +281,18 @@ func runIn(ctx context.Context, path, dir string, inv invocation) (out outcome, 
 
 	start := time.Now()
 	if err := cmd.Start(); err != nil {
+		if inv.trace != nil {
+			inv.trace.spawn = time.Since(start)
+		}
 		if ctx.Err() != nil {
 			return canceled, 0, true, nil
 		}
 		return exitedNonZero, 0, true, err
+	}
+	if inv.trace != nil {
+		// spawn sits inside process. The output reader is another goroutine,
+		// so this interval can overlap a marker already observed.
+		inv.trace.spawn = time.Since(start)
 	}
 	waitErr := cmd.Wait()
 	if inv.observation != nil && cmd.ProcessState != nil {
@@ -265,11 +300,21 @@ func runIn(ctx context.Context, path, dir string, inv invocation) (out outcome, 
 		inv.observation.normal = !stopped.Load() && (waitErr == nil || inv.observation.exit == 1) && outputLines != nil && len(outputLines.buf) == 0 && !outputLines.dropping
 	}
 	elapsed = time.Since(start)
+	if inv.trace != nil {
+		// Wait has returned, so the output callback has finished writing.
+		inv.trace.splitProcess(start, elapsed)
+	}
 	// The group may still hold processes the test started and abandoned. They
 	// are killed and waited for: until they are gone they may write to the
 	// copy, which is looked at next. A group that does not go away within the
 	// limit leaves the copy unsettled.
-	settled, _ = procgroup.KillAndWait(cmd.Process, groupGoneLimit)
+	if inv.trace != nil {
+		at := time.Now()
+		settled, _ = procgroup.KillAndWait(cmd.Process, groupGoneLimit)
+		inv.trace.cleanup = time.Since(at)
+	} else {
+		settled, _ = procgroup.KillAndWait(cmd.Process, groupGoneLimit)
+	}
 
 	switch {
 	case stopped.Load() && ctx.Err() != nil:

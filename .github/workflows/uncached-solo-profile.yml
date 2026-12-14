@@ -1,0 +1,89 @@
+name: Uncached solo profiling
+
+on:
+  push:
+    branches: [bench/uncached-solo-profile]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GOWORK: 'off'
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: cobra
+            repo: spf13/cobra
+            sha: adbc8813901bba65827259daa8e22ff94ec1f30e
+            pkg: .
+            repeats: 3
+          - name: uuid
+            repo: google/uuid
+            sha: 2d3c2a9cc518326daf99a383f07c4d3c44317e4d
+            pkg: .
+            repeats: 3
+          - name: cli
+            repo: senna-lang/gokaiju
+            sha: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+            pkg: .
+            repeats: 3
+          - name: runner
+            repo: senna-lang/gokaiju
+            sha: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+            pkg: ./internal/runner
+            repeats: 1
+          - name: pipeline
+            repo: senna-lang/gokaiju
+            sha: 2f1f54e401d4ab53e352944e893de27688d5e4c4
+            pkg: ./internal/pipeline
+            repeats: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tool
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.sha }}
+          fetch-depth: ${{ matrix.repo == 'senna-lang/gokaiju' && '0' || '1' }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.0'
+          cache-dependency-path: tool/go.sum
+      - name: Build profiling binary
+        working-directory: tool
+        run: go build -o "$RUNNER_TEMP/gk" .
+      - name: Profile without mutation result cache
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+          PIN: ${{ matrix.sha }}
+          PKG: ${{ matrix.pkg }}
+          REPEATS: ${{ matrix.repeats }}
+        run: |
+          test "$(git -C target rev-parse HEAD)" = "$PIN"
+          ref=HEAD
+          case "$NAME" in
+            cobra) sed -i '35s|$| // ci-diff|' target/args.go ;;
+            uuid) sed -i '19s|$| // ci-diff|' target/marshal.go ;;
+            *) ref=3825322d1704756aa82eb059a68eb3e3b6eefca3 ;;
+          esac
+          (cd target && go test -count=1 "$PKG")
+          python3 tool/bench/solo-profile.py "$RUNNER_TEMP/gk" target "$ref" "$PKG" "$REPEATS" results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solo-${{ matrix.name }}
+          path: results/
+          retention-days: 7
+          if-no-files-found: error
