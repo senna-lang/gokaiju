@@ -102,6 +102,33 @@ type Options struct {
 	// directory goes first in the PATH of every run, as `go test` does, so a
 	// test that starts `go` starts that one. Empty leaves PATH alone.
 	GoRoot string
+	// MeasureTimes, when non-nil, is updated by a successful Measure with the
+	// monotonic wall time of listing, of the unmutated suite, and of the solo
+	// block (one parallel wait, not the sum of the tests). Test and Baseline
+	// do not touch it: confirmation runs belong to the caller's execution block.
+	MeasureTimes *MeasureTimes
+	// Attempts, when non-nil, records mutant test processes and the unmutated
+	// subset checks Test actually runs. Nil does no accounting: attempt does
+	// not read the clock. Measure, Baseline, listing and solo runs do not
+	// record. One recorder per package; it is safe for concurrent Test calls.
+	Attempts *AttemptRecorder
+}
+
+// MeasureTimes sums Measure's phase wall times across sequential calls.
+// It is not safe for concurrent Measure calls.
+type MeasureTimes struct {
+	List  time.Duration
+	Suite time.Duration
+	Solo  time.Duration
+}
+
+func (t *MeasureTimes) add(list, suite, solo time.Duration) {
+	if t == nil {
+		return
+	}
+	t.List += list
+	t.Suite += suite
+	t.Solo += solo
 }
 
 const (
@@ -223,6 +250,7 @@ func route(tests []string, full map[int]struct{}, id int) ([]string, bool) {
 func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	opts = opts.withDefaults()
 
+	listAt := time.Now()
 	listing, err := execute(ctx, bin, request{
 		args:    []string{"-test.list=.*"},
 		limit:   baselineTimeout,
@@ -236,8 +264,10 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 		return nil, err
 	}
 	names := parseList(listing.text)
+	listTook := time.Since(listAt)
 
 	ran := newRanTests()
+	suiteAt := time.Now()
 	full, err := execute(ctx, bin, request{
 		args:    runArgs(nil),
 		limit:   baselineTimeout,
@@ -252,8 +282,10 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 	if err := baselineError(ctx, "running the suite", full, baselineTimeout); err != nil {
 		return nil, err
 	}
+	suiteTook := time.Since(suiteAt)
 
 	singleLimit := opts.limit(full.elapsed)
+	soloAt := time.Now()
 	solo := make([]result, len(names))
 	soloOK := make([]bool, len(names))
 	var (
@@ -287,6 +319,7 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 		}()
 	}
 	wg.Wait()
+	soloTook := time.Since(soloAt)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -319,6 +352,7 @@ func Measure(ctx context.Context, bin Binary, opts Options) (*Profile, error) {
 			p.probeTests[id] = append(p.probeTests[id], name)
 		}
 	}
+	opts.MeasureTimes.add(listTook, suiteTook, soloTook)
 	return p, nil
 }
 
@@ -407,12 +441,15 @@ func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []stri
 	if prof == nil {
 		prof = &Profile{}
 	}
+	// kind is the bucket of the next mutant process. It is read when run is
+	// called, which is always on this goroutine, so it needs no lock.
+	kind := kindFirst
 	run := func(set []string) (outcome, error) {
 		args, limit := runArgs(set), opts.limit(prof.fullTime)
 		if len(set) > 0 {
 			limit = opts.limit(prof.timeOf(set))
 		}
-		return attempt(ctx, bin, activeID, args, limit, prof, opts)
+		return attempt(ctx, bin, activeID, args, limit, prof, opts, kind)
 	}
 	// narrowed runs set and says whether its result is the verdict: a pass is
 	// not (it survives), a failure is if the set passes without a mutant.
@@ -441,6 +478,7 @@ func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []stri
 		}
 		if status != mutant.Lived {
 			// The narrowed set failed by itself: the whole suite decides.
+			kind = kindRetry
 			return wholeSuite(run)
 		}
 		// A survivor. The tests that can matter to its site confirm it.
@@ -448,11 +486,17 @@ func Test(ctx context.Context, bin Binary, activeID int, site Site, tests []stri
 			if slices.Equal(confirm, tests) {
 				return mutant.Lived, nil // the same tests: already run
 			}
+			kind = kindConfirm
 			status, final, err := narrowed(confirm)
 			if err != nil || final || status == mutant.Lived {
 				return status, err
 			}
+			// The confirmation set failed by itself too.
+			kind = kindRetry
+			return wholeSuite(run)
 		}
+		// No narrowed confirmation set: the whole suite confirms the survivor.
+		kind = kindConfirm
 	}
 	return wholeSuite(run)
 }
@@ -479,8 +523,15 @@ func verdict(o outcome) mutant.Status {
 }
 
 // attempt runs once and returns how the run ended.
-func attempt(ctx context.Context, bin Binary, active int, args []string, limit time.Duration, prof *Profile, opts Options) (outcome, error) {
-	r, err := execute(ctx, bin, request{args: args, active: active, limit: limit, goRoot: opts.GoRoot, testLimits: prof.testLimits(opts)})
+func attempt(ctx context.Context, bin Binary, active int, args []string, limit time.Duration, prof *Profile, opts Options, kind attemptKind) (outcome, error) {
+	req := request{args: args, active: active, limit: limit, goRoot: opts.GoRoot, testLimits: prof.testLimits(opts)}
+	if opts.Attempts == nil {
+		r, err := execute(ctx, bin, req)
+		return r.outcome, err
+	}
+	start := time.Now()
+	r, err := execute(ctx, bin, req)
+	opts.Attempts.add(kind, time.Since(start))
 	return r.outcome, err
 }
 
@@ -570,7 +621,7 @@ func (p *Profile) holds(ctx context.Context, tests []string, opts Options) (bool
 		return c.ok, c.err
 	}
 
-	out, err := attempt(ctx, p.bin, 0, runArgs(tests), opts.limit(p.timeOf(tests)), p, opts)
+	out, err := attempt(ctx, p.bin, 0, runArgs(tests), opts.limit(p.timeOf(tests)), p, opts, kindCheck)
 	c.ok, c.err = out == exitedZero, err
 	if err == nil && out == canceled {
 		c.err = ctx.Err()

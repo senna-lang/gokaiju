@@ -29,6 +29,7 @@ archives:
       - THIRD_PARTY_LICENSES
       - README.md
       - README.ja.md
+      - docs/*.md
 
 checksum:
   name_template: checksums.txt
